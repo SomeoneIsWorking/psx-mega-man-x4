@@ -1,12 +1,13 @@
 #pragma once
 
+#include "guest_execution.h"
+
 #include <cstdint>
 
 class Core;
 
 namespace x4::movie_cleanup {
 
-using GuestDispatch = void (*)(Core *, std::uint32_t);
 using ControllerReset = void (*)(Core &);
 using SuspendField = void (*)(Core &);
 
@@ -29,7 +30,7 @@ enum class Phase : std::uint8_t {
   AfterSetModeFence,
 };
 
-// Owns "[quote removed]": from the STR startup (`beginStream`) through the end of the
+// Owns "an STR movie holds the picture": from the STR startup (`beginStream`) through the end of the
 // three-fence cleanup transaction. The XA/BGM stream also sets the CD pump's stream bit, so that bit
 // says nothing about movies.
 class State {
@@ -59,7 +60,7 @@ private:
 
 // Native owner of movie cleanup 0x80018E50: ordinary calls stay in the guest; controller commands
 // are synchronous and the three VSync fences are host fields.
-void run(Core &core, State &state, GuestDispatch dispatch, ControllerReset resetController);
+void run(Core &core, State &state, guest::Dispatch dispatch, ControllerReset resetController);
 void run(Core *core);
 void registerOverride(Core &core);
 
