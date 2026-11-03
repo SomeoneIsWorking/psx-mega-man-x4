@@ -517,7 +517,7 @@ def launch(executable: Path, port: int, sink: str, wide: str, log: Path, wav: Pa
            input_path_trace: bool = False) -> subprocess.Popen:
     """The product: headless, silent, unpaced, live endpoint on this run's own port.
 
-    `agent_environment` refuses without a named settings file. PSXPORT_DEBUG_SERVER leaves the run
+    `agent_environment` gives the run its own copy of SETTINGS. PSXPORT_DEBUG_SERVER leaves the run
     uncapped (`psx::host::RunBudget`); `quit` ends it. PSXPORT_DEBUG is set at launch so the movie phase is observed.
     PSXPORT_PRESENT_SINK fixes the readback size (1284x720 is 4/3 of the 428-wide widescreen
     projection). The caller's environment is kept so the product finds a Vulkan ICD and a config dir.
@@ -1032,7 +1032,7 @@ def report(session: Session, client: LiveClient, log: Path) -> int:
     if session.pad_words_seen:
         print(f"[live]   every distinct value the guest's pad words took while a tap was being witnessed:"
               f" { {k: sorted(v) for k, v in session.pad_words_seen.items()} }")
-    # Reported whether or not the observer was enabled, so "no lines"[quote removed]"no finding".
+    # Reported whether or not the observer was enabled, so "no lines" is not read as "no finding".
     rows, unusable = parse_input_path_log(log)
     if session.input_path_trace:
         _, skipped, refused = parse_input_path_counts(log)
