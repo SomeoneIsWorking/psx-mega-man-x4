@@ -1,7 +1,7 @@
 ---
 id: 0035
 title: The faulting store is attributed — nine appends for g_Player from ONE call site in ONE guest field — and a native owner of the rectangle queue now bounds the write that overflows it
-status: open
+status: resolved
 symptom: |
   Issues 0032, 0033 and 0034 established the mechanism of the stage-load fault — the guest's VRAM
   rectangle queue at 0x801659D0 is appended to with no capacity test, the ninth 12-byte record
@@ -14,7 +14,7 @@ symptom: |
 state_items: S004, S009
 tags: fault,stage-load,mmx4,decomp,bytes,native-owner,array-bound,attribution
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
 
 ## 0. Summary
@@ -327,3 +327,11 @@ convenient-looking zero from a wrong accessor is exactly the shape of a correct 
 it would have made the call arguments look like a second, contradictory fact. The fix is in the
 owner's `install()` with a comment naming the trap. The record bytes were always the authority; the
 register line only became trustworthy after the accessor was corrected.
+
+## Resolution
+
+The stage-load fault is fixed at HEAD by the native owner of the queue (`game/render/vram_rect_queue.cpp`: `append`
+refuses a record outside `[kQueueBase, kQueueEnd)` and stores the terminator only inside it) together with the
+twenty-bit stream mask of issue 0036, which also explained the `0x0113D7D0` class-0 entry of section 7. Runs have
+since reached every stage (issues 0044, 0063). Still unestablished: whether retail appends nine records on this
+disc; the bound holds either way.

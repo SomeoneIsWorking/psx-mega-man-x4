@@ -1,11 +1,11 @@
 ---
 id: 36
 title: Every run dies at presented field ~2,848 on a SysEnq element whose VERIFIER word is not code
-status: closed
+status: resolved
 symptom: Deterministic SIGSEGV at presented field ~2,848 after exactly 306 task-turn budget resumes
 tags: frame-loop,irq,sysenq,crash
 created: 2026-10-04
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 Found while measuring the `task_resume_evidence` gate (`docs/project-state.md` S002), because that gate

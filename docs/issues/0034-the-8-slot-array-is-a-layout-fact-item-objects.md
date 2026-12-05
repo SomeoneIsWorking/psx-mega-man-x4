@@ -1,14 +1,14 @@
 ---
 id: 0034
 title: The 8-slot array is a LAYOUT fact — item_objects[0] sits at base+96 — and the appender advances the cursor by 12 per CALL, so the count is 10 calls in one field
-status: open
+status: resolved
 symptom: issue 0033 established that the guest enforces no capacity on the VRAM-rect array and that
   the "8" is the observer's inference. It named the next step: one disassembly of `update_item_objects`
   to establish whether the consumer bounds itself by the cursor or reads a fixed count. **This is that
   disassembly, and it does not say what 0033 expected.**
 tags: fault,stage-load,mmx4,decomp,bytes,array-bound
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
 
 ## The 8 IS REAL — but it is a layout, not a check
@@ -78,3 +78,9 @@ the search to whoever else writes that structure. Either answer is decisive, and
 instrument that does not exist yet** — the cheapest is a RAM-dump bracket across the fatal field
 comparing `0x80165A30` before and after, which 0032 §5.3 already shows is only sound at
 `PSXPORT_RAMDUMP_FRAME=14756`.
+
+## Resolution
+
+Superseded by issue 0035, which measured the store this issue could not attribute: the ninth append and the
+terminator store `0x80015FD8` land on `item_objects[0]`. Fixed there by the native queue owner
+(`game/render/vram_rect_queue.cpp`, membership bound on both stores).

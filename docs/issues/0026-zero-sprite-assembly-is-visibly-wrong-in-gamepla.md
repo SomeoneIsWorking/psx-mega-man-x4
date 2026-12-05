@@ -6,7 +6,7 @@ symptom: Player and foreground sprite pieces appear overlapped or misassembled i
 tags: rendering,sprite,guest-state,packet,assets
 state_items: S004
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-12-05
 ---
 
 ## Current localization
@@ -48,3 +48,9 @@ player packets together with `g_Player` animation fields (`+0x38/+0x3c/+0x47..+0
 origin, animation-list bytes, and the queued VRAM upload rectangles. A reference-emulator capture or
 state trace from the same disc/input sequence must identify the first differing fact. Do not patch
 coordinates, UVs, or animation indices before that first divergence is known.
+
+## Note, 2026-12-05
+
+Candidate cause, not yet checked on a gameplay frame: issue 0036's stream mask. The queue appender read player
+graphics through a sixteen-bit mask where the guest uses twenty bits (`game/render/vram_rect_queue.h`
+`kStreamOffsetMask`), so the decompressor read the wrong stream; this issue's captures predate that fix.

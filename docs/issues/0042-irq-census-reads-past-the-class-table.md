@@ -1,6 +1,14 @@
+---
+id: 42
+title: IRQ census reads past the class table
+status: resolved
+created: 2026-10-27
+updated: 2026-12-05
+---
+
 # 0042 — IRQ census reads past the class table
 
-Status: closed (2026-10-27). Owner: `game/frame/vsync_sync.cpp` (`censusIrqTable`).
+Owner: `game/frame/vsync_sync.cpp` (`censusIrqTable`).
 
 ## Observed
 Every run logged `[x4-vsync:error] IRQ class 11 handler at [0x8011CBC4] is 0x0000000D ... in NO loaded code image`,
@@ -19,3 +27,5 @@ are other data. The census read them as handlers.
 census, no error lines.
 
 Paced: the all-title real-time run (40 s, hidden, load 8.1) shows 0 error lines and 0 missed presents.
+
+Fixed in `776ceab`.

@@ -1,7 +1,12 @@
-# 0043 — A live-input run hung the GPU ring
+---
+id: 43
+title: A live-input run hung the GPU ring
+status: resolved
+created: 2026-10-27
+updated: 2026-12-05
+---
 
-Status: fixed (2026-10-28). Owner: `game/execution/bios_threads.cpp` (UpdateTasks re-entered after an over-budget task turn); the record submit path (`psxport runtime/psx/render/render_submit.cpp`)
-reported it.
+# 0043 — A live-input run hung the GPU ring
 
 ## Observed
 `scratch/player-bugs-3/live-input/live_play.log` line 5013, 2026-10-27T23:40:24.856Z: `vkQueueSubmit
@@ -49,4 +54,4 @@ Limits: a task over budget under a main-side `ChangeTh` outside `UpdateTasks` ha
 no run has reached that. Ending the session while `UpdateTasks` is parked unwinds its fiber across the guest frames
 on its stack, as ending one parked inside a task fiber already did.
 
-Status: fixed.
+Fixed in `e7ed3ed` (an over-budget task parks UpdateTasks instead of re-running it); owner `game/execution/bios_threads.cpp`.

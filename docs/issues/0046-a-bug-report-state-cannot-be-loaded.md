@@ -1,12 +1,12 @@
 ---
 id: 46
 title: A bug report's machine state cannot be loaded
-status: fixed
+status: resolved
 symptom: PSXPORT_LOAD_STATE with any bug report's state.bin dies within a few fields
 tags: debug,state,threads
 state_items: S006
 created: 2026-11-12
-updated: 2026-11-13
+updated: 2026-12-05
 ---
 
 ## Reproduction

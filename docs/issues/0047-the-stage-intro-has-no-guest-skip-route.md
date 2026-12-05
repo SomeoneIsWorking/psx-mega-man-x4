@@ -1,12 +1,12 @@
 ---
 id: 47
 title: The stage intro (READY, beam-in) has no guest route to its end, so Start cannot skip it
-status: open
+status: wontfix
 symptom: Every stage arrival shows READY and the beam-in for about 200 fields before the player has control; Start does nothing there
 tags: skip,sequence,stage
 state_items: S011
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 
 ## Reproduction
@@ -27,3 +27,8 @@ could take.
 The only way to shorten it is to advance the READY object and the player's beam-in states to their end states, which
 is manufacturing guest state, not taking a guest transition (workspace `AGENTS.md`, Title scope: a screen with no
 faithful terminal transition stays unskippable). It stays as retail plays it.
+
+## Resolution
+
+Won't fix: retail has no input route or terminal transition out of READY and the beam-in, so the stage intro stays
+as retail plays it (workspace rule: a screen with no faithful terminal transition stays unskippable).

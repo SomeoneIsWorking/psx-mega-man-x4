@@ -1,12 +1,12 @@
 ---
 id: 45
 title: Gameplay repeats a picture about every 20 fields where the console runs at a full 60 fps
-status: fixed
+status: resolved
 symptom: In the attract demos about one present in twenty repeats the previous one (a one-field hitch, ~3 per second); the Beetle console reference shows no repeat over the same demo
 tags: timing,frame-loop,cpu-cost,psxport
 state_items: S003
 created: 2026-10-29
-updated: 2026-10-29
+updated: 2026-12-05
 ---
 
 ## Reproduction

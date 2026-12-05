@@ -1,12 +1,12 @@
 ---
 id: 44
 title: The 16:9 background margins drop tiles to black when the tile sprite arena is full and past a layer's map edge
-status: open
+status: resolved
 symptom: In gameplay at 16:9, rectangular blocks or whole strips of the left and right margins are black while the 4:3 window is complete
 tags: widescreen,background,render
 state_items: S006
 created: 2026-10-29
-updated: 2026-11-13
+updated: 2026-12-05
 ---
 
 ## Reproduction
@@ -242,3 +242,12 @@ each, 34 paired by `0x80141BD8` (`ram1/`, `ram0/`, `ramproof2.py`): 7 differing 
 Still open:
 - After a Tomba 2 state load at `warp 13/0` the run kept showing the SCEA card and `step` did not advance the frame
   (`scratch/loadfix/t2l/`); not traced, and the loaded presents never reached the record path.
+
+## Resolution
+
+Both causes are fixed. Map edge: the view stops at layer 0's camera bounds and every non-looping layer's map, with a
+host view camera moving each layer by its own scroll rule and the rest pillarboxed in place (`2f699c7`, `664af43`,
+`edc8d3a`, `5d3c9ac`, `415609a`). Arena capacity: margin tiles are host packets spliced into the walk, so retail's
+1,000-sprite arena is never shared (`370356e`); state loads carry the wide view and margins (`3759466`). Reports
+`-153948`, `-154132` and `-154209` are shown fixed above. Reports `-154058` and `-154304` were never reproduced and
+are carried by issue 0053. The Tomba 2 state-load note belongs to psx-tomba, not this title.
