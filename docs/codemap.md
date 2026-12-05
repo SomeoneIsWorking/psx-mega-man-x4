@@ -34,7 +34,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `fast_wait::State` | `game/media/fast_wait.*` | Direct/archive loads as one synchronous call, no loading screen |
 | `display_init` | `game/render/display_init.*` | The two retail draw environments without the nested VSync |
 | `gpu_timeout` | `game/render/gpu_timeout.*` | `set_alarm` `0x800ECB38` from the native field counter |
-| `activity` | `game/widescreen/activity_window.*` | Placement strips, whole-view scan and lifetime checks widened by the presented margins (gameplay change) |
+| `activity` | `game/widescreen/activity_window.*` | Placement strips, whole-view scan and lifetime checks widened by the presented margins (gameplay change); `ScannedMargins`, the margins of the last scan, so a strip covers the columns a margin grew by |
 | `view_bounds` | `game/widescreen/view_bounds.*`, `view_overrides.*` | The host view camera, stepped after `FUN_800281E8`: the split from layer 0's clamp window, returning at `+0x47` per frame after a bound relaxes; the room and non-looping layers' maps limit the picture, which `psx::present::fitWindows` pillarboxes in place |
 | `camera_layers` | `game/widescreen/camera_layers.*` | Layer 1/2 scroll rules from the mode tables `0x800F3140`/`0x800F3164` (`layerShift`), loop blocks `+0x4D..+0x4E` and `FUN_80027344`'s wrap |
 | `VisibilityCull`, `WidenedObjects` | `game/render/visibility_cull.*`, `widened_objects.*`, `cull_overrides.*` | Retail cull box and the margin objects lent `on_screen` for the draw pass only; the widened box (`presentedCull`) takes the drawn columns and each layer's shift |

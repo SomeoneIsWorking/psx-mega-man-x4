@@ -2,11 +2,15 @@
 // activity_window.h - where SLUS_005.61 places and retires stage objects, widened to the presented width.
 // Retail scans its placement table in strips just past the 4:3 view and retires objects 64 pixels outside it;
 // at a wide aspect both follow the presentation margin, so an enemy is placed before it enters the margin.
+// The margin can grow faster than the camera moves, so a strip also covers the columns the margin grew by.
 #pragma once
 
 #include "guest_widescreen_projection.h"
 
+#include "blob_codec.h"
+
 #include <cstdint>
+#include <string>
 
 class Core;
 
@@ -43,9 +47,8 @@ struct RetailBox {
   static constexpr int kRight = 0x170;
   static constexpr int kTop = -0x30;
   static constexpr int kBottom = 0x120;
-  // Strip entered moving right [x + 0x150, x + 0x170), left [x - 0x30, x - 0x10).
-  static constexpr int kRightStripLeft = 0x150;
-  static constexpr int kLeftStripRight = -0x10;
+  // Strip entered moving right [x + 0x150, x + 0x170), left [x - 0x30, x - 0x10): the 0x20 columns inside the edge.
+  static constexpr int kStrip = 0x20;
   // Strip entered moving down [y + 0x100, y + 0x120), up [y - 0x30, y - 0x10).
   static constexpr int kDownStripTop = 0x100;
   static constexpr int kUpStripBottom = -0x10;
@@ -62,22 +65,42 @@ struct Box {
   Direction direction;
 };
 
-// The boxes a tick's scan places in, `margin` guest pixels wider on each side; none when the camera did not move.
+// The boxes a tick's scan places in, the presented margin wider on each side: on each side the retail strip when the
+// camera moved that way, widened inward by the columns that side's margin grew by since the last scan.
 struct StripBoxes {
-  bool horizontal = false;
-  Box columns{};
+  bool right = false;
+  Box rightColumns{};
+  bool left = false;
+  Box leftColumns{};
   bool vertical = false;
   Box rows{};
 };
-// The camera this tick and where the last tick's scan stood.
+// The camera this tick, where the last tick's scan stood and the margins it scanned with.
 struct ScanStep {
   int cameraX;
   int cameraY;
   int scannedX;
   int scannedY;
+  psx::present::HorizontalMargins scannedMargins;
 };
 [[nodiscard]] StripBoxes stripBoxes(const ScanStep &step, psx::present::HorizontalMargins margins);
 [[nodiscard]] Box viewBox(int cameraX, int cameraY, psx::present::HorizontalMargins margins);
+
+// The margins of the last placement scan, carried in the machine state.
+class ScannedMargins {
+public:
+  [[nodiscard]] psx::present::HorizontalMargins get() const {
+    return margins_;
+  }
+  void set(psx::present::HorizontalMargins margins) {
+    margins_ = margins;
+  }
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in, std::string &error);
+
+private:
+  psx::present::HorizontalMargins margins_;
+};
 
 void registerOverrides(Core &core);
 

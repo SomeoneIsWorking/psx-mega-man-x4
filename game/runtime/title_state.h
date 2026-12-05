@@ -1,4 +1,5 @@
-// Mega Man X4's machine-state section: the host half of the retail task scheduler and the wide view.
+// Mega Man X4's machine-state section: the host half of the retail task scheduler, the wide view and the margins
+// of the last placement scan.
 #pragma once
 
 #include "machine_state.h"
@@ -9,18 +10,21 @@ namespace bios_threads {
 class Service;
 }
 class WidescreenController;
+namespace activity {
+class ScannedMargins;
+}
 
 class TitleState final : public psx::state::NativeStatePort {
 public:
-  TitleState(bios_threads::Service &threads, WidescreenController &widescreen)
-      : threads_(threads), widescreen_(widescreen) {}
+  TitleState(bios_threads::Service &threads, WidescreenController &widescreen, activity::ScannedMargins &scanned)
+      : threads_(threads), widescreen_(widescreen), scanned_(scanned) {}
 
   // Renaming the section is a format change.
   [[nodiscard]] const char *sectionName() const override {
     return "x4.tasks";
   }
   [[nodiscard]] std::uint32_t version() const override {
-    return 2;
+    return 3;
   }
   bool save(psx::platform::BlobWriter &out, std::string &error) const override;
   bool load(psx::platform::BlobReader &in, std::string &error) override;
@@ -29,6 +33,7 @@ public:
 private:
   bios_threads::Service &threads_;
   WidescreenController &widescreen_;
+  activity::ScannedMargins &scanned_;
 };
 
 } // namespace x4
