@@ -25,3 +25,5 @@ Not yet reproduced.
 
 Note, 2026-12-05: the 2026-11-12 report predates 0044's host view camera (`edc8d3a`), which fixed the margin
 judder measured there; the three 2026-12-03 reports post-date it, so the vibration is not that one.
+
+Transcripts, 2026-12-05: no user word on it since it was filed, and no fix was attempted: the 2026-12-05 fix pass (workflow wf_0a0600bc-c30, which landed 0059 and 0063) lists it as still open and unreproduced, since no report state loads on HEAD (0064).

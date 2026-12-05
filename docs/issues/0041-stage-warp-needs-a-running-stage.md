@@ -6,7 +6,7 @@ symptom: `warp <stage>` refuses at the title and in player select; a run must ta
 tags: debug,warp,front-end
 state_items: S012
 created: 2026-10-15
-updated: 2026-10-15
+updated: 2026-12-05
 ---
 
 ## Reproduction
@@ -32,3 +32,5 @@ pending, write the stage and part and set state 4 as the in-stage warp does. Wha
 initializes before its first stage load (sub-states 0-11, `external/mmx4/src/main/1A5BC.c`,
 `1FD10.c`) must be read first, so the state-4 entry starts from the same player and engine state. The
 title runs before the engine loop and still needs its own route into engine state 0.
+
+Transcripts, 2026-12-05: the session transcripts show no fix; agents through 2026-11 still reached stages by tapping Start, and `debug_menu.cpp` still refuses a warp until a stage runs.
