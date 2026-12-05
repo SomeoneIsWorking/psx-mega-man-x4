@@ -7,9 +7,11 @@
 
 namespace x4::sequence_skip {
 
+// The pause menu reads the pad itself (0x80035EF0) and the dialogue update does not run, so a raised Cross would pick
+// a menu row.
 bool SequenceSkip::inDialogue(Core &core) {
   const bool paused = core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) == StageWarp::kInStage &&
-                      core.mem_r8(StageWarp::kEngine + StageWarp::kSubStateOffset) == kPauseMenu;
+                      core.mem_r8(StageWarp::kEngine + StageWarp::kSubStateOffset) == StageWarp::kPauseMenu;
   return core.mem_r8(kDialogueActive) != 0 && !paused;
 }
 
