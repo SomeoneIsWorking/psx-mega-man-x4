@@ -1,12 +1,12 @@
 ---
 id: 7
 title: A PS-X EXE is sector-padded, and a J-type target is not PC-relative
-status: open
+status: resolved
 symptom: Disassembly of a PS-X EXE yields plausible guest addresses that are all wrong
 state_items: S002
 tags: megamanx4,re,tooling,disassembly
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 ## Three traps, all of which produce confident nonsense
@@ -105,3 +105,8 @@ The companion lesson, and the one with the longer reach: **when a number disagre
 expectation, find out which of the two is wrong before recording a defect.** Twice in this session the
 expectation was the thing at fault — a hand-written branch offset in a test, and a calling convention
 applied from memory — and both times the tool was right and the note was not.
+
+## Resolution
+
+Not a product defect: a record of three disassembly traps. The address mapping and J-target rule above are the
+working rule, psxport's decoder reads the PS-X EXE, and the workspace map and issue 0036 were corrected.

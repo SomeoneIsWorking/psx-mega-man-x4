@@ -1,11 +1,11 @@
 ---
 id: 29
 title: The post-movie park is an UNOWNED stock libcd CdSync leaf, and the whole 6→5→1 chain gates on it
-status: closed
+status: resolved
 symptom: Post-movie fields present a flat clear colour; the guest sits at game state 1 / sub-state 2 forever
 tags: frame-loop,cd,vsync,widescreen
 created: 2026-09-27
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 Supersedes the mechanism half of issue 0028. Its wall ("the host must complete the guest's

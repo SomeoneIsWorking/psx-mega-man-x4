@@ -1,12 +1,12 @@
 ---
 id: 40
 title: The record-path picture is corrupt at internal resolution above 1x (the Auto default)
-status: closed
+status: resolved
 symptom: With `ires` above 1 the title and the demo stage show single-row displacements and a grid of vertical bars; the same fields at `ires=1` are clean and `recordcheck` reports mismatched=0
 tags: render,record-path,ires,psxport
 state_items: S004
 created: 2026-10-09
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 ## Reproduction

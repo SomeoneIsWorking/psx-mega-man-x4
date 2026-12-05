@@ -1,3 +1,11 @@
+---
+id: 53
+title: Wide margins show unfinished or black level areas
+status: open
+created: 2026-11-12
+updated: 2026-12-05
+---
+
 # 0053 — Wide margins show unfinished or black level areas
 
 User, 2026-11-12, Fedora (feedback report `20261112-154058-move-him-to-the-left-so-this-doesn-t-happen`, Mega Man X4): "Move him to the left so this doesn't happen"
@@ -23,4 +31,8 @@ User, 2026-12-03, Fedora (feedback report `20261203-200113-again-like-why-does-t
 The report folders (`~/.config/megamanx4/bug-reports/20261112-154058-move-him-to-the-left-so-this-doesn-t-happen` and the others named) hold the screenshot the user marked (`screen.png`),
 the machine state at the report (`state.bin`, loaded with `PSXPORT_LOAD_STATE`) and the input up to it.
 
-Status: open, not yet reproduced.
+Not yet reproduced.
+
+Note, 2026-12-05: reports `20261112-153948`, `-154132` and `-154209` were fixed under issue 0044 (view
+bounds `2f699c7`/`edc8d3a`/`5d3c9ac`, margin arena `370356e`), shown there on their pads. Still open: `-154058`,
+`-154304` and the 2026-12-03 reports.

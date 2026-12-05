@@ -1,3 +1,11 @@
+---
+id: 63
+title: Door trigger broken, game cannot progress
+status: resolved
+created: 2026-12-03
+updated: 2026-12-05
+---
+
 # 0063 — Door trigger broken, game cannot progress
 
 User, 2026-12-03, Fedora (feedback report `20261203-200708-ouch-i-can-t-progress-the-game-further-because-t`, Mega Man X4): "ouch, I can't progress the game further because the door trigger broke X_X"
@@ -41,4 +49,4 @@ After the strip was opened at the last scan's edge (`scratch/i0063/fix4`, `fix5`
 breaks the gate and reaches the next area (`fix4/sheet.png`), and a box trace over 1402 scans of that walk found no
 column between one scan's edge and the next box (the 5871 to 5873 tick opens at 6292 after a box ending at 6293).
 
-Status: fixed.
+Fixed in `b54f4ab` and `b924f38`.

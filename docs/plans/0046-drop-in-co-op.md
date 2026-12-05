@@ -1,3 +1,11 @@
+---
+id: 46
+title: Drop-in/drop-out X + Zero co-op
+status: in-progress
+created: 2026-11-11
+updated: 2026-12-05
+---
+
 # 0046 — Drop-in/drop-out X + Zero co-op
 
 ## The request
