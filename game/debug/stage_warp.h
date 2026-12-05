@@ -36,6 +36,7 @@ public:
   static constexpr std::uint8_t kSetUpStage = 5;
   static constexpr std::uint8_t kInStage = 6;
   static constexpr std::uint8_t kPlaying = 0; // engine state 6 sub-state 0, FUN_8001FF8C
+  static constexpr std::uint8_t kPauseMenu = 2; // engine state 6 sub-state 2, 0x80020368
   static constexpr std::uint32_t kPartCount = 2;
   // Stage ids 0..12; names from the MegaManX4Practice stage constants (docs/prior-art.md).
   static constexpr std::array<const char *, 13> kStageNames{"Intro",
