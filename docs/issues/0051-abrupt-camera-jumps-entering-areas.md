@@ -1,0 +1,14 @@
+# 0051 — Abrupt camera jumps entering areas
+
+User, 2026-12-03, Fedora (feedback report `20261203-195031-there-is-an-abrupt-camera-jump-while-getting-int`, Mega Man X4): "[quote removed]"
+
+User, 2026-12-03, Fedora (feedback report `20261203-200222-going-in-and-out-of-this-secret-area-causes-abru`, Mega Man X4): "[quote removed]"
+
+User, 2026-12-03, Fedora (feedback report `20261203-200513-again-camera-jump-then-after-camera-jump-vibrati`, Mega Man X4): "[quote removed]"
+
+## Reproduction
+
+The report folders (`~/.config/megamanx4/bug-reports/20261203-195031` and the others named) hold the screenshot the user marked (`screen.png`),
+the machine state at the report (`state.bin`, loaded with `PSXPORT_LOAD_STATE`) and the input up to it.
+
+Status: open, not yet reproduced.
