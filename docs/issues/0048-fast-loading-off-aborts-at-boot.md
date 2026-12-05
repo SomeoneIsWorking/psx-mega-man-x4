@@ -6,7 +6,7 @@ symptom: `PSXPORT_X4_FASTWAIT=0` (and so any typed comparison run, which suppres
 tags: loading,cd,comparison
 state_items: S007
 created: 2026-11-17
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 
 ## Reproduction
@@ -34,3 +34,5 @@ The retail blocking CdControlB must run where fields can pass: as guest code the
 not as a nested original call, or through the framework CD owner as the Pause command already is
 (`cd_control_boundary::blocking`). Until then, fast loading cannot be compared against retail loading time and the
 typed comparison runs that suppress it cannot boot.
+
+Transcripts, 2026-12-05: the coordinator asked the 2026-11-17 agent to fix this through the framework CD owner; its last report (2026-11-17) stops before any fix, and no commit after `0939154` touches the CdControlB path.

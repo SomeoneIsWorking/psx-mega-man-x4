@@ -6,7 +6,7 @@ symptom: Stage 1 shows widened background, objects and HUD at 16:9; fades over c
 tags: widescreen,record,evidence
 state_items: S006
 created: 2026-10-07
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 
 ## What is measured
@@ -70,3 +70,5 @@ recordcheck mismatched=0 (3,477 presents through the stage), and the gameplay bl
 Measured: the stage fade-in after `warp 1/0/0` at 16:9 (`ires=0`, sink 3840x2160, presents 1209-1245) darkens the
 margins with the centre at every step; the column luminance profile has no step at the 4:3 edge
 (`scratch/gaps/fade-before/`). The fade is the task `0x80012A3C`'s subtractive 320x240 tile.
+
+Transcripts, 2026-12-05: the last work in the session transcripts is the 2026-11-17 fade measurement above; stages after the first, 21:9 and the title menu were never measured, and the same agent saw the Hunter H.Q. briefing presented pillarboxed 4:3 at 16:9 without working it.

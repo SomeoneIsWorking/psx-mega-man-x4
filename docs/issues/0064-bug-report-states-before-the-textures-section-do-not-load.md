@@ -24,3 +24,5 @@ to it, so the 2026-11-12 and 2026-12-03 reports (0050-0063) can only be loaded b
 
 A framework decision (psxport owns the state format); until then the reports are reproduced on a
 build over a detached psxport worktree at the report's own revision.
+
+Transcripts, 2026-12-05: the 2026-12-05 fix pass (workflow wf_0a0600bc-c30) hit the same refusal and also found the x4.tasks section now at version 3, which refuses the version-2 report states; no psxport change since addresses it.

@@ -54,3 +54,5 @@ coordinates, UVs, or animation indices before that first divergence is known.
 Candidate cause, not yet checked on a gameplay frame: issue 0036's stream mask. The queue appender read player
 graphics through a sixteen-bit mask where the guest uses twenty bits (`game/render/vram_rect_queue.h`
 `kStreamOffsetMask`), so the decompressor read the wrong stream; this issue's captures predate that fix.
+
+Transcripts, 2026-12-05: the session transcripts hold no later work on this issue and no user word on Zero's sprites since 2026-08-27; it stays under investigation.
