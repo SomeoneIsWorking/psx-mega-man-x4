@@ -21,11 +21,11 @@ def launch(disc: str | None, prepare_only: bool) -> None:
         environment[ENV_KEY] = disc
     launcher.preflight()
     launcher.run([sys.executable, "tools/extract_exe.py", *([disc] if disc else [])], environment, cwd=ROOT)
-    build = launcher.build_product(ROOT, "megamanx4_port", environment)
+    program = launcher.build_product(ROOT, "megamanx4_port", environment)
     if prepare_only:
         launcher.say("Mega Man X4 is built and ready.")
         return
-    launcher.exec_product(build / "bin" / "megamanx4_port", [],
+    launcher.exec_product(program, [],
                           player_environment(environment, product="megamanx4"), ROOT)
 
 
