@@ -8,6 +8,8 @@
 #include "runtime/session.h"
 #include "visibility_cull.h"
 
+#include <algorithm>
+
 namespace x4::activity {
 namespace {
 
@@ -49,23 +51,32 @@ void placeInBox(Core &core, const Box &box, std::uint32_t link) {
 
 void stripScan(Core *core) {
   const std::uint32_t link = core->r[kReturnAddress];
+  ScannedMargins &scanned = session(*core).scannedMargins;
+  const psx::present::HorizontalMargins margins = presentedMargins(*core);
   const StripBoxes boxes = stripBoxes({.cameraX = readShort(*core, kCameraX),
                                        .cameraY = readShort(*core, kCameraY),
                                        .scannedX = readShort(*core, kScannedX),
-                                       .scannedY = readShort(*core, kScannedY)},
-                                      presentedMargins(*core));
-  if (boxes.horizontal) {
-    placeInBox(*core, boxes.columns, link);
+                                       .scannedY = readShort(*core, kScannedY),
+                                       .scannedMargins = scanned.get()},
+                                      margins);
+  if (boxes.right) {
+    placeInBox(*core, boxes.rightColumns, link);
+  }
+  if (boxes.left) {
+    placeInBox(*core, boxes.leftColumns, link);
   }
   if (boxes.vertical) {
     placeInBox(*core, boxes.rows, link);
   }
+  scanned.set(margins);
   core->r[kReturnAddress] = link;
 }
 
 void viewScan(Core *core) {
   const std::uint32_t link = core->r[kReturnAddress];
-  placeInBox(*core, viewBox(readShort(*core, kCameraX), readShort(*core, kCameraY), presentedMargins(*core)), link);
+  const psx::present::HorizontalMargins margins = presentedMargins(*core);
+  placeInBox(*core, viewBox(readShort(*core, kCameraX), readShort(*core, kCameraY), margins), link);
+  session(*core).scannedMargins.set(margins);
   const std::uint32_t entry =
       kStageGroupTable +
       (core->mem_r8(kStage) * 2u + static_cast<std::uint32_t>(static_cast<std::int8_t>(core->mem_r8(kStagePart)))) * 4u;
@@ -110,28 +121,40 @@ void outsideLooseLayer0(Core *core) {
 } // namespace
 
 StripBoxes stripBoxes(const ScanStep &step, psx::present::HorizontalMargins margins) {
-  const auto [cameraX, cameraY, scannedX, scannedY] = step;
+  const auto [cameraX, cameraY, scannedX, scannedY, scannedMargins] = step;
   StripBoxes boxes;
-  if (scannedX != cameraX) {
-    const bool right = scannedX < cameraX;
-    const int left =
-        right ? cameraX + RetailBox::kRightStripLeft + margins.right : cameraX + RetailBox::kLeft - margins.left;
-    const int rightEdge =
-        right ? cameraX + RetailBox::kRight + margins.right : cameraX + RetailBox::kLeftStripRight - margins.left;
-    boxes.horizontal = true;
-    boxes.columns = {left,
-                     rightEdge,
-                     cameraY + RetailBox::kTop,
-                     cameraY + RetailBox::kBottom,
-                     right ? Direction::Right : Direction::Left};
+  const int leftEdge = cameraX + RetailBox::kLeft - margins.left;
+  const int rightEdge = cameraX + RetailBox::kRight + margins.right;
+  const int top = cameraY + RetailBox::kTop;
+  const int bottom = cameraY + RetailBox::kBottom;
+  // The boxes are open at both ends, so a margin that grew by g needs g + 1 columns inward of the edge.
+  const int rightGrowth = std::max(0, margins.right - scannedMargins.right);
+  const int leftGrowth = std::max(0, margins.left - scannedMargins.left);
+  if (scannedX < cameraX || rightGrowth > 0) {
+    const int grown = rightEdge - rightGrowth - 1;
+    boxes.right = true;
+    boxes.rightColumns = {scannedX < cameraX ? std::min(grown, rightEdge - RetailBox::kStrip) : grown,
+                          rightEdge,
+                          top,
+                          bottom,
+                          Direction::Right};
+  }
+  if (scannedX > cameraX || leftGrowth > 0) {
+    const int grown = leftEdge + leftGrowth + 1;
+    boxes.left = true;
+    boxes.leftColumns = {leftEdge,
+                         scannedX > cameraX ? std::max(grown, leftEdge + RetailBox::kStrip) : grown,
+                         top,
+                         bottom,
+                         Direction::Left};
   }
   if (scannedY != cameraY) {
     const bool down = scannedY < cameraY;
     boxes.vertical = true;
-    boxes.rows = {cameraX + RetailBox::kLeft - margins.left,
-                  cameraX + RetailBox::kRight + margins.right,
-                  down ? cameraY + RetailBox::kDownStripTop : cameraY + RetailBox::kTop,
-                  down ? cameraY + RetailBox::kBottom : cameraY + RetailBox::kUpStripBottom,
+    boxes.rows = {leftEdge,
+                  rightEdge,
+                  down ? cameraY + RetailBox::kDownStripTop : top,
+                  down ? bottom : cameraY + RetailBox::kUpStripBottom,
                   down ? Direction::Down : Direction::Up};
   }
   return boxes;
@@ -143,6 +166,22 @@ Box viewBox(int cameraX, int cameraY, psx::present::HorizontalMargins margins) {
           cameraY + RetailBox::kTop,
           cameraY + RetailBox::kBottom,
           Direction::Whole};
+}
+
+void ScannedMargins::save(psx::platform::BlobWriter &out) const {
+  out.i32(margins_.left);
+  out.i32(margins_.right);
+}
+
+bool ScannedMargins::load(psx::platform::BlobReader &in, std::string &error) {
+  const int left = in.i32();
+  const int right = in.i32();
+  if (!in.ok()) {
+    error = "x4 scanned margins: the stream ends early";
+    return false;
+  }
+  margins_ = {left, right};
+  return true;
 }
 
 void registerOverrides(Core &core) {

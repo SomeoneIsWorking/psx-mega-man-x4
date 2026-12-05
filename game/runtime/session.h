@@ -1,6 +1,7 @@
 // Mega Man X4's per-Core state, created with each Game.
 #pragma once
 
+#include "activity_window.h"
 #include "background_tiles.h"
 #include "bios_threads.h"
 #include "coop.h"
@@ -25,17 +26,18 @@ namespace x4 {
 class Session final : public psx::game::TitleSessionState {
 public:
   Session(Core &core, const psx::cd::StockLibcd &stockLibcd)
-      : libcd(stockLibcd), biosThreads(core), titleState(biosThreads, widescreen), movieCleanup(core),
+      : libcd(stockLibcd), biosThreads(core), titleState(biosThreads, widescreen, scannedMargins), movieCleanup(core),
         musicStream(core), stageWarp(core) {}
 
   // The runtime's libcd; the title's CD wrappers call its bodies.
   const psx::cd::StockLibcd &libcd;
   bios_threads::Service biosThreads;
+  WidescreenController widescreen;
+  activity::ScannedMargins scannedMargins;
   TitleState titleState;
   fast_wait::State fastWait;
   movie_cleanup::State movieCleanup;
   music_stream::State musicStream;
-  WidescreenController widescreen;
   background::MarginBatch marginBatch;
   cull::WidenedObjects widenedObjects;
   sequence_skip::SequenceSkip sequenceSkip;
