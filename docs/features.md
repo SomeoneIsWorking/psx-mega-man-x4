@@ -51,7 +51,7 @@ no row runs on the framework alone.
 
 | hop | joins | owner |
 |---|---|---|
-| 1 | psxport F-SAVE.1 | `game/runtime/runtime.cpp:x4::Runtime::hostIdentity` — card `PSXPORT_CARD` (`scratch/saves/megamanx4.mcr`), user data under `megamanx4` |
+| 1 | psxport F-SAVE.1 | card `PSXPORT_CARD`, else `card.mcr` under the `megamanx4` user-data directory; `game/runtime/runtime.cpp:x4::Runtime::hostIdentity` — bug reports under `megamanx4` |
 
 ## F-DEBUG
 
