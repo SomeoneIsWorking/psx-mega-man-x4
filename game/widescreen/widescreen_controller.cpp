@@ -163,8 +163,9 @@ camera_layers::LayerShifts WidescreenController::layerShifts(Core &core) const {
 }
 
 void WidescreenController::submitFrame(Core &core) {
-  // Outside a stage no camera layer runs, so the view returns to the camera here.
-  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage) {
+  // Outside a stage no camera layer runs and the pause menu is a 4:3 screen, so the view returns to the camera here.
+  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage ||
+      core.mem_r8(StageWarp::kEngine + StageWarp::kSubStateOffset) == StageWarp::kPauseMenu) {
     view_ = {};
   }
   submitted_ = view_.beyond;

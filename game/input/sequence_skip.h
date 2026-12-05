@@ -14,10 +14,6 @@ namespace x4::sequence_skip {
 // abc_object (0x8013BC28): +0xC is nonzero while a dialogue runs (0x8002217C sets it, 0x80022730 clears it).
 inline constexpr std::uint32_t kDialogueActive = 0x8013BC34u;
 
-// Stage sub-state 2 is the pause menu (0x80020368): it reads the pad itself (0x80035EF0) and the dialogue update does
-// not run, so a raised Cross would pick a menu row.
-inline constexpr std::uint8_t kPauseMenu = 2;
-
 // Guest button words (`~packet`, bytes 2-3 of the libpad record): Start is bit 3 of byte 2, Cross bit 6 of byte 3.
 inline constexpr std::uint16_t kStartMask = 0x0800u;
 inline constexpr std::uint16_t kCrossMask = 0x0040u;
