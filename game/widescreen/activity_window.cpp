@@ -127,23 +127,23 @@ StripBoxes stripBoxes(const ScanStep &step, psx::present::HorizontalMargins marg
   const int rightEdge = cameraX + RetailBox::kRight + margins.right;
   const int top = cameraY + RetailBox::kTop;
   const int bottom = cameraY + RetailBox::kBottom;
-  // The boxes are open at both ends, so a margin that grew by g needs g + 1 columns inward of the edge.
-  const int rightGrowth = std::max(0, margins.right - scannedMargins.right);
-  const int leftGrowth = std::max(0, margins.left - scannedMargins.left);
-  if (scannedX < cameraX || rightGrowth > 0) {
-    const int grown = rightEdge - rightGrowth - 1;
+  // The last scan placed strictly inside its edges; the boxes are open too, so each opens one column before them.
+  const int scannedRight = scannedX + RetailBox::kRight + scannedMargins.right;
+  const int scannedLeft = scannedX + RetailBox::kLeft - scannedMargins.left;
+  if (scannedX < cameraX || margins.right > scannedMargins.right) {
+    const int opened = scannedRight - 1;
     boxes.right = true;
-    boxes.rightColumns = {scannedX < cameraX ? std::min(grown, rightEdge - RetailBox::kStrip) : grown,
+    boxes.rightColumns = {scannedX < cameraX ? std::min(opened, rightEdge - RetailBox::kStrip) : opened,
                           rightEdge,
                           top,
                           bottom,
                           Direction::Right};
   }
-  if (scannedX > cameraX || leftGrowth > 0) {
-    const int grown = leftEdge + leftGrowth + 1;
+  if (scannedX > cameraX || margins.left > scannedMargins.left) {
+    const int opened = scannedLeft + 1;
     boxes.left = true;
     boxes.leftColumns = {leftEdge,
-                         scannedX > cameraX ? std::max(grown, leftEdge + RetailBox::kStrip) : grown,
+                         scannedX > cameraX ? std::max(opened, leftEdge + RetailBox::kStrip) : opened,
                          top,
                          bottom,
                          Direction::Left};
