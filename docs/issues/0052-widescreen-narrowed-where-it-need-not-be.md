@@ -1,0 +1,12 @@
+# 0052 — Widescreen narrowed where it need not be
+
+User, 2026-12-03, Fedora (feedback report `20261203-194839-there-is-no-reason-to-break-widescreen-here-you-c`, Mega Man X4): widescreen need not break here: widen the area and move the boss when it shoots orbs from the left
+
+User, 2026-12-03, Fedora (feedback report `20261203-200622-no-reason-to-add-black-bars-here-i-think-we-can-j`, Mega Man X4): no black bars are needed here; the camera can stop sooner
+
+## Reproduction
+
+The report folders (`~/.config/megamanx4/bug-reports/20261203-194839-there-is-no-reason-to-break-widescreen-here-you-c` and the others named) hold the screenshot the user marked (`screen.png`),
+the machine state at the report (`state.bin`, loaded with `PSXPORT_LOAD_STATE`) and the input up to it.
+
+Status: open, not yet reproduced.
