@@ -27,12 +27,18 @@ never placed. The gate is entry 48, the type-4 object `0x800C1390` whose destruc
 ## Fix
 
 `stripBoxes` takes the margins of the last scan (`activity::ScannedMargins`, in `x4::Session` and the `x4.tasks`
-machine-state section, version 3) and widens each side's strip inward by the columns that side's margin grew by,
-scanning that side also when only its margin grew. At margin 0 the boxes are retail's.
+machine-state section, version 3) and opens each side's strip at the last scan's edge on that side (the camera move
+plus the margin growth), or retail's 0x20 columns when that is wider, scanning that side also when only its margin
+grew. A strip sized from the growth alone (`b54f4ab`) still skipped the columns the camera moved: camera 5871 to
+5873 with the right margin 54 to 108 opened at 6294 while the last edge was 6293. At margin 0 the boxes are retail's
+for any move under 0x20 columns.
 
 Proof 2026-12-05 (`scratch/i0063/fix3`, 16:9, `ires=0`, sink 3840x2160): the same corridor walk with Square tapped
 places entry 48 (flags 1), the gate is drawn behind the waterfall, the buster breaks it (`0x801721E6` = 1, entry
 flags 0x80), and the stage moves on to the next jungle area with X controllable (`fix3/sheet.png`). The report's own
 state cannot be loaded on HEAD (issue 0064) and, written at title-state version 2, not by this build either.
+After the strip was opened at the last scan's edge (`scratch/i0063/fix4`, `fix5`): the same walk places, draws and
+breaks the gate and reaches the next area (`fix4/sheet.png`), and a box trace over 1402 scans of that walk found no
+column between one scan's edge and the next box (the 5871 to 5873 tick opens at 6292 after a box ending at 6293).
 
 Status: fixed.

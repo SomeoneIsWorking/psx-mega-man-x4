@@ -2,7 +2,7 @@
 // activity_window.h - where SLUS_005.61 places and retires stage objects, widened to the presented width.
 // Retail scans its placement table in strips just past the 4:3 view and retires objects 64 pixels outside it;
 // at a wide aspect both follow the presentation margin, so an enemy is placed before it enters the margin.
-// The margin can grow faster than the camera moves, so a strip also covers the columns the margin grew by.
+// The margin can grow faster than the camera moves, so a strip reaches back to the last scan's edge.
 #pragma once
 
 #include "guest_widescreen_projection.h"
@@ -66,7 +66,7 @@ struct Box {
 };
 
 // The boxes a tick's scan places in, the presented margin wider on each side: on each side the retail strip when the
-// camera moved that way, widened inward by the columns that side's margin grew by since the last scan.
+// camera moved that way or its margin grew, reaching back at least to the last scan's edge on that side.
 struct StripBoxes {
   bool right = false;
   Box rightColumns{};
