@@ -40,10 +40,7 @@ namespace {
 
 constexpr psx::game::Crt0Image kCrt0{.entry = 0x800DAE8Cu};
 
-constexpr psx::game::HostIdentity kHostIdentity{
-    .cardDefaultPath = "scratch/saves/megamanx4.mcr",
-    .userDataName = "megamanx4",
-};
+constexpr psx::game::HostIdentity kHostIdentity{.userDataName = "megamanx4"};
 
 void synchronizePresentation(Core &core) {
   session(core).widescreen.synchronizePresentation(core);
