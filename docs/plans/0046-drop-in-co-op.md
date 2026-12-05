@@ -1,9 +1,17 @@
+---
+id: 46
+title: Drop-in/drop-out X + Zero co-op
+status: in-progress
+created: 2026-11-11
+updated: 2026-12-05
+---
+
 # 0046 — Drop-in/drop-out X + Zero co-op
 
 ## The request
 
-"[quote removed]"
-(G004). Added
+"Drop-in/drop-out two-player co-op: X and Zero on screen together, player 2 joins by pressing Start on pad 2 at
+any point in a stage and leaves the same way, player 1's game unaffected while nobody joins" (G004). Added
 2026-11-11: local co-op with a choice of a unified camera (one shared view) or split screen (each player their own
 view), and LAN play with a choice of a unified camera or "everyone free" (each peer has its own independent
 camera and screen). There is no server: LAN play is serverless, peers find each other on the local network or
@@ -81,7 +89,7 @@ updates once; what changes is admission and presentation:
   replay-interpolation, which rolls back every write), and each pass is presented into its own pane. Menus, movies
   and shared scripted scenes show the one canonical view in both panes.
 - Layout: side by side, each pane a 4:3 view, so a 16:9 window gets a letterboxed 8:3 pair (MegaManX4Recomp's
-  "[quote removed]"); a wide pane per player is a later widescreen step because the margin columns depend on
+  "Side by side 8:3"); a wide pane per player is a later widescreen step because the margin columns depend on
   the widescreen background owner.
 - The camera mode is `PSXPORT_X4_COOP_CAMERA` (`unified`/`split`), a saved player setting read through
   `psx::config::enh`.

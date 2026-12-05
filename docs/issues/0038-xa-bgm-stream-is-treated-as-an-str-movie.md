@@ -1,12 +1,12 @@
 ---
 id: 38
 title: An XA BGM stream is treated as an STR movie
-status: closed
+status: resolved
 symptom: 16:9 drops to 4:3 when title music starts, and the frame driver skips the retail draw prefix while BGM plays
 tags: widescreen,movie,music,frame-loop
 state_items: S004,S006
 created: 2026-10-07
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 ## Reproduction

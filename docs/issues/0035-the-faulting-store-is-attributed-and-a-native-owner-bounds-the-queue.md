@@ -1,7 +1,7 @@
 ---
 id: 0035
 title: The faulting store is attributed — nine appends for g_Player from ONE call site in ONE guest field — and a native owner of the rectangle queue now bounds the write that overflows it
-status: open
+status: resolved
 symptom: |
   Issues 0032, 0033 and 0034 established the mechanism of the stage-load fault — the guest's VRAM
   rectangle queue at 0x801659D0 is appended to with no capacity test, the ninth 12-byte record
@@ -14,7 +14,7 @@ symptom: |
 state_items: S004, S009
 tags: fault,stage-load,mmx4,decomp,bytes,native-owner,array-bound,attribution
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
 
 ## 0. Summary
@@ -141,8 +141,8 @@ not `10 * 12`; 0033's own measured nine store executions were right and 0034's t
 (`kQueueEnd == 0x80165A30 == item_objects[0]`, a `static_assert` in the owner), the guest's own
 clearer states eight (`sltiu $2,$5,8` at `0x80015E40`) and its uploader states the end
 (`addiu $3,$s0,0x60` at `0x80015E64`), and the appender tests for neither. That is now
-`tools/verify_vram_rect_queue.py`'s claim 1–§1, and the "[quote removed]"
-claim was written to be sensitive in BOTH directions: planting one in the appender fails
+`tools/verify_vram_rect_queue.py`'s claim 1–§1, and the "no capacity-shaped compare in the
+appender" claim was written to be sensitive in BOTH directions: planting one in the appender fails
 the selftest.
 
 ## 4. (a) or (b): the verdict, and the part that is not established
@@ -269,8 +269,8 @@ stream and follows a different path.
 | what stopped the run | the fault | `kMaxTurnFields = 512` budget turns without a field boundary, at `0x800312B4` | `guest::call` refused a **non-guest** entry word, `0x0113D7D0` |
 
 **The fault is gone in both, and the shipping run's refusal line is the denominator that says so:**
-*"[quote removed]"
-* — against the previous run's nine records with the ninth landing on `item_objects[0]`.
+*"8 of 9 entries this run fit; the rest were refused rather than written over the next guest
+structure"* — against the previous run's nine records with the ninth landing on `item_objects[0]`.
 
 **The shipping run's new stop is NOT characterised, and it is not a regression.** It is
 `vsync_sync.cpp`'s own `guest::call(c, vblankHandler)`, where `vblankHandler` is read from the
@@ -327,3 +327,11 @@ convenient-looking zero from a wrong accessor is exactly the shape of a correct 
 it would have made the call arguments look like a second, contradictory fact. The fix is in the
 owner's `install()` with a comment naming the trap. The record bytes were always the authority; the
 register line only became trustworthy after the accessor was corrected.
+
+## Resolution
+
+The stage-load fault is fixed at HEAD by the native owner of the queue (`game/render/vram_rect_queue.cpp`: `append`
+refuses a record outside `[kQueueBase, kQueueEnd)` and stores the terminator only inside it) together with the
+twenty-bit stream mask of issue 0036, which also explained the `0x0113D7D0` class-0 entry of section 7. Runs have
+since reached every stage (issues 0044, 0063). Still unestablished: whether retail appends nine records on this
+disc; the bound holds either way.

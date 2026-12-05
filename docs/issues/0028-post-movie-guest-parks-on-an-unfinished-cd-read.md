@@ -1,11 +1,11 @@
 ---
 id: 28
 title: After both STR movies the guest parks in game state 1 / sub-state 2 on an unfinished CD read
-status: closed
+status: resolved
 symptom: Post-movie fields present a flat clear colour and the retail task never ends a turn
 tags: frame-loop,cd,vsync,widescreen
 created: 2026-09-27
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 ## What was measured
@@ -120,7 +120,7 @@ reached a second time per presented frame by the framework's own interrupt servi
 `Timing::raiseVBlank` (framework `runtime/psx/core/timing.cpp`) sets `I_STAT` bit 0 every display field and
 `Hle::irqPoll` delivers it whenever the guest has bit 0 unmasked **and** a chain element. The
 framework's own comment on that function says a title whose vblank work the port already owns
-natively "[quote removed]" and "[quote removed]". **X4 does not leave it masked**,
+natively "leaves VBlank masked" and "sees no behavior change at all". **X4 does not leave it masked**,
 and `x4::vsync::deliverField` already delivers the guest's whole class-0 handler chain itself.
 
 This is a **framework/title interaction, and the two candidate fixes are opposite**, so it is reported

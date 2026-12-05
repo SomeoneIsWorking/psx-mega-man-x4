@@ -1,3 +1,11 @@
+---
+id: 64
+title: Bug-report states written before the textures section do not load
+status: open
+created: 2026-12-05
+updated: 2026-12-05
+---
+
 # 0064 — Bug-report states written before the textures section do not load
 
 Found 2026-12-05 (Fedora) while reproducing 0063: every report state filed before psxport `d84e41a9`
@@ -14,5 +22,5 @@ on a build of psx-mega-man-x4 `165f5dc` over psxport `d92e3168`:
 `psxport/runtime/psx/state/machine_state.cpp` requires every entry of `kSections`, and `d84e41a9` added `textures`
 to it, so the 2026-11-12 and 2026-12-03 reports (0050-0063) can only be loaded by a build over psxport `3811660e`.
 
-Status: open. A framework decision (psxport owns the state format); until then the reports are reproduced on a
+A framework decision (psxport owns the state format); until then the reports are reproduced on a
 build over a detached psxport worktree at the report's own revision.

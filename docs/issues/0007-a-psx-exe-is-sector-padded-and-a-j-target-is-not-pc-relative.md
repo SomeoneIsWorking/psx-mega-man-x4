@@ -1,12 +1,12 @@
 ---
 id: 7
 title: A PS-X EXE is sector-padded, and a J-type target is not PC-relative
-status: open
+status: resolved
 symptom: Disassembly of a PS-X EXE yields plausible guest addresses that are all wrong
 state_items: S002
 tags: megamanx4,re,tooling,disassembly
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 ## Three traps, all of which produce confident nonsense
@@ -25,7 +25,7 @@ So file offset `0x800` holds the first text word and file offset `0x10000` is **
 `0x80021800`**, not `0x80010000`. Mapping the file as though it began at `t_addr` puts everything
 `0xF800` bytes too high, and the result is not an obvious failure: the region that should hold the
 faulting call instead holds an **ASCII attribution string**, which a disassembler reports as a mixture
-of `UNKNOWN` and nonsense `jalx`, and which reads convincingly like "[quote removed]".
+of `UNKNOWN` and nonsense `jalx`, and which reads convincingly like "this image is not code here".
 
 That is exactly what happened here, and it nearly produced a correction to a correct record. The
 reason it was caught is that the framework's disassembler **refuses** a run with undecoded words
@@ -65,8 +65,8 @@ sets `$ra = 0x800120EC`.
 
 This one produced a **false anomaly** in a written record here. The fault reports
 `returnPc = ra = 0x800120EC` for a call to `0x80012600`; the address was checked against
-`0x800120E4 + 4 = 0x800120E8`, found to differ, and recorded as "[quote removed]"
-. It belongs to it exactly. The framework's `returnPc` is "normally the caller's
+`0x800120E4 + 4 = 0x800120E8`, found to differ, and recorded as "the recorded returnPc does not
+belong to this chain". It belongs to it exactly. The framework's `returnPc` is "normally the caller's
 `$r[31]`" (`psxport/runtime/cpu/native_dispatch.h:76`), so the fault's own numbers were
 self-consistent all along and the discrepancy did not exist.
 
@@ -96,7 +96,7 @@ one entry (`0x800120EC` = `0x0C0051E0` → `op 3`, `imm26 0x000051E0`, `<<2 = 0x
 ## What this corrects elsewhere
 
 The workspace map stated that `llvm-objdump --triple=mips` "misdecodes `SLUS_005.61`". **It does not
-misdecode it; it refuses it** — *"[quote removed]"* — because it
+misdecode it; it refuses it** — *"The file was not recognized as a valid object file"* — because it
 wants an object file or a recognised container, not a PS-X EXE. Under the framework's tool the same
 range decodes 16 of 16 with zero unknown. The map's claim has been corrected, and so has the listing
 in `megamanx4/docs/issues/0036` that the claim had been used to justify hand-decoding.
@@ -105,3 +105,8 @@ The companion lesson, and the one with the longer reach: **when a number disagre
 expectation, find out which of the two is wrong before recording a defect.** Twice in this session the
 expectation was the thing at fault — a hand-written branch offset in a test, and a calling convention
 applied from memory — and both times the tool was right and the note was not.
+
+## Resolution
+
+Not a product defect: a record of three disassembly traps. The address mapping and J-target rule above are the
+working rule, psxport's decoder reads the PS-X EXE, and the workspace map and issue 0036 were corrected.

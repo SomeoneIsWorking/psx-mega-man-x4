@@ -1,11 +1,11 @@
 ---
 id: 36
 title: Every run dies at presented field ~2,848 on a SysEnq element whose VERIFIER word is not code
-status: closed
+status: resolved
 symptom: Deterministic SIGSEGV at presented field ~2,848 after exactly 306 task-turn budget resumes
 tags: frame-loop,irq,sysenq,crash
 created: 2026-10-04
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 Found while measuring the `task_resume_evidence` gate (`docs/project-state.md` S002), because that gate
@@ -42,7 +42,7 @@ a value that is not a guest address at all (`claimed by none`), so the framework
 process dies inside that refusal. The three questions this issue therefore owns, none of them answered:
 
 1. **who wrote `0x0313AE20` into `0x8013BC00`.** `0x8013BBF8` is the SysEnq element the boot log
-   registers at priority 1 ("[quote removed]"), and
+   registers at priority 1 ("`[irq] registered interrupt element 0x8013BBF8 prio=1 (chain now 1)`"), and
    the framework reads its handler/verifier from the two words that follow. `handler=0x7841B000` is also
    not a guest address (and not a PSX RAM word either: bit 0 is set), so **two adjacent words of a live
    chain element hold values that are neither code nor data in any mapped space**. That is the shape of a
@@ -64,7 +64,7 @@ same `0x0313AE20` verifier refusal, exit **139**. Two things are now measured th
 - the owner-published task-turn census (`x4::bios_threads::Service::reportCensus`, published from
   `game/boot/main.cpp` at the end of the frame loop) prints **`0 of 0` turns in a 200-present window** and
   **prints nothing at all in this run**, because the product dies before the loop returns. That is the
-  measurement the `task_resume_evidence` gate was missing: its "[quote removed]" was an absence, and
+  measurement the `task_resume_evidence` gate was missing: its "0 task turns resumed" was an absence, and
   the run-end census makes the same number a count;
 - the crash is downstream of 306 whole-host-turn resumes of task `0x8001DAF8`, so the CD work the task is
   doing at that point is not what leaves a valid SysEnq element behind.
@@ -84,6 +84,6 @@ for player graphics and wrote past its buffer into the interrupt element and the
 `0x80015F44`/`0x80015F48` build `0xFFFFF` for the `and` at `0x80015F4C`).
 Test: `x4_vram_rect_queue` (`tests/test_vram_rect_queue.cpp`) checks animation word `0x0191DFB4` resolves to
 25 bands at blob+`0x1DFB4`; it fails with the old mask. A 30,000-present run now exits 0 with no SysEnq
-verifier refusal. The "[quote removed]" shape described above no longer occurs at HEAD; the earlier
+verifier refusal. The "306 resumes then SIGSEGV" shape described above no longer occurs at HEAD; the earlier
 `StGetNext` retry loop was a separate defect fixed in psxport (`runtime/psx/cd/cdc_native.cpp`,
 `stop_continuous_read`, test `pause_keeps_an_announced_sector_for_its_pending_data_ready`).

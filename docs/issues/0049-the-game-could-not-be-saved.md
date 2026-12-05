@@ -1,3 +1,11 @@
+---
+id: 49
+title: The game could not be saved successfully
+status: resolved
+created: 2026-12-02
+updated: 2026-12-05
+---
+
 # 0049 — "The game could not be saved successfully"
 
 User, 2026-12-02 (device not named; a photo of the screen): "[quote removed]", showing the retail warning screen
@@ -19,3 +27,5 @@ after one write and the routine's own 0x200-byte read-back; the load routine `ca
 returns 0 and the bytes match. Before the fix the same call got 0 from the write and went into the retry wait at
 0x8001CA94. The save screen itself was not reached: it needs a cleared stage and the title has no warp to it.
 Layout follow-up: psxport issue 0215.
+
+Resolved by psxport `3811660e` (fix(card): sync card files answer read/write with the byte count).

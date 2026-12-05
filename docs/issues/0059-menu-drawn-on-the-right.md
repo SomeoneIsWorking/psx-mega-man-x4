@@ -1,3 +1,11 @@
+---
+id: 59
+title: Menu drawn on the right
+status: resolved
+created: 2026-12-03
+updated: 2026-12-05
+---
+
 # 0059 — Menu drawn on the right
 
 User, 2026-12-03, Fedora (feedback report `20261203-195008-why-is-the-menu-on-the-right-here`, Mega Man X4): "[quote removed]"
@@ -25,4 +33,4 @@ presented centred 4:3; on resume the view steps from the camera to its bound tar
 Proof (`scratch/i0059/fix/sheet.png`, 16:9, `ires=0`, sink 3840x2160): stage start wide, the pause menu centred with
 equal bars, and after Start again the same wide framing as before the pause.
 
-Status: fixed.
+Fixed in `0725426`.

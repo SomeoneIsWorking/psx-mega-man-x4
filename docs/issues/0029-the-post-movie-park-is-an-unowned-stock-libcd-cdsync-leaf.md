@@ -1,11 +1,11 @@
 ---
 id: 29
 title: The post-movie park is an UNOWNED stock libcd CdSync leaf, and the whole 6→5→1 chain gates on it
-status: closed
+status: resolved
 symptom: Post-movie fields present a flat clear colour; the guest sits at game state 1 / sub-state 2 forever
 tags: frame-loop,cd,vsync,widescreen
 created: 2026-09-27
-updated: 2026-10-09
+updated: 2026-12-05
 ---
 
 Supersedes the mechanism half of issue 0028. Its wall ("the host must complete the guest's
@@ -159,8 +159,8 @@ Two independent facts establish that nobody owned the entry:
    state-7 fix that is already in the tree.
 
 This is not a new idea: the tree already says it. `music_stream.cpp:49` reads
-*"[quote removed]"
-* That
+*"The disc controller is already synchronous under the native frame loop, so use its stock-Sony
+completion owner directly. Entering the retained wrapper would poll through guest VSync(-1)."* That
 was applied to state 7 only.
 
 ## The fix, and where it is registered
@@ -176,7 +176,7 @@ was applied to state 7 only.
   first and keeps `cd_control_boundary::control` for everything else, including the state-7 Setmode
   edge that the existing owner handles. Completion goes through the framework's `cd_control_sync`,
   whose `0x1B` arm does `xa_stream_start` + `cdc_begin_read` + `stream_active = 1` — which is the
-  "[quote removed]" that issue 0028 asked for.
+  "request accepted, data delivered, ring/callback side advanced" that issue 0028 asked for.
 
 Scope is the three states on the 6 → 5 → 1 chain, because that is the chain the handshake depends on.
 States 2, 3 and 4 are on the pause/reset side, issue `CdControlB` rather than this `CdControl` entry,
