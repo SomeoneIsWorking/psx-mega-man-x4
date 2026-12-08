@@ -10,6 +10,7 @@ set(X4_TITLE_DIRS
   ${CMAKE_SOURCE_DIR}/game/input
   ${CMAKE_SOURCE_DIR}/game/media
   ${CMAKE_SOURCE_DIR}/game/render
+  ${CMAKE_SOURCE_DIR}/game/save
   ${CMAKE_SOURCE_DIR}/game/title
   ${CMAKE_SOURCE_DIR}/game/ui
   ${CMAKE_SOURCE_DIR}/game/widescreen
@@ -39,6 +40,7 @@ set(SEAM_SRC
   game/render/hud_anchor.cpp
   game/render/layer_objects.cpp
   game/render/hud_overrides.cpp
+  game/save/stage_autosave.cpp
   game/input/sequence_skip.cpp
   game/input/sequence_skip_overrides.cpp
   game/render/visibility_cull.cpp

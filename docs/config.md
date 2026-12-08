@@ -29,6 +29,7 @@ a human action at a live console after launch, later and more specific than the 
 | `PSXPORT_X4_WIDESCREEN` | Bool | `true` | yes | `x4::widescreenCvar()` | `psx::config::enh(widescreenCvar())` in game/widescreen/widescreen_controller.cpp |
 | `PSXPORT_X4_COOP` | Int (0 off, 1 on) | `0` | yes | `x4::coopOn()` (`enh_int`) | `x4::coop::Coop` (`game/coop/`): pad 2 Start joins and leaves player 2; `x4::Runtime::padPorts` gives two ports; the settings menu row "[quote removed]" (`x4::titleIntSettings`) |
 | `PSXPORT_X4_SKIP` | Bool | `true` | yes | `x4::skipCvar()` | `psx::config::enh(skipCvar())` in game/input/sequence_skip_overrides.cpp (Start held pages through any dialogue) |
+| `PSXPORT_X4_AUTOSAVE` | Bool | `true` | yes | `x4::autosaveCvar()` | `psx::config::enh(autosaveCvar())` in game/save/stage_autosave.cpp (the stage-clear save prompt answered by the retail save routine; CONTINUE loads the autosave slot) |
 | `PSXPORT_X4_FASTWAIT` | Bool | `true` | yes | `x4::fastWaitCvar()` | `psx::config::enh(fastWaitCvar())` in game/media/fast_wait.cpp (loading-coroutine conversion) |
 
 ## Title render policy: synthetic 60fps is not a player option

@@ -52,6 +52,8 @@ no row runs on the framework alone.
 | hop | joins | owner |
 |---|---|---|
 | 1 | psxport F-SAVE.1 | card `PSXPORT_CARD`, else `card.mcr` under the `megamanx4` user-data directory; `game/runtime/runtime.cpp:x4::Runtime::hostIdentity` — bug reports under `megamanx4` |
+| 2 | psxport F-SAVE.2 | `game/save/stage_autosave.cpp:promptInit` — the stage-clear prompt answered by `0x8001C07C`/`0x8001C4B4`; psxport `CardAutosave::kept` rotates the copies and shows the icon |
+| 3 | psxport F-SAVE.2 | `game/save/stage_autosave.cpp:continueInit` — the title's load menu loads the autosave slot through `0x8001CB24`/`0x8001C210` |
 
 ## F-DEBUG
 

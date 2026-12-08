@@ -16,7 +16,8 @@ psx::config::Var<long> cv_coop("PSXPORT_X4_COOP", 0, psx::config::kSaved);
 psx::config::Var<bool> cv_fastwait("PSXPORT_X4_FASTWAIT", true, psx::config::kSaved);
 
 psx::config::Var<bool> cv_skip("PSXPORT_X4_SKIP", true, psx::config::kSaved);
-const psx::config::Registration kRegistration{cv_widescreen, cv_coop, cv_fastwait, cv_skip};
+psx::config::Var<bool> cv_autosave("PSXPORT_X4_AUTOSAVE", true, psx::config::kSaved);
+const psx::config::Registration kRegistration{cv_widescreen, cv_coop, cv_fastwait, cv_skip, cv_autosave};
 
 const std::array<const char *, 2> kCoopLabels{"Off", "On"};
 const std::array<psx::game::TitleIntSetting, 1> kTitleIntSettings{{
@@ -44,6 +45,10 @@ psx::config::Var<bool> &fastWaitCvar() {
 
 psx::config::Var<bool> &skipCvar() {
   return cv_skip;
+}
+
+psx::config::Var<bool> &autosaveCvar() {
+  return cv_autosave;
 }
 
 bool coopOn() {

@@ -43,6 +43,17 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **owner:** game/input/sequence_skip.cpp
 - **notes:** The end state is the one the retail route leaves: engine, misc, item and entity blocks were byte-identical to the Cross-tap route at the first controllable field of stage 1 (the player's animation counter differs by the sub-field alignment). The gate is the dialogue update's own active byte (abc_object +0xC, 0x8013BC34), so every caller of 0x80022730 is covered; the other sequences are listed in `docs/project-state.md` S011.
 
+## autosave
+- **class:** pc_enh
+- **affect:** full
+- **status:** implemented
+- **flag:** PSXPORT_X4_AUTOSAVE (read via psx::config::enh(x4::autosaveCvar()))
+- **original:** after a stage clear engine state 9 asks "save?" and a Yes enters the card menu (engine state 12); the title's CONTINUE > load data walks the card and slot screens
+- **altered:** the question is skipped: the retail fill 0x8001C07C and write 0x8001C4B4 run on card 1 into the autosave's own slot (the one it wrote last, else the first empty one) and the engine moves to sub-state 4, the retail No answer, which leaves for engine state 3; the title's load menu init 0x8001AA98 loads that slot (0x8001CB24, 0x8001C210) and takes the menu's own exit when an autosave is on the card
+- **guard:** force-suppressed by psx::config::enh() in typed comparison runs; both override entries read it first and run the retail function when it is off
+- **owner:** game/save/stage_autosave.{h,cpp}, psxport `CardAutosave`
+- **notes:** with a player's save in all three slots the retail prompt runs. The card bytes equal a confirmed retail save made from the same state.
+
 ## widescreen
 - **class:** pc_enh
 - **affect:** full

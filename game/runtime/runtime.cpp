@@ -20,6 +20,7 @@
 #include "pad_layout.h"
 #include "runtime/session.h"
 #include "sequence_skip_overrides.h"
+#include "stage_autosave.h"
 #include "startup_cd.h"
 #include "stream_interrupt.h"
 #include "stream_startup.h"
@@ -86,6 +87,7 @@ void Runtime::registerOverrides(Game &game) {
   hud::registerOverrides(game.core);
   layer_objects::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
+  save::registerOverrides(game.core);
   coop::registerOverrides(game.core);
   native_overrides::install(game.core);
 }

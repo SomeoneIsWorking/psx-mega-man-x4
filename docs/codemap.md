@@ -46,6 +46,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `vram_rect` | `game/render/vram_rect_queue.*` | The eight-entry VRAM rectangle upload queue; `decompress` for an owner that uploads a player graphic itself |
 | `title_quad` | `game/ui/title_quad.*` | The white quad behind the MEGAMAN logo |
 | `WidescreenPolicy`, `WidescreenController` | `game/widescreen/widescreen_controller.*` | Requested aspect, the per-Core projection plan and cull margin, and the wide view, which the machine state carries; the view returns to the camera outside a stage and in the pause menu |
+| `save::registerOverrides` | `game/save/stage_autosave.*` | The stage-clear save prompt (engine state 9 sub-state 0 `0x80020B1C`) answered by the retail card routines and kept by psxport `CardAutosave`; the title-mode card menu's init `0x8001AA98` loading the autosave slot for CONTINUE |
 | `StageWarp` | `game/debug/stage_warp.*` | The stage arrival through engine state 4, applied at a frame boundary |
 | `coop::Coop`, `coop::PlayerTwo` | `game/coop/coop.*`, `game/coop/player_two.*` | Drop-in player 2: pad-2 Start join/leave, the projected per-player blocks, player 2's tick pass, draw, VRAM upload, retried hits and the midpoint camera |
 | `coop::PlayerTwoHud` | `game/coop/player_two_hud.*` | Player 2's gauge: the retail HUD pieces' packets drawn under player 1's (`HostPackets::replace`, guest RAM untouched), their tiles copied from the counterpart's UI texture |

@@ -31,6 +31,9 @@ public:
   psx::state::NativeStatePort *nativeState(Core &core) const override;
   void reportRun(Core &core) const override;
   const psx::game::HostIdentity *hostIdentity() const override;
+  bool autosaves() const override {
+    return true;
+  }
 
 private:
   psx::hle::StockVSync vsync_;
