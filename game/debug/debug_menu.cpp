@@ -45,6 +45,16 @@ DebugMenu::DebugMenu() {
           },
   });
   verb({
+      .name = "stageclear",
+      .summary = "End the running stage as a boss clear does",
+      .run = [](const psx::game::DebugCall &call) { call.reply = session(call.core).stageWarp.armClear(); },
+      .refusal =
+          [](Core &core) {
+            return StageWarp::stageRunning(core) ? std::string() : "a stage clear is legal only while a stage is running";
+          },
+      .inMenu = false,
+  });
+  verb({
       .name = "coop-life",
       .summary = "Set player 2's life",
       .params = {psx::game::DebugParam::integer("life", 0, 0x7F)},

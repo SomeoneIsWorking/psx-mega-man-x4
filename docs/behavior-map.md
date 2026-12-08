@@ -48,11 +48,11 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **affect:** full
 - **status:** implemented
 - **flag:** PSXPORT_X4_AUTOSAVE (read via psx::config::enh(x4::autosaveCvar()))
-- **original:** after a stage clear engine state 9 asks "save?" and a Yes enters the card menu (engine state 12); the title's CONTINUE > load data walks the card and slot screens
-- **altered:** the question is skipped: the retail fill 0x8001C07C and write 0x8001C4B4 run on card 1 into the autosave's own slot (the one it wrote last, else the first empty one) and the engine moves to sub-state 4, the retail No answer, which leaves for engine state 3; the title's load menu init 0x8001AA98 loads that slot (0x8001CB24, 0x8001C210) and takes the menu's own exit when an autosave is on the card
+- **original:** after a stage clear engine state 9 asks "save?"[quote removed]"use the current data" choice
+- **altered:** the question is skipped: the retail fill 0x8001C07C and write 0x8001C4B4 run into a fresh file image and the result is kept as a host copy (newest plus three backups; the card is restored, so a manual save is never touched) and the engine moves to sub-state 4, the retail No answer; the title menu opens with CONTINUE selected when a save exists and CONTINUE loads the newest copy (autosave or a retail save made through 0x8001C4B4) straight through the retail step 0x8001EE08; the menu's restore rows make a backup the newest
 - **guard:** force-suppressed by psx::config::enh() in typed comparison runs; both override entries read it first and run the retail function when it is off
 - **owner:** game/save/stage_autosave.{h,cpp}, psxport `CardAutosave`
-- **notes:** with a player's save in all three slots the retail prompt runs. The card bytes equal a confirmed retail save made from the same state.
+- **notes:** a card with all three slots full still never prompts. The copy bytes equal a confirmed retail save made from the same state.
 
 ## widescreen
 - **class:** pc_enh

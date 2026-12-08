@@ -30,6 +30,9 @@ public:
   static constexpr std::uint32_t kStageOffset = 0x0Cu;
   static constexpr std::uint32_t kPartOffset = 0x0Du;
   static constexpr std::uint32_t kStageEndOffset = 0x0Fu;
+  static constexpr std::uint32_t kPlayerPhase = 0x801418CCu; // 3: the stage-end phase read by 0x8001FF8C
+  static constexpr std::uint8_t kStageCleared = 1;
+  static constexpr std::uint8_t kPhaseStageEnd = 3;
   static constexpr std::uint32_t kCheckpointOffset = 0x1Du;
   static constexpr std::uint32_t kCheckpointMarkerOffset = 0x1Eu;
   static constexpr std::uint8_t kLoadStage = 4;
@@ -65,12 +68,16 @@ public:
   static bool stageRunning(Core &core);
   // Arms the request; the returned text answers the client. The debug menu checked the range and stageRunning().
   std::string arm(const Arrival &arrival);
+  // Arms the stage clear: at the next frame boundary the stage-end cause (engine +0xF) is 1 and the player's phase
+  // word is 3, which the play sub-state 0x8001FF8C reads as the end of the stage (it fades out and runs 0x800200D4).
+  std::string armClear();
   // Writes the armed request; the frame driver calls it only at a clean frame boundary.
   void applyArmed(std::uint32_t frame);
 
 private:
   Core &core_;
   bool armed_ = false;
+  bool clearArmed_ = false;
   Arrival arrival_;
 };
 
