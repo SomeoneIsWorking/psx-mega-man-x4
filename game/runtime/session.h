@@ -10,6 +10,7 @@
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "sequence_skip.h"
+#include "stage_autosave.h"
 #include "stage_warp.h"
 #include "title_state.h"
 #include "widened_objects.h"
@@ -42,6 +43,7 @@ public:
   cull::WidenedObjects widenedObjects;
   sequence_skip::SequenceSkip sequenceSkip;
   StageWarp stageWarp;
+  save::StageAutosave stageAutosave;
   coop::Coop coop;
 };
 

@@ -35,7 +35,23 @@ std::string StageWarp::arm(const Arrival &arrival) {
                         arrival_.checkpoint);
 }
 
+std::string StageWarp::armClear() {
+  clearArmed_ = true;
+  return "ok: stage clear armed";
+}
+
 void StageWarp::applyArmed(std::uint32_t frame) {
+  if (clearArmed_) {
+    clearArmed_ = false;
+    if (!stageRunning(core_)) {
+      lucent::error("x4-warp", "stage clear dropped at f{}: no stage is running", frame);
+      return;
+    }
+    core_.mem_w8(kEngine + kStageEndOffset, kStageCleared);
+    core_.mem_w8(kPlayerPhase, kPhaseStageEnd);
+    lucent::info("x4-warp", "stage clear requested at f{}", frame);
+    return;
+  }
   if (!armed_) {
     return;
   }

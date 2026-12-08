@@ -87,7 +87,8 @@ void Runtime::registerOverrides(Game &game) {
   hud::registerOverrides(game.core);
   layer_objects::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
-  save::registerOverrides(game.core);
+  save::StageAutosave::registerOverrides(game.core);
+  game.cardAutosave.setHostOnly(true);
   coop::registerOverrides(game.core);
   native_overrides::install(game.core);
 }
