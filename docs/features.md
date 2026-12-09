@@ -26,7 +26,7 @@ no row runs on the framework alone.
 | hop | joins | owner |
 |---|---|---|
 | 1 | psxport F-INPUT.1 | `game/runtime/runtime.cpp:x4::Runtime::deliverPad` — `StockPadBuffers` at `0x80166D68`/`0x8012F46C` |
-| 2 | psxport F-INPUT.1 | `game/input/sequence_skip_overrides.cpp:registerOverrides` — Start held in any dialogue raises the guest's Cross edge; Start on the weapon get or the boss presentation enters its closing step |
+| 2 | psxport F-INPUT.1 | `game/input/sequence_skip_overrides.cpp:registerOverrides` — Start held in any dialogue raises the guest's Cross edge; Start on the weapon get or the boss presentation enters its closing step; `game/input/sequence_skip.cpp:SequenceSkip::skipBossIntro` — Start during a boss music count ends the count and the gauge fill |
 | 3 | psxport F-INPUT.1 | `game/runtime/runtime.cpp:x4::Runtime::padPorts` — two controller ports while `PSXPORT_X4_COOP` is on; the second controller (or `p2` on the control channel's pad verbs) is port 2 |
 | 4 | — | `game/coop/coop.cpp:x4::coop::Coop::tick` — a pad-2 Start edge (`0x80166D54`) joins or leaves player 2; player 2's pass, draw, hit retries and the midpoint camera (`docs/plans/0046-drop-in-co-op.md`) |
 
@@ -63,3 +63,4 @@ no row runs on the framework alone.
 | 2 | psxport F-DEBUG.1 | `game/debug/stage_warp.cpp:StageWarp::applyArmed` — engine state 4 with the stage and part, applied by the frame driver at a frame boundary |
 | 3 | psxport F-DEBUG.2 | `game/debug/stage_warp.cpp:StageWarp` — the picker's 13 stages, legal while a stage is running |
 | 4 | psxport F-DEBUG.1 | `game/debug/stage_warp.cpp:StageWarp::armClear` — `stageclear` sets the retail clear cause (`engine+0xF`, `0x801418CC`) at a frame boundary while a stage runs |
+| 5 | psxport F-DEBUG.1 | `game/debug/stage_warp.cpp:StageWarp::armDoor` — `bossdoor` stands X against the nearest closed door ahead, which opens through its own touch test; `warp <stage>/<part>/<checkpoint>` arrives at the checkpoint's room entry |

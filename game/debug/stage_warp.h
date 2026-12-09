@@ -11,8 +11,10 @@ namespace x4 {
 
 // Enters a stage the way FUN_800200D4 does: stage, part and checkpoint written, then engine state 4, whose loader
 // FUN_80013014 loads the part's archives, or for the part already running state 5 (FUN_8001FC20), the setup retail's
-// respawn after a death takes without reloading them. The checkpoint picks the room entry FUN_80028BF0 takes. Armed
-// between frames, applied at the next frame boundary, and legal only while a stage is running.
+// respawn after a death takes without reloading them. The checkpoint picks the room entry FUN_80028BF0 takes. State 4
+// (0x8001FBE0) clears the checkpoint after its load, so a checkpoint in another part is written again at the boundary
+// where state 5 is next, as a respawn finds it. Armed between frames, applied at the next frame boundary, and legal
+// only while a stage is running.
 class StageWarp final {
 public:
   struct Arrival {
@@ -30,6 +32,7 @@ public:
   static constexpr std::uint32_t kStageOffset = 0x0Cu;
   static constexpr std::uint32_t kPartOffset = 0x0Du;
   static constexpr std::uint32_t kStageEndOffset = 0x0Fu;
+  static constexpr std::uint32_t kStageIntroOffset = 0x1Cu; // nonzero from the stage setup until X lands from READY
   static constexpr std::uint32_t kPlayerPhase = 0x801418CCu; // 3: the stage-end phase read by 0x8001FF8C
   static constexpr std::uint8_t kStageCleared = 1;
   static constexpr std::uint8_t kPhaseStageEnd = 3;
@@ -41,6 +44,21 @@ public:
   static constexpr std::uint8_t kPlaying = 0; // engine state 6 sub-state 0, FUN_8001FF8C
   static constexpr std::uint8_t kPauseMenu = 2; // engine state 6 sub-state 2, 0x80020368
   static constexpr std::uint32_t kPartCount = 2;
+  // Door objects: list 0x80165A30..0x80166BB0, stride 0x8C (run by 0x8002174C through 0x800F2910); +0 active,
+  // +1 type (8: the door 0x800C1994), +4 state (1: closed, waiting for X), +5 step, +0xA x.
+  static constexpr std::uint32_t kDoorList = 0x80165A30u;
+  static constexpr std::uint32_t kDoorListEnd = 0x80166BB0u;
+  static constexpr std::uint32_t kDoorStride = 0x8Cu;
+  static constexpr std::uint8_t kDoorType = 8;
+  static constexpr std::uint8_t kDoorClosed = 1;
+  // X's object 0x801418C8: +8 x (16.16), +0x18 the previous x the room entry 0x80028BF0 also sets.
+  static constexpr std::uint32_t kPlayer = 0x801418C8u;
+  static constexpr std::uint32_t kPositionX = 0x08u;
+  static constexpr std::uint32_t kPreviousX = 0x18u;
+  static constexpr std::uint32_t kPlayerX = kPlayer + kPositionX + 2u;
+  // An object's hitbox pointer: byte 0 x offset, byte 2 half-width, byte 3 half-height.
+  static constexpr std::uint32_t kHitbox = 0x68u;
+  static constexpr std::uint32_t kCameraRuns = 0x801419F4u; // camera 0x801419B0 +0x44
   // Stage ids 0..12; names from the MegaManX4Practice stage constants (docs/prior-art.md).
   static constexpr std::array<const char *, 13> kStageNames{"Intro",
                                                             "Web Spider",
@@ -71,6 +89,11 @@ public:
   // Arms the stage clear: at the next frame boundary the stage-end cause (engine +0xF) is 1 and the player's phase
   // word is 3, which the play sub-state 0x8001FF8C reads as the end of the stage (it fades out and runs 0x800200D4).
   std::string armClear();
+  // Arms the door ahead of X: at the first frame boundary after X has landed from READY, X stands against the nearest
+  // closed door right of him, so the door's touch test 0x800C1E7C touches and its own waiting step 0x800C1B98 starts
+  // the entry (X's door walk, the door opening, the camera handed to the room behind it). Touched from further away,
+  // the camera reaches the room before X passes and the door closes on him.
+  std::string armDoor();
   // Writes the armed request; the frame driver calls it only at a clean frame boundary.
   void applyArmed(std::uint32_t frame);
 
@@ -78,6 +101,9 @@ private:
   Core &core_;
   bool armed_ = false;
   bool clearArmed_ = false;
+  // The checkpoint state 4 cleared, written when state 5 is next.
+  bool checkpointPending_ = false;
+  bool doorArmed_ = false;
   Arrival arrival_;
 };
 

@@ -58,6 +58,28 @@ void SequenceSkip::skipScreen(Core &core, bool startPressed) {
   lucent::info("x4-skip", "{} skipped at field {} from step {}", screen->name, core.mem_r32(vram_rect::kFieldCounter), step);
 }
 
+void SequenceSkip::skipBossIntro(Core &core, bool startPressed) {
+  if (engineByte(core, StageWarp::kStateOffset) != StageWarp::kInStage) {
+    bossFill_ = false;
+    return;
+  }
+  const std::uint8_t cue = core.mem_r8(kBossMusicCue);
+  if (startPressed && cue > 1 && core.mem_r8(kDialogueActive) == 0) {
+    core.mem_w8(kBossMusicCue, 1);
+    bossFill_ = true;
+    lucent::info("x4-skip", "boss entrance skipped at field {} with {} fields of music count left",
+                 core.mem_r32(vram_rect::kFieldCounter), cue);
+  }
+  if (!bossFill_ || core.mem_r8(kBossMusicCue) != 0 || core.mem_r8(kGaugeShown) == 0) {
+    return;
+  }
+  bossFill_ = false;
+  const std::uint32_t boss = core.mem_r32(kGaugeObject);
+  if (core.mem_r8(boss + kBossLifeOffset) < kBossFullLife - 1) {
+    core.mem_w8(boss + kBossLifeOffset, kBossFullLife - 1);
+  }
+}
+
 void SequenceSkip::traceEngine(Core &core) {
   const std::uint32_t now = (core.mem_r32(StageWarp::kEngine) & 0x00FFFFFFu) |
                             (static_cast<std::uint32_t>(core.mem_r8(StageWarp::kPlayerPhase)) << 24);
@@ -77,6 +99,7 @@ void SequenceSkip::traceEngine(Core &core) {
 void SequenceSkip::afterPadRoute(Core &core) {
   const guest::PadLens pad(core, guest::kPadHeldP1);
   skipScreen(core, (pad.pressed() & kStartMask) != 0);
+  skipBossIntro(core, (pad.pressed() & kStartMask) != 0);
   if (!inDialogue(core) || (pad.held() & kStartMask) == 0) {
     fields_ = 0;
     return;
