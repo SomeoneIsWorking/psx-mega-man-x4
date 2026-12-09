@@ -22,6 +22,16 @@ inline constexpr std::uint32_t kFadeBusy = 0x80141BDCu;
 inline constexpr std::uint16_t kStartMask = 0x0800u;
 inline constexpr std::uint16_t kCrossMask = 0x0040u;
 
+// Every boss entrance (the 15 callers of 0x800921E8, one per boss state machine) ends the same way: the gauge appears,
+// 0x800921E8(0) sets engine +0x36 to 60, 0x8009227C counts it down once per field and starts the boss music at zero,
+// and the boss's own fill step, waiting on that count, raises its life (+0x5C of the gauge object, engine +0x20) by one
+// every two or three fields to 0x30 and then hands over to the fight. Engine +0x36 has no other writer.
+inline constexpr std::uint32_t kBossMusicCue = 0x801721F6u;
+inline constexpr std::uint32_t kGaugeObject = 0x801721E0u;
+inline constexpr std::uint32_t kGaugeShown = 0x801721E4u;
+inline constexpr std::uint32_t kBossLifeOffset = 0x5Cu;
+inline constexpr std::uint8_t kBossFullLife = 0x30u;
+
 // A page finishes typing and then waits for the edge, so a held Cross would not advance; one edge per cadence does.
 inline constexpr std::uint32_t kAdvanceCadence = 4;
 
@@ -69,10 +79,15 @@ private:
   // The skippable screen the engine is on (state and sub-state), or nullptr.
   static const Screen *screenOn(Core &core);
   void skipScreen(Core &core, bool startPressed);
+  // A Start edge during the music count leaves one count, so the next tick starts the music, and once the gauge shows
+  // leaves the fill its last point, so the boss's own fill step ends it and hands over. Engine +0x1C is set through
+  // the entrance, so the pause menu (0x8001FF8C) does not take the same edge.
+  void skipBossIntro(Core &core, bool startPressed);
 
   std::uint32_t fields_ = 0;
   // A Start edge waits on its screen for a skippable step with no fade running.
   const Screen *pending_ = nullptr;
+  bool bossFill_ = false;
   std::uint32_t engineTrace_ = ~0u;
 };
 

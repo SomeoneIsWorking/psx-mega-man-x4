@@ -55,6 +55,16 @@ DebugMenu::DebugMenu() {
       .inMenu = false,
   });
   verb({
+      .name = "bossdoor",
+      .summary = "Stand X against the closed door ahead, which then opens as walking into it does",
+      .run = [](const psx::game::DebugCall &call) { call.reply = session(call.core).stageWarp.armDoor(); },
+      .refusal =
+          [](Core &core) {
+            return StageWarp::stageRunning(core) ? std::string() : "a door entry is legal only while a stage is running";
+          },
+      .inMenu = false,
+  });
+  verb({
       .name = "coop-life",
       .summary = "Set player 2's life",
       .params = {psx::game::DebugParam::integer("life", 0, 0x7F)},
