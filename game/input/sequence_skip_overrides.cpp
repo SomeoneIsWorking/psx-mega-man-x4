@@ -17,8 +17,10 @@ namespace {
 
 void padRoute(Core *core) {
   psx::cpu::callOriginalResumingToReturn(*core, "sequence_skip::padRoute original", guest::kInputRouterFn, core->r[31]);
+  sequence_skip::SequenceSkip &skip = session(*core).sequenceSkip;
+  skip.traceEngine(*core);
   if (psx::config::enh(skipCvar())) {
-    session(*core).sequenceSkip.afterPadRoute(*core);
+    skip.afterPadRoute(*core);
   }
 }
 
