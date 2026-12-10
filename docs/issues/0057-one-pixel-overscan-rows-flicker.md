@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0057 — One-pixel overscan rows flicker
 
-User, 2026-12-03, Fedora (feedback report `20261203-195748-i-think-there-is-1px-overscan-on-top-and-bottom-f`, Mega Man X4): a one-pixel overscan row at top and bottom shows flickering sprites
+User, 2026-12-03, Fedora (feedback report `20261203-195748`, Mega Man X4): a one-pixel overscan row at top and bottom shows flickering sprites
 
 ## Reproduction
 

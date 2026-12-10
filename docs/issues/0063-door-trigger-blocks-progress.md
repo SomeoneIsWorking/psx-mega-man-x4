@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0063 — Door trigger broken, game cannot progress
 
-User, 2026-12-03, Fedora (feedback report `20261203-200708-ouch-i-can-t-progress-the-game-further-because-t`, Mega Man X4): the door trigger broke and the game cannot progress
+User, 2026-12-03, Fedora (feedback report `20261203-200708`, Mega Man X4): the door trigger broke and the game cannot progress
 
 ## Reproduction
 

@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0059 — Menu drawn on the right
 
-User, 2026-12-03, Fedora (feedback report `20261203-195008-why-is-the-menu-on-the-right-here`, Mega Man X4): the menu is drawn on the right here
+User, 2026-12-03, Fedora (feedback report `20261203-195008`, Mega Man X4): the menu is drawn on the right here
 
 ## Reproduction
 

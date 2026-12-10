@@ -9,7 +9,7 @@ updated: 2026-12-05
 # 0064 — Bug-report states written before the textures section do not load
 
 Found 2026-12-05 (Fedora) while reproducing 0063: every report state filed before psxport `d84e41a9`
-(2026-12-02, "[quote removed]") is refused at load on HEAD.
+(2026-12-02, "add(present): indexed replacement art and the textures state section") is refused at load on HEAD.
 
 ## Reproduction
 

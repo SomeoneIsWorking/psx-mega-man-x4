@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0055 — Box destruction lingers outside 4:3
 
-User, 2026-12-03, Fedora (feedback report `20261203-195323-box-destruction-animation-glitches-box-visual-st`, Mega Man X4): a box destroyed outside the 4:3 area lingers for a moment
+User, 2026-12-03, Fedora (feedback report `20261203-195323`, Mega Man X4): a box destroyed outside the 4:3 area lingers for a moment
 
 ## Reproduction
 

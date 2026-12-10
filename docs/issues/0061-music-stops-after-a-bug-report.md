@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0061 — Music stops after a bug report
 
-User, 2026-11-12, Fedora (feedback report `20261112-154150-music-stopped-after-bug-report`, Mega Man X4): music stopped after a bug report
+User, 2026-11-12, Fedora (feedback report `20261112-154150`, Mega Man X4): music stopped after a bug report
 
 ## Reproduction
 

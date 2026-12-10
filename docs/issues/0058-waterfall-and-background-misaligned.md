@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0058 — Waterfall and background misaligned
 
-User, 2026-12-03, Fedora (feedback report `20261203-195947-object-misalignment-waterfall-and-background-nee`, Mega Man X4): the waterfall and background are misaligned and belong further left
+User, 2026-12-03, Fedora (feedback report `20261203-195947`, Mega Man X4): the waterfall and background are misaligned and belong further left
 
 ## Reproduction
 
