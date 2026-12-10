@@ -8,9 +8,9 @@ updated: 2026-12-05
 
 # 0054 — Margin glitch until landing
 
-User, 2026-12-03, Fedora (feedback report `20261203-195159-box-on-the-left-is-just-extra-space-you-can-just`, Mega Man X4): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-195159-box-on-the-left-is-just-extra-space-you-can-just`, Mega Man X4): the left box is spare space the camera can avoid; the right box is a glitch
 
-User, 2026-12-03, Fedora (feedback report `20261203-195238-the-glitch-disappears-after-landing`, Mega Man X4): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-195238-the-glitch-disappears-after-landing`, Mega Man X4): the glitch goes away on landing
 
 ## Reproduction
 

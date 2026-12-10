@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0060 — Music not playing
 
-User, 2026-11-12, Fedora (feedback report `20261112-153928-music-not-playing`, Mega Man X4): "[quote removed]"
+User, 2026-11-12, Fedora (feedback report `20261112-153928-music-not-playing`, Mega Man X4): music does not play
 
 ## Reproduction
 

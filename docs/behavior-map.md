@@ -14,7 +14,7 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **class:** pc_enh
 - **affect:** full
 - **status:** implemented
-- **flag:** PSXPORT_X4_COOP (read via x4::coopOn(), psx::config::enh_int, in x4::coop::Coop::tick and x4::Runtime::padPorts; the settings menu row "[quote removed]")
+- **flag:** PSXPORT_X4_COOP (read via x4::coopOn(), psx::config::enh_int, in x4::coop::Coop::tick and x4::Runtime::padPorts; the settings menu row "Co-op (Start on pad 2)")
 - **original:** single player only: one player struct, one camera target, pad slot 0 routed to it
 - **altered:** a second player joins mid-play as the other hunter (Zero when player 1 is X) with its own gauge under player 1's; it plays only while player 1 is in free play, is withdrawn through scripts, doors, deaths and stage loads, and rejoins beside player 1; its own death runs the retail death state and it returns at full life
 - **guard:** force-suppressed by psx::config::enh_int() in typed comparison runs; every read site calls coopOn()
@@ -30,7 +30,7 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **altered:** each measured issuer owns the complete load as one native call: its original guest setup runs once through Lightrec, title-owned code reads the request table's LBA/byte count, feeds consecutive raw sectors to the original guest callback with the retail FIFO cursor at raw+12, drains archive postprocess 0x80014780 after each callback, and requires terminal state 2 before returning. The retail wait predicates are therefore already terminal and execute zero yield/draw iterations; 0x80013530 is omitted.
 - **guard:** force-suppressed by psx::config::enh() in typed comparison runs; every read site calls it
 - **owner:** game/media/fast_wait.{h,cpp} (per-Core synchronous load owner + scoped libcd leaves), game/execution/native_overrides.cpp (image-scoped issuer/leaf registration)
-- **notes:** USER directive 2026-08-24: "[quote removed]". Archive handlers 0x800142BC/0x80014514 reject seven outstanding records; retail main calls consumer 0x80014780 once per loop, so the synchronous owner pumps it after every ready callback and requires processed/enqueued counters to match within the measured 16-slot ring. The native frame-loop migration now traps every guest VSync mode, including the former setup/query exceptions inside this route. The loader's non-VSync mechanics remain focused-test-covered, but it is not currently a working product claim until those calls move to direct native timing owners and a new launch verifies the combined route. This enhancement deliberately changes guest timing/state and makes no byte-exact claim.
+- **notes:** User directive 2026-08-24: remove every loading screen; the loading coroutine becomes one synchronous call. Archive handlers 0x800142BC/0x80014514 reject seven outstanding records; retail main calls consumer 0x80014780 once per loop, so the synchronous owner pumps it after every ready callback and requires processed/enqueued counters to match within the measured 16-slot ring. The native frame-loop migration now traps every guest VSync mode, including the former setup/query exceptions inside this route. The loader's non-VSync mechanics remain focused-test-covered, but it is not currently a working product claim until those calls move to direct native timing owners and a new launch verifies the combined route. This enhancement deliberately changes guest timing/state and makes no byte-exact claim.
 
 ## skip
 - **class:** pc_enh
@@ -48,7 +48,7 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **affect:** full
 - **status:** implemented
 - **flag:** PSXPORT_X4_AUTOSAVE (read via psx::config::enh(x4::autosaveCvar()))
-- **original:** after a stage clear engine state 9 asks "save?"[quote removed]"use the current data" choice
+- **original:** after a stage clear engine state 9 asks "save?" and a Yes enters the card menu (engine state 12); the title menu opens on GAME START and CONTINUE walks the card and slot screens and the "use the current data" choice
 - **altered:** the question is skipped: the retail fill 0x8001C07C and write 0x8001C4B4 run into a fresh file image and the result is kept as a host copy (newest plus three backups; the card is restored, so a manual save is never touched) and the engine moves to sub-state 4, the retail No answer; the title menu opens with CONTINUE selected when a save exists and CONTINUE loads the newest copy (autosave or a retail save made through 0x8001C4B4) straight through the retail step 0x8001EE08; the menu's restore rows make a backup the newest
 - **guard:** force-suppressed by psx::config::enh() in typed comparison runs; both override entries read it first and run the retail function when it is off
 - **owner:** game/save/stage_autosave.{h,cpp}, psxport `CardAutosave`

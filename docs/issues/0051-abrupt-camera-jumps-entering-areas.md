@@ -8,11 +8,11 @@ updated: 2026-12-05
 
 # 0051 — Abrupt camera jumps entering areas
 
-User, 2026-12-03, Fedora (feedback report `20261203-195031-there-is-an-abrupt-camera-jump-while-getting-int`, Mega Man X4): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-195031-there-is-an-abrupt-camera-jump-while-getting-int`, Mega Man X4): an abrupt camera jump on entering this area, about half a minute before the report
 
-User, 2026-12-03, Fedora (feedback report `20261203-200222-going-in-and-out-of-this-secret-area-causes-abru`, Mega Man X4): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-200222-going-in-and-out-of-this-secret-area-causes-abru`, Mega Man X4): entering and leaving this secret area jumps the camera and changes the black bars; widening or narrowing the view should keep the centre and fade the bars (here, fade out the right bar on entry)
 
-User, 2026-12-03, Fedora (feedback report `20261203-200513-again-camera-jump-then-after-camera-jump-vibrati`, Mega Man X4): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-200513-again-camera-jump-then-after-camera-jump-vibrati`, Mega Man X4): a camera jump again, then a vibrating camera after it
 
 ## Reproduction
 

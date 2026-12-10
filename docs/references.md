@@ -20,8 +20,8 @@ Vendored as `external/mmx4` (submodule, pinned `1922fcd3`).
 | activity | **active** — upstream `main` at `a40132e8`, pushed 2026-10-13, ~400 PRs since our `1922fcd3` pin; now also configs for JP `SLPS_009.02` and EU `SLES_011.76` and a PC build (`src/pc`, Psy-Z) | GitHub API `pushed_at` and commit list, 2026-10-13 |
 | progress | **87.34% on decomp.dev** (2026-11-13, upstream `9b7c3f80`; was 18.5% at the pin) | NOT measured here, and NOT this port's number — see below |
 
-The USER's ruling (2026-08-12) is that licensing is not a constraint on this repo: *"[quote removed]"
-* So mmx4 may be used for **code and ideas**, and this repo
+The user's ruling (2026-08-12) is that licensing is not a constraint on this repo: use whatever licence is
+needed. So mmx4 may be used for **code and ideas**, and this repo
 is AGPL-3.0-or-later as a result (`LICENSE`, `LICENSING.md`).
 
 **Which tool re-checks the identity, and how.** `tools/extract_exe.py` compares the extracted image's
@@ -81,5 +81,5 @@ legitimate reason to lift one. Details and the sparse-checkout recipe: `LICENSIN
 `docs/prior-art.md` records that **`mstan/MegaManX4Recomp`** (built with `RetroPortingToolKit/psxrecomp`,
 formerly `mstan/psxrecomp`) already ships a Mega Man X4 port. Read it for the SHAPE of solved problems — overlay capture-and-compile, BIOS as oracle, per-game
 repo layout — **not for code** (PolyForm Noncommercial would drag a noncommercial term into this repo).
-And note the **standing USER decision, 2026-08-12: we are NOT engaging with that community (R.A.I.D.),
+And note the **standing User decision, 2026-08-12: we are NOT engaging with that community (R.A.I.D.),
 and it is not to be proposed again.**

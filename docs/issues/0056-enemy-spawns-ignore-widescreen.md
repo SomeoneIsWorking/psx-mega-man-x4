@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0056 — Enemy spawns ignore widescreen
 
-User, 2026-11-12, Fedora (feedback report `20261112-154237-enemy-spawns-need-to-account-for-widescreen`, Mega Man X4): "[quote removed]"
+User, 2026-11-12, Fedora (feedback report `20261112-154237-enemy-spawns-need-to-account-for-widescreen`, Mega Man X4): enemy spawns must account for widescreen
 
 ## Reproduction
 

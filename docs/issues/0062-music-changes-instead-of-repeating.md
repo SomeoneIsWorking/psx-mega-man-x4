@@ -8,7 +8,7 @@ updated: 2026-12-05
 
 # 0062 — Music changes instead of repeating
 
-User, 2026-12-03, Fedora (feedback report `20261203-194954-music-changes-after-ending-instead-of-repeating`, Mega Man X4): "[quote removed]"
+User, 2026-12-03, Fedora (feedback report `20261203-194954-music-changes-after-ending-instead-of-repeating`, Mega Man X4): music changes at its end instead of repeating
 
 ## Reproduction
 
