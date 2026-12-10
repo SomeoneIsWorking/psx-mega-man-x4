@@ -145,7 +145,7 @@ not evidence for this gate.
 ### RE-05 — per-frame OT / packet-pool layout
 - status: skip-by-design
 - deps:
-- evidence: USER decision, 2026-08-12, Mega Man needs no native producers, interpolation or native depth because it already runs at 60 fps. Stated in CLAUDE.md and recorded as a claim in docs/info/claims/ so a later session cannot 'discover' this as a missing subsystem and start building it.
+- evidence: User decision, 2026-08-12: Mega Man X4 needs no native producers, interpolation or native depth: it already runs at 60 fps. Recorded in CLAUDE.md and as a claim in docs/info/claims/ so a later session cannot 'discover' this as a missing subsystem and start building it.
 - where: none; `x4::Runtime::renderCapabilities()` declares no native renderer
 - gap: The host now owns loop repetition through `x4::frame::FrameDriver`, but that driver still calls the retail GTE/OT leaves and needs none of the framework's native-producer packet-pool configuration. This skip is about picture production, not frame-loop ownership.
 - notes: If native picture production is ever authorized, this is where that separate work starts.
