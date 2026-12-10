@@ -8,11 +8,11 @@ updated: 2026-12-05
 
 # 0063 — Door trigger broken, game cannot progress
 
-User, 2026-12-03, Fedora (feedback report `20261203-200708-ouch-i-can-t-progress-the-game-further-because-t`, Mega Man X4): the door trigger broke and the game cannot progress
+User, 2026-12-03, Fedora (feedback report `20261203-200708`, Mega Man X4): the door trigger broke and the game cannot progress
 
 ## Reproduction
 
-The report folders (`~/.config/megamanx4/bug-reports/20261203-200708-ouch-i-can-t-progress-the-game-further-because-t` and the others named) hold the screenshot the user marked (`screen.png`),
+The report folders (`~/.config/megamanx4/bug-reports/20261203-200708` and the others named) hold the screenshot the user marked (`screen.png`),
 the machine state at the report (`state.bin`, loaded with `PSXPORT_LOAD_STATE`) and the input up to it.
 
 The report state (Web Spider part 0): camera locked at x 0x17A0 (bounds min = max), X at x 6360 past the gate column

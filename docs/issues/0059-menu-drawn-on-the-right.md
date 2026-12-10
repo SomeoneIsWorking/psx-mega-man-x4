@@ -8,11 +8,11 @@ updated: 2026-12-05
 
 # 0059 — Menu drawn on the right
 
-User, 2026-12-03, Fedora (feedback report `20261203-195008-why-is-the-menu-on-the-right-here`, Mega Man X4): the menu is drawn on the right here
+User, 2026-12-03, Fedora (feedback report `20261203-195008`, Mega Man X4): the menu is drawn on the right here
 
 ## Reproduction
 
-The report folders (`~/.config/megamanx4/bug-reports/20261203-195008-why-is-the-menu-on-the-right-here` and the others named) hold the screenshot the user marked (`screen.png`),
+The report folders (`~/.config/megamanx4/bug-reports/20261203-195008` and the others named) hold the screenshot the user marked (`screen.png`),
 the machine state at the report (`state.bin`, loaded with `PSXPORT_LOAD_STATE`) and the input up to it.
 
 Reproduced 2026-12-05: `warp 1/0/0` (the stage start, camera at its left bound), then Start: the pause menu is drawn

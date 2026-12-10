@@ -13,7 +13,7 @@ Found 2026-12-05 (Fedora) while reproducing 0063: every report state filed befor
 
 ## Reproduction
 
-`PSXPORT_LOAD_STATE=~/.config/megamanx4/bug-reports/20261203-200708-ouch-i-can-t-progress-the-game-further-because-t/state.bin`
+`PSXPORT_LOAD_STATE=~/.config/megamanx4/bug-reports/20261203-200708/state.bin`
 on a build of psx-mega-man-x4 `165f5dc` over psxport `d92e3168`:
 `[boot:error] ... the file carries 16 sections and none of them is 'textures', which this machine needs`.
 
