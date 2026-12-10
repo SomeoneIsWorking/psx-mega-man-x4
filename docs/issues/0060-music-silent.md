@@ -1,12 +1,12 @@
 ---
 id: 60
-title: Music not playing
+title: Music silent
 status: open
 created: 2026-11-12
 updated: 2026-12-05
 ---
 
-# 0060 — Music not playing
+# 0060 — Music silent
 
 User, 2026-11-12, Fedora (feedback report `20261112-153928`, Mega Man X4): music does not play
 

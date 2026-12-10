@@ -1,12 +1,12 @@
 ---
 id: 63
-title: Door trigger broken, game cannot progress
+title: Door trigger blocks progress
 status: resolved
 created: 2026-12-03
 updated: 2026-12-05
 ---
 
-# 0063 — Door trigger broken, game cannot progress
+# 0063 — Door trigger blocks progress
 
 User, 2026-12-03, Fedora (feedback report `20261203-200708`, Mega Man X4): the door trigger broke and the game cannot progress
 
