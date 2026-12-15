@@ -53,10 +53,15 @@ void submitFrame(Core &core) {
 
 } // namespace
 
-// The retail libcd stays guest code; its object only lends its bodies to the title's CD wrappers.
+// The retail libcd stays guest code; its object only lends its bodies to the title's CD wrappers. They record
+// what CD_cw 0x800E6E14 would: Setloc bytes 0x8011DD38, Setmode byte 0x8011DD3C and the command byte
+// 0x8011DD3D that CdLastCom 0x800E5BF4 returns; the music loop check 0x800168D8 waits on it reading ReadS.
 Runtime::Runtime()
     : vsync_({.entry = vsync::kVSync, .queryCounter = vsync::kVblankCounter}),
-      dmaCallbacks_(stream_startup::kDmaCallbackTable), libcd_({}, {}, 0),
+      dmaCallbacks_(stream_startup::kDmaCallbackTable),
+      libcd_({},
+             {.lastPositionAddress = 0x8011DD38u, .lastModeAddress = 0x8011DD3Cu, .lastCommandAddress = 0x8011DD3Du},
+             0),
       pad_({.slot0Buffer = pad::kSlot0Buffer, .slot1Buffer = pad::kSlot1Buffer}) {}
 
 void Runtime::startProgram(Core &core) {
