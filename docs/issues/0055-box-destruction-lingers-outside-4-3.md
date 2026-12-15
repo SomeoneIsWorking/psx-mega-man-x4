@@ -1,7 +1,7 @@
 ---
 id: 55
 title: Box destruction lingers outside 4:3
-status: open
+status: resolved
 created: 2026-12-03
 updated: 2026-12-15
 ---
@@ -32,6 +32,12 @@ freeze bytes and stage-halt gate from the updaters' loops) is overridden to forg
 it is about to run before calling the original (`WidenedObjects::beginUpdate`), so an object is drawn widened only
 while its own update still culls. Objects a frozen or halted pool skips keep their entries.
 
-Still open: not yet shown in play. The reported box sits beyond a ledge that a short walk from `warp 0/1/0` does
-not pass (X stops at 693, camera 533). Putting box 0 (x 576) through the same transition by writes at screen x 349
-proved nothing, since retail's own cull already admits it there.
+Shown 2026-12-15 (`scratch/x4-reports2/runs/x2`, `x3`, 16:9, `ires=0`, sink 3840x2160, unpaced): `warp 0/1/0`,
+then the new `stand 821 443` debug verb (X placed at the report's spot; the camera follows to 661 as in the report).
+The report's box, item 26 at x 1072 (screen x 411, past retail's cull, on_screen 0, drawn only as a widened entry),
+is put through its own destroyed transition by writes (on_screen 0, timer 60, state 2, what `FUN_800BED6C` writes).
+In both runs it is drawn in the two presents after the writes and gone from the third on, the present
+in which its explosion appears; it no longer stays for the 60-frame timer (`x2/sheet2.png`, crops of presents 0-3 of
+both runs).
+
+Fixed in `20b395f`; shown with the `stand` verb (`stand 821 443`).
