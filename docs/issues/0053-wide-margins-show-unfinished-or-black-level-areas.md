@@ -3,7 +3,7 @@ id: 53
 title: Wide margins show unfinished or black level areas
 status: open
 created: 2026-11-12
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 
 # 0053 — Wide margins show unfinished or black level areas
@@ -38,3 +38,7 @@ bounds `2f699c7`/`edc8d3a`/`5d3c9ac`, margin arena `370356e`), shown there on th
 `-154304` and the 2026-12-03 reports.
 
 Transcripts, 2026-12-05: for the reports still open, no user word since they were filed and no fix attempted: the 2026-12-05 fix pass (workflow wf_0a0600bc-c30, which landed 0059 and 0063) lists it as still open and unreproduced, since no report state loads on HEAD (0064).
+
+2026-12-15, from 0054: at the left bound of Intro part 1 (`warp 0/1/0`, camera 0, view offset 54), about 27 native
+columns at the left of the 16:9 picture stay black before and after landing. The user called it space the camera
+can avoid. Not yet traced.

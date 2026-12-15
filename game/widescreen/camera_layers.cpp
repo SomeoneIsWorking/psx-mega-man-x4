@@ -11,7 +11,9 @@ namespace {
 
 using guest::CameraLayerOffsets;
 
-// +0x44: the layer's dispatch runs only while set (FUN_80027D40 / FUN_800281E8).
+// +0x44: the layer's dispatch runs only while set (FUN_80027850 / FUN_80027D40 / FUN_800281E8). The player's
+// spawn (FUN_80035240) clears all three and its landing (FUN_800358A4) sets all three, so while layer 0's is clear
+// the camera is held and every layer still stands at its own term of the held camera.
 constexpr std::uint32_t kFollows = 0x44u;
 // +0x4D: first loop block (u8); +0x4E (kMapRightBlock) is the last.
 constexpr std::uint32_t kLoopFirstBlock = 0x4Du;
@@ -75,7 +77,8 @@ int layerShift(Core &core, int layer, int viewOffset) {
   const auto mode = static_cast<ScrollMode>(core.mem_r8(base + CameraLayerOffsets::kMode));
   const std::optional<int> now = cameraTerm(mode, camera);
   const std::optional<int> viewed = cameraTerm(mode, static_cast<std::int16_t>(camera + viewOffset));
-  if (core.mem_r8(base + kFollows) == 0 || !now || !viewed) {
+  const bool detached = core.mem_r8(base + kFollows) == 0 && core.mem_r8(layerAddress(0) + kFollows) != 0;
+  if (detached || !now || !viewed) {
     return viewOffset;
   }
   return viewOffset - (*viewed - *now);
