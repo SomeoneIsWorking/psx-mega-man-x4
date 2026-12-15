@@ -2,6 +2,7 @@
 // camera_layers.h - the parallax layers' camera rules (SLUS_005.61 mode tables 0x800F3140 / 0x800F3164, FUN_80027344).
 #pragma once
 
+#include "horizontal_margins.h"
 #include "title/player_object.h"
 
 #include <array>
@@ -14,13 +15,20 @@ namespace x4::camera_layers {
 // Layer 1 and 2's per-frame dispatch (FUN_80027D40 / FUN_800281E8); 0x800281E8 runs last, after layer 0.
 inline constexpr std::uint32_t kLastLayerUpdate = 0x800281E8u;
 
+inline constexpr int kScreenWidth = 320;
+
+// Columns of layer `layer`'s map up to its last block (+0x4E).
+int mapWidth(Core &core, int layer);
+
 // Columns layer `layer`'s retail packets move so that, with the 4:3 window `viewOffset` columns right of the guest
-// camera, the layer is drawn as at camera x + viewOffset: viewOffset - (scroll(x + viewOffset) - scroll(x)).
-int layerShift(Core &core, int layer, int viewOffset);
+// camera, the layer is drawn as at camera x + viewOffset: viewOffset - (scroll(x + viewOffset) - scroll(x)). A layer
+// that does not loop is held inside its map across the view's widening `beyond`, so near a bound it scrolls with the
+// camera instead of showing columns past its map.
+int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMargins beyond);
 
 // layerShift of every layer, layer 0's always 0.
 using LayerShifts = std::array<int, guest::kCameraLayerCount>;
-LayerShifts layerShifts(Core &core, int viewOffset);
+LayerShifts layerShifts(Core &core, int viewOffset, psx::present::HorizontalMargins beyond);
 // The shift of an object's layer byte; a screen-space object (negative) does not move.
 inline int shiftOf(const LayerShifts &shifts, int layer) {
   return layer >= 0 && layer < static_cast<int>(shifts.size()) ? shifts[static_cast<std::size_t>(layer)] : 0;

@@ -41,4 +41,17 @@ Transcripts, 2026-12-05: for the reports still open, no user word since they wer
 
 2026-12-15, from 0054: at the left bound of Intro part 1 (`warp 0/1/0`, camera 0, view offset 54), about 27 native
 columns at the left of the 16:9 picture stay black before and after landing. The user called it space the camera
-can avoid. Not yet traced.
+can avoid.
+
+Fixed 2026-12-15 for the 2026-12-03 left-bound reports (`20261203-195159`, `-200052`, `-200113`): a parallax layer
+that does not loop (layer 2, mode 4, at half the camera) was shifted to stand as at camera + view offset, which near
+a left bound put its map column 0 inside the picture, and the picture pillarboxed what was left of it. A layer that
+scrolls with the camera is now held inside its map across the view's widening (`camera_layers::layerShift`), so near
+a bound it scrolls with the camera instead of ending inside the view. Shown on `warp 0/1/0` and `warp 1/0/0` walking
+right from camera 0 to 160 (presents every 6 frames: no black columns, the background moves without a step;
+`scratch/x4-reports/runs/ew1`, `ew2`).
+
+Still open: `20261112-154058` and `-154304` are boss rooms whose camera bounds are one column (2976..2976,
+4848..4848), narrower than the wide view, so the sides beyond the room are pillarboxed; the user asks for the room
+behind drawn or the camera to avoid it. `20261203-195924` is the boss intro card (engine state 3), a 4:3 screen whose
+sides show the stage's scrolling band beside a black block.

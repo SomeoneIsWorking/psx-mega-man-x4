@@ -11,8 +11,6 @@
 namespace x4::view_bounds {
 namespace {
 
-constexpr int kMapBlock = 256;
-constexpr int kScreenWidth = 320;
 // s8 +0x47: how far FUN_80028690 lets a moving bound carry the camera per frame.
 constexpr std::uint32_t kBoundStep = 0x47u;
 
@@ -71,11 +69,10 @@ View nextView(Core &core, const View &previous, int margin) {
     if (core.mem_r8(base + Offsets::kEnabled) == 0 || camera_layers::LoopBlocks(core, layer).loops()) {
       continue;
     }
-    const int shift = camera_layers::layerShift(core, layer, view.offset);
+    const int shift = camera_layers::layerShift(core, layer, view.offset, view.beyond.view);
     const int scroll = core.mem_r16s(base + Offsets::kScrollX);
-    const int mapWidth = (core.mem_r8(base + Offsets::kMapRightBlock) + 1) * kMapBlock;
     picture.left = std::min(picture.left, scroll - shift);
-    picture.right = std::min(picture.right, mapWidth - kScreenWidth - scroll + shift);
+    picture.right = std::min(picture.right, camera_layers::mapWidth(core, layer) - camera_layers::kScreenWidth - scroll + shift);
   }
   picture = {std::max(0, picture.left), std::max(0, picture.right)};
   return view;

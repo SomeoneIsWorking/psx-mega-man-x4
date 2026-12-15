@@ -4,6 +4,7 @@
 #include "core.h"
 #include "title/player_object.h"
 
+#include <algorithm>
 #include <optional>
 
 namespace x4::camera_layers {
@@ -20,6 +21,7 @@ constexpr std::uint32_t kLoopFirstBlock = 0x4Du;
 // Blocks per map row (lbu @ 0x80026538); FUN_8002771C's default last loop block is this - 1.
 constexpr std::uint32_t kMapRowBlocks = 0x80172224u;
 constexpr int kBlockShift = 4; // tiles per 256-pixel block
+constexpr int kMapBlock = 256;
 
 std::uint32_t layerAddress(int layer) {
   return guest::kCameraLayersAddress + static_cast<std::uint32_t>(layer) * guest::kCameraLayerStride;
@@ -68,10 +70,10 @@ int floorDiv(int value, int divisor) {
 
 } // namespace
 
-int layerShift(Core &core, int layer, int viewOffset) {
-  if (layer <= 0 || viewOffset == 0) {
-    return 0;
-  }
+namespace {
+
+// The parallax shift of a layer that scrolls with the camera; none for a detached or owned layer.
+std::optional<int> parallaxShift(Core &core, int layer, int viewOffset) {
   const std::uint32_t base = layerAddress(layer);
   const int camera = core.mem_r16s(guest::kCameraLayersAddress + CameraLayerOffsets::kScrollX);
   const auto mode = static_cast<ScrollMode>(core.mem_r8(base + CameraLayerOffsets::kMode));
@@ -79,15 +81,40 @@ int layerShift(Core &core, int layer, int viewOffset) {
   const std::optional<int> viewed = cameraTerm(mode, static_cast<std::int16_t>(camera + viewOffset));
   const bool detached = core.mem_r8(base + kFollows) == 0 && core.mem_r8(layerAddress(0) + kFollows) != 0;
   if (detached || !now || !viewed) {
-    return viewOffset;
+    return std::nullopt;
   }
   return viewOffset - (*viewed - *now);
 }
 
-LayerShifts layerShifts(Core &core, int viewOffset) {
+} // namespace
+
+int mapWidth(Core &core, int layer) {
+  return (core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMapRightBlock) + 1) * kMapBlock;
+}
+
+int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMargins beyond) {
+  if (layer <= 0) {
+    return 0;
+  }
+  const std::optional<int> parallax = parallaxShift(core, layer, viewOffset);
+  if (!parallax) {
+    return viewOffset;
+  }
+  const int shift = *parallax;
+  if (LoopBlocks(core, layer).loops()) {
+    return shift;
+  }
+  const std::uint32_t base = layerAddress(layer);
+  const int scroll = core.mem_r16s(base + CameraLayerOffsets::kScrollX);
+  const int lo = beyond.right + kScreenWidth + scroll - mapWidth(core, layer);
+  const int hi = scroll - beyond.left;
+  return lo <= hi ? std::clamp(shift, lo, hi) : shift;
+}
+
+LayerShifts layerShifts(Core &core, int viewOffset, psx::present::HorizontalMargins beyond) {
   LayerShifts shifts{};
   for (std::size_t layer = 0; layer < shifts.size(); ++layer) {
-    shifts[layer] = layerShift(core, static_cast<int>(layer), viewOffset);
+    shifts[layer] = layerShift(core, static_cast<int>(layer), viewOffset, beyond);
   }
   return shifts;
 }

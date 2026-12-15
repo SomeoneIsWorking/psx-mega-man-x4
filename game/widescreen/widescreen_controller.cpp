@@ -167,7 +167,7 @@ bool WidescreenController::loadView(psx::platform::BlobReader &in, std::string &
 }
 
 camera_layers::LayerShifts WidescreenController::layerShifts(Core &core) const {
-  return camera_layers::layerShifts(core, view_.offset);
+  return camera_layers::layerShifts(core, view_.offset, view_.beyond.view);
 }
 
 void WidescreenController::submitFrame(Core &core) {
