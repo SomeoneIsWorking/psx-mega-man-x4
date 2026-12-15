@@ -39,7 +39,7 @@ constexpr std::uint32_t kStCdInterrupt = 0x800E80B0u;
 constexpr std::uint32_t kStVblankCallback = 0x80019208u;
 
 constexpr std::uint32_t kStreamArg2 = 0x801395E0u;
-constexpr std::uint32_t kFrameHeaderRemaining = 0x801395B0u;
+constexpr std::uint32_t kFrameHeaderRemaining = 0x80139610u;
 constexpr std::uint32_t kFrameHeaderCopy = 0x801395F0u;
 constexpr std::uint32_t kFrameWidth = 0x80139600u;
 constexpr std::uint32_t kFrameHeight = 0x80139602u;
