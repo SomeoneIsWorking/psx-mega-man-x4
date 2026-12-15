@@ -1,9 +1,9 @@
 ---
 id: 53
 title: Wide margins show unfinished or black level areas
-status: open
+status: resolved
 created: 2026-11-12
-updated: 2026-12-15
+updated: 2026-12-16
 ---
 
 # 0053 — Wide margins show unfinished or black level areas
@@ -58,3 +58,17 @@ sides show the stage's scrolling band beside a black block.
 
 2026-12-15: the one-column boss rooms `-154058` (2976..2976) now draw the seen approach in the margin instead of bars
 (0051/0052 change, `runs/mb3`); `-154304` (4848..4848) not checked.
+
+2026-12-16: `-154304` is the Intro boss room (report RAM: X 4912, camera 4848,360, bounds 4848..4848). Reached by
+`warp 0/0/2`, a walk right to X 4720 and `bossdoor` (door 0x80165A30 at x 4848): the camera locks at 4848..4848 and
+the view stands at offset -54, view 108|0, no veil; the marked left side now shows the corridor X came through and
+the door, the right side ends at the room's own edge, no bars (`scratch/x4-0052/runs/e3/c_s.png`). Resolved by
+c3bb272's seen-world reach (0052).
+
+`-195924` is the boss presentation (engine state 3 sub-state 11, step 8, stage 0xD part 1). Its camera layers stand
+at x 2240 of a 16-block (4096-column) map that holds other screens' art beside the card, so the margin tiles showed
+that art (the report's blue streak band with a black block). The card itself is 320 columns of art, so its picture
+is now the window: `view_bounds::screenView` pillarboxes the boss presentation (992f75b), the user's "or hide it".
+Shown on the Web Spider card (`warp 2/1/0`, `stageclear`, weapon get, stage select's first pick): steps 7-8 with the
+blue lettering of the report frame, black sides, no foreign tiles (`runs/c4/sheet8.png`); the card opens and closes
+on black, so the bars never appear over a picture.
