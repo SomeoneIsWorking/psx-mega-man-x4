@@ -13,6 +13,21 @@ void WidenedObjects::record(Core &core, std::uint32_t object, bool retailOnScree
   }
 }
 
+void WidenedObjects::beginUpdate(Core &core, const UpdatePool &pool) {
+  if (pool.halted && core.mem_r8(kStageHalt) != 0) {
+    return;
+  }
+  const bool frozen = pool.freeze != 0 && core.mem_r8(pool.freeze) != 0;
+  std::erase_if(idByObject_, [&](const auto &entry) {
+    const std::uint32_t object = entry.first;
+    if (object < pool.first || object >= pool.end || (object - pool.first) % pool.stride != 0) {
+      return false;
+    }
+    const std::uint8_t active = core.mem_r8(object + kObjectActiveOffset);
+    return active != 0 && (!frozen || (active & kRunsWhileFrozen) != 0);
+  });
+}
+
 std::vector<std::uint32_t> WidenedObjects::raise(Core &core) const {
   std::vector<std::uint32_t> raised;
   for (const auto &[object, id] : idByObject_) {

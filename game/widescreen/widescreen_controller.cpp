@@ -107,6 +107,14 @@ psx::present::RecordWindows WidescreenController::windows(Core &core) const {
 
 void WidescreenController::stepView(Core &core) {
   view_ = view_bounds::nextView(core, view_, plan_.widescreen() ? plan_.presentationHorizontalMargin : 0);
+  lucent::debug("x4-view",
+                "camera {} offset {} view {}|{} picture {}|{}",
+                view_.cameraX,
+                view_.offset,
+                view_.beyond.view.left,
+                view_.beyond.view.right,
+                view_.beyond.picture.left,
+                view_.beyond.picture.right);
 }
 
 namespace {

@@ -7,6 +7,7 @@
 #include "resumable_guest_call.h"
 
 #include <lucent/log.h>
+#include <utility>
 
 #include "runtime/session.h"
 
@@ -77,9 +78,20 @@ void objectDrawPass(Core *core) {
   WidenedObjects::lower(*core, raised);
 }
 
+template <std::size_t Index> void poolUpdate(Core *core) {
+  constexpr UpdatePool pool = kUpdatePools[Index];
+  session(*core).widenedObjects.beginUpdate(*core, pool);
+  psx::cpu::callOriginalResumingToReturn(*core, "cull::poolUpdate original", pool.updater, core->r[31]);
+}
+
+template <std::size_t... Index> void registerPoolUpdates(Core &core, std::index_sequence<Index...>) {
+  (psx::cpu::installNativeOverride(core, kUpdatePools[Index].updater, "cull::poolUpdate", poolUpdate<Index>), ...);
+}
+
 } // namespace
 
 void registerOverrides(Core &core) {
+  registerPoolUpdates(core, std::make_index_sequence<kUpdatePools.size()>{});
   psx::cpu::installNativeOverride(core, kBaseOnScreenTight.address, "cull::isOnScreenTight", isOnScreenTight);
   psx::cpu::installNativeOverride(core, kBaseOnScreenWide.address, "cull::onScreenWide", onScreenWide);
   psx::cpu::installNativeOverride(

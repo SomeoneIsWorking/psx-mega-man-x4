@@ -1,9 +1,9 @@
 ---
 id: 64
 title: Bug-report states written before the textures section do not load
-status: open
+status: resolved
 created: 2026-12-05
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 
 # 0064 — Bug-report states written before the textures section do not load
@@ -26,3 +26,13 @@ A framework decision (psxport owns the state format); until then the reports are
 build over a detached psxport worktree at the report's own revision.
 
 Transcripts, 2026-12-05: the 2026-12-05 fix pass (workflow wf_0a0600bc-c30) hit the same refusal and also found the x4.tasks section now at version 3, which refuses the version-2 report states; no psxport change since addresses it.
+
+## Resolution
+
+2026-12-15: the report states are no longer the route to a report. psxport `88dc2397` loads older bus layouts (8-10)
+and files without the `textures` section, but these reports carry GPU layout 14 or older, which stays unreadable.
+Each report is reached instead through the title's `warp` (stage/part/checkpoint, `game/debug/stage_warp.*`) and,
+where needed, a short walk, and judged against its `screen.png`. The report's own RAM still answers where it was
+and what the game was doing: `scratch/x4-reports/stateinfo.py` reads the `ram` section's bytes (stage, part,
+checkpoint, X, camera and its bounds) without loading the state, and `objs.py`/`musicinfo.py` read the object pools
+and the XA music machine the same way. That is how 0057, 0060-0062 and 0055 were placed.
