@@ -6,6 +6,8 @@
 // Start is held the Cross edge is raised on a fixed field cadence, so the retail owner runs every page to its end.
 #pragma once
 
+#include "stage_warp.h"
+
 #include <array>
 #include <cstdint>
 
@@ -54,11 +56,11 @@ inline constexpr std::array<Screen, 2> kScreens{{
     // dialogue (0x8001F93C waits for it). Step 6 0x8001F968 fades out into sub-state 2, which grants the weapon
     // (engine +0x59 bit, 0x80141981, 0x8001FA24) and enters state 9.
     {"weapon get", 7, 1, 0x001Fu, 6, 0},
-    // Engine state 3 sub-state 11 0x8002FBDC (steps 0x800F487C): the boss presentation that stage select's exit
-    // 0x8002EDD4 enters for a boss not yet beaten, on stage 0xD part 1. Steps 3-7 slide, flash and hold the boss; step
-    // 8 0x8002FAE4 fades out when its timer ends and step 9 0x8002FB54 restores the stage and enters state 4. Step 6
-    // 0x8002F9EC waits out the white flash and then clears the filter and 0x8013E188, so it is left to finish.
-    {"boss presentation", 3, 11, 0x00B8u, 8, 1},
+    // The boss presentation (steps 0x800F487C), entered for a boss not yet beaten. Steps 3-7 slide, flash and hold
+    // the boss; step 8 0x8002FAE4 fades out when its timer ends and step 9 0x8002FB54 restores the stage and enters
+    // state 4. Step 6 0x8002F9EC waits out the white flash and then clears the filter and 0x8013E188, so it is left to
+    // finish.
+    {"boss presentation", StageWarp::kFrontEnd, StageWarp::kBossPresentation, 0x00B8u, 8, 1},
 }};
 
 class SequenceSkip {

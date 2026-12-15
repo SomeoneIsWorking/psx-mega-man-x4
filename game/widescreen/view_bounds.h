@@ -40,6 +40,10 @@ struct View {
   }
 };
 
+// The view outside a stage, where no camera bound runs: the whole widening, except on the boss presentation, a 4:3
+// card whose map beside the window holds other screens' art, so its picture is the window.
+View screenView(Core &core);
+
 // The view after the camera layers moved this frame. It reaches as far as layer 0's clamp window (FUN_80028BF0, moved
 // by FUN_80028690) and, past each bound, the world `seen` already showed; it moves toward the split nearest the
 // window's centre at most +0x47 columns per frame beyond the camera's own motion, and never against it, so a bound

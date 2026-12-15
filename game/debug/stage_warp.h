@@ -38,6 +38,10 @@ public:
   static constexpr std::uint8_t kPhaseStageEnd = 3;
   static constexpr std::uint32_t kCheckpointOffset = 0x1Du;
   static constexpr std::uint32_t kCheckpointMarkerOffset = 0x1Eu;
+  // Engine state 3 runs the front end; its sub-state 11 (0x8002FBDC) is the boss presentation stage select's exit
+  // 0x8002EDD4 enters, on stage 0xD part 1.
+  static constexpr std::uint8_t kFrontEnd = 3;
+  static constexpr std::uint8_t kBossPresentation = 11;
   static constexpr std::uint8_t kLoadStage = 4;
   static constexpr std::uint8_t kSetUpStage = 5;
   static constexpr std::uint8_t kInStage = 6;

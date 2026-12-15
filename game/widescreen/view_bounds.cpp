@@ -67,9 +67,18 @@ SideVeil nextVeil(SideVeil veil, int previousReach, int drawn, int reach) {
 
 } // namespace
 
+View screenView(Core &core) {
+  View view;
+  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) == StageWarp::kFrontEnd &&
+      core.mem_r8(StageWarp::kEngine + StageWarp::kSubStateOffset) == StageWarp::kBossPresentation) {
+    view.beyond.picture = {0, 0};
+  }
+  return view;
+}
+
 View nextView(Core &core, const View &previous, int margin, const SeenWorld &seen) {
   if (margin <= 0 || core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage) {
-    return {};
+    return screenView(core);
   }
   using Offsets = guest::CameraLayerOffsets;
   const std::uint32_t camera = guest::kCameraLayersAddress;
