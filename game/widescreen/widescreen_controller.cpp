@@ -3,14 +3,20 @@
 #include "camera_layers.h"
 #include "core.h"
 #include "debug/stage_warp.h"
+#include "draw_info.h"
 #include "enhancement_gate.h"
 #include "enhancements.h"
 #include "game.h"
+#include "gp0_primitive_decode.h"
 #include "guest_widescreen_projection.h"
+#include "ordering_table.h"
 #include "runtime/session.h"
 #include "view_bounds.h"
 
+#include <algorithm>
+#include <array>
 #include <cstdlib>
+#include <span>
 #include <limits>
 #include <lucent/log.h>
 
@@ -105,16 +111,78 @@ psx::present::RecordWindows WidescreenController::windows(Core &core) const {
   return psx::present::fitWindows(view_.beyond, plan_.presentationHorizontalMargin);
 }
 
+psx::present::HorizontalMargins WidescreenController::roomMargins(Core &core) const {
+  const psx::present::HorizontalMargins drawn = windows(core).drawn;
+  return {std::min(drawn.left, view_.room.left), std::min(drawn.right, view_.room.right)};
+}
+
+psx::present::HorizontalMargins WidescreenController::clearMargins(Core &core) const {
+  const psx::present::HorizontalMargins drawn = windows(core).drawn;
+  const psx::present::HorizontalMargins clear = view_.clear();
+  return {std::min(drawn.left, clear.left), std::min(drawn.right, clear.right)};
+}
+
+void WidescreenController::veilBars(Core &core, std::uint32_t root) const {
+  if (!plan_.widescreen() || (view_.left.level == 0 && view_.right.level == 0)) {
+    return;
+  }
+  // The table's last packet, so the veil is drawn over everything, the HUD included (it hugs clearMargins).
+  std::uint32_t last = root;
+  for (std::uint32_t next = core.mem_r32(last) & psx::gpu::kOtNextAddressMask; next != psx::gpu::kOtNextAddressMask;
+       next = core.mem_r32(last) & psx::gpu::kOtNextAddressMask) {
+    last = psx::gpu::guestAddressOf(next);
+  }
+  // GP0(E1h) semi-transparency 2 (B - F), then a semi-transparent monochrome rectangle (GP0 62h) per veiled strip:
+  // a level of n subtracts n from every 5-bit channel.
+  constexpr std::uint32_t kSubtractMode = 0xE1000000u | (2u << 5) | (1u << 10);
+  constexpr std::uint32_t kVeilRectangle = 0x62000000u;
+  constexpr int kHeight = kRetailProjection.extent.height;
+  const auto strip = [&](int x0, int x1, int level) {
+    if (x1 <= x0 || level <= 0) {
+      return;
+    }
+    const std::uint32_t grey = static_cast<std::uint32_t>(level) << 3;
+    const std::array<std::uint32_t, 4> words{kSubtractMode,
+                                             kVeilRectangle | grey << 16 | grey << 8 | grey,
+                                             static_cast<std::uint32_t>(x0) & 0xFFFFu,
+                                             static_cast<std::uint32_t>(kHeight) << 16 | static_cast<std::uint32_t>(x1 - x0)};
+    const psx::gpu::PacketBuffer<4> packet{std::span<const std::uint32_t, 4>(words)};
+    core.hostPackets.insertAfter(core, root, last, packet.view(), draw_info::kDrawOTag);
+  };
+  const psx::present::HorizontalMargins drawn = windows(core).drawn;
+  const psx::present::HorizontalMargins clear = clearMargins(core);
+  strip(-drawn.left, -clear.left, view_.left.level);
+  strip(kRetailProjection.extent.width + clear.right, kRetailProjection.extent.width + drawn.right, view_.right.level);
+}
+
 void WidescreenController::stepView(Core &core) {
-  view_ = view_bounds::nextView(core, view_, plan_.widescreen() ? plan_.presentationHorizontalMargin : 0);
+  const int margin = plan_.widescreen() ? plan_.presentationHorizontalMargin : 0;
+  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) == StageWarp::kInStage) {
+    seen_.follow(core);
+  } else {
+    seen_.forget();
+  }
+  view_ = view_bounds::nextView(core, view_, margin, seen_);
+  if (view_.inStage) {
+    const psx::present::HorizontalMargins clear = view_.clear();
+    const int y = core.mem_r16s(guest::kCameraLayersAddress + guest::CameraLayerOffsets::kScrollY);
+    seen_.mark(view_.cameraX - clear.left,
+               view_.cameraX + camera_layers::kScreenWidth + clear.right,
+               y,
+               y + camera_layers::kScreenHeight);
+  }
   lucent::debug("x4-view",
-                "camera {} offset {} view {}|{} picture {}|{}",
+                "camera {} offset {} view {}|{} picture {}|{} veil {}@{}|{}@{}",
                 view_.cameraX,
                 view_.offset,
                 view_.beyond.view.left,
                 view_.beyond.view.right,
                 view_.beyond.picture.left,
-                view_.beyond.picture.right);
+                view_.beyond.picture.right,
+                view_.left.inner,
+                view_.left.level,
+                view_.right.inner,
+                view_.right.level);
 }
 
 namespace {
@@ -140,6 +208,18 @@ psx::present::PictureBeyondBuffer readBeyond(psx::platform::BlobReader &in) {
   return {.view = view, .picture = readMargins(in)};
 }
 
+void writeVeil(psx::platform::BlobWriter &out, const view_bounds::SideVeil &veil) {
+  out.i32(veil.edge);
+  out.i32(veil.inner);
+  out.i32(veil.level);
+}
+
+view_bounds::SideVeil readVeil(psx::platform::BlobReader &in) {
+  const int edge = in.i32();
+  const int inner = in.i32();
+  return {.edge = edge, .inner = inner, .level = in.i32()};
+}
+
 } // namespace
 
 void WidescreenController::saveView(psx::platform::BlobWriter &out) const {
@@ -147,7 +227,11 @@ void WidescreenController::saveView(psx::platform::BlobWriter &out) const {
   writeBeyond(out, view_.beyond);
   out.i32(view_.cameraX);
   out.boolean(view_.inStage);
+  writeMargins(out, view_.room);
+  writeVeil(out, view_.left);
+  writeVeil(out, view_.right);
   writeBeyond(out, submitted_);
+  seen_.save(out);
 }
 
 bool WidescreenController::loadView(psx::platform::BlobReader &in, std::string &error) {
@@ -156,7 +240,13 @@ bool WidescreenController::loadView(psx::platform::BlobReader &in, std::string &
   view.beyond = readBeyond(in);
   view.cameraX = in.i32();
   view.inStage = in.boolean();
+  view.room = readMargins(in);
+  view.left = readVeil(in);
+  view.right = readVeil(in);
   const psx::present::PictureBeyondBuffer submitted = readBeyond(in);
+  if (!seen_.load(in, error)) {
+    return false;
+  }
   if (!in.ok()) {
     error = "x4 view: the stream ends early";
     return false;

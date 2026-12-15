@@ -49,6 +49,7 @@ set(SEAM_SRC
   game/render/vram_rect_queue.cpp
   game/widescreen/widescreen_controller.cpp
   game/widescreen/camera_layers.cpp
+  game/widescreen/seen_world.cpp
   game/widescreen/view_bounds.cpp
   game/widescreen/view_overrides.cpp
   game/widescreen/activity_window.cpp

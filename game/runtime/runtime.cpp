@@ -47,6 +47,10 @@ void synchronizePresentation(Core &core) {
   session(core).widescreen.synchronizePresentation(core);
 }
 
+void drawFrame(Core &core, std::uint32_t root) {
+  session(core).widescreen.veilBars(core, root);
+}
+
 void submitFrame(Core &core) {
   session(core).widescreen.submitFrame(core);
 }
@@ -107,6 +111,7 @@ std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {
   return std::make_unique<frame::FrameDriver>(guest::callWithoutKnownReturn,
                                               frame::FieldServices{.deliverField = vsync::deliverField,
                                                                    .synchronizePresentation = synchronizePresentation,
+                                                                   .drawFrame = drawFrame,
                                                                    .submitFrame = submitFrame},
                                               state.movieCleanup,
                                               state.musicStream,

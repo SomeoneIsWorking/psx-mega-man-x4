@@ -23,8 +23,9 @@ public:
   [[nodiscard]] const char *sectionName() const override {
     return "x4.tasks";
   }
+  // 4: the view carries its room, its bar veils and the world it has shown.
   [[nodiscard]] std::uint32_t version() const override {
-    return 3;
+    return 4;
   }
   bool save(psx::platform::BlobWriter &out, std::string &error) const override;
   bool load(psx::platform::BlobReader &in, std::string &error) override;

@@ -18,51 +18,78 @@ int toward(int value, int target, int step) {
   return value < target ? std::min(target, value + step) : std::max(target, value - step);
 }
 
-// The offsets that keep the wide view inside layer 0's clamp window.
-struct OffsetRange {
-  int lo;
-  int hi;
-};
+// The offset nearest 0 of those that keep the wide view inside `reach` columns each side of the window, or when the
+// reach is narrower than the view, of those that keep all of it in view.
+int split(psx::present::HorizontalMargins reach, int margin) {
+  const int lo = margin - reach.left;
+  const int hi = reach.right - margin;
+  return std::clamp(0, std::min(lo, hi), std::max(lo, hi));
+}
 
-int viewOffset(Core &core, const View &previous, int x, OffsetRange range) {
-  const auto [lo, hi] = range;
-  const int target = std::clamp(0, lo, hi);
-  if (!previous.inStage) {
-    return target;
-  }
+// The view moves toward the window standing `target` columns right of the camera no faster than the camera moved
+// plus +0x47, and never against the camera's motion.
+int viewOffset(Core &core, const View &previous, int x, int target) {
   const int moved = x - previous.cameraX;
-  const int step = core.mem_r8s(guest::kCameraLayersAddress + kBoundStep);
-  int offset = toward(previous.offset, target, std::max(step, 0) + std::abs(moved));
+  const int step = std::max<int>(core.mem_r8s(guest::kCameraLayersAddress + kBoundStep), 0);
   const int viewed = previous.cameraX + previous.offset;
-  if ((moved > 0 && x + offset < viewed) || (moved < 0 && x + offset > viewed)) {
-    offset = viewed - x;
+  int view = toward(viewed, x + target, step + std::abs(moved));
+  if ((moved > 0 && view < viewed) || (moved < 0 && view > viewed)) {
+    view = viewed;
   }
-  return std::clamp(offset, lo, hi);
+  return view - x;
+}
+
+// One side's veil after the frame wants `drawn` of the `reach` columns its view holds past the window. Columns the
+// view itself gains or loses are no bar: only a side that stood barred fades in what opens.
+SideVeil nextVeil(SideVeil veil, int previousReach, int drawn, int reach) {
+  const bool barred = veil.edge < previousReach;
+  veil.edge = std::min(veil.edge, reach);
+  veil.inner = std::min(veil.inner, reach);
+  if (drawn > veil.edge) {
+    if (barred && veil.level == 0) {
+      veil.inner = veil.edge;
+      veil.level = kVeilLevels;
+    }
+    veil.edge = drawn;
+  }
+  if (drawn < veil.edge) {
+    veil.inner = drawn;
+    if (++veil.level >= kVeilLevels) {
+      return {drawn, drawn, 0};
+    }
+    return veil;
+  }
+  if (veil.level > 0 && --veil.level == 0) {
+    veil.inner = veil.edge;
+  }
+  return veil;
 }
 
 } // namespace
 
-View nextView(Core &core, const View &previous, int margin) {
+View nextView(Core &core, const View &previous, int margin, const SeenWorld &seen) {
   if (margin <= 0 || core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage) {
     return {};
   }
   using Offsets = guest::CameraLayerOffsets;
   const std::uint32_t camera = guest::kCameraLayersAddress;
   const int x = core.mem_r16s(camera + Offsets::kScrollX);
-  const int leftRoom = std::max(0, x - core.mem_r16s(camera + Offsets::kBoundMinX));
-  const int rightRoom = std::max(0, core.mem_r16s(camera + Offsets::kBoundMaxX) - x);
   View view{.cameraX = x, .inStage = true};
-  const int lo = margin - leftRoom;
-  const int hi = rightRoom - margin;
-  if (lo > hi) {
-    view.beyond.view = psx::present::fitWindows({.view = {leftRoom, rightRoom}}, margin).view;
-    view.offset = margin - view.beyond.view.left;
-  } else {
-    view.offset = viewOffset(core, previous, x, {lo, hi});
-    view.beyond.view = {margin - view.offset, margin + view.offset};
-  }
+  const int minX = core.mem_r16s(camera + Offsets::kBoundMinX);
+  const int maxX = core.mem_r16s(camera + Offsets::kBoundMaxX) + camera_layers::kScreenWidth;
+  view.room = {std::max(0, x - minX), std::max(0, maxX - camera_layers::kScreenWidth - x)};
+  // Past each bound, the world a frame already showed on the window's middle row.
+  const int row = core.mem_r16s(camera + Offsets::kScrollY) + camera_layers::kScreenHeight / 2;
+  const psx::present::HorizontalMargins reach{view.room.left + seen.run(std::min(x, minX), -1, row),
+                                              view.room.right + seen.run(std::max(x + camera_layers::kScreenWidth, maxX), 1, row)};
+  // A camera that moved further than its follow step (+0x48) in one frame was placed: the view cuts with it.
+  const bool follows = previous.inStage && std::abs(x - previous.cameraX) <= core.mem_r8(camera + Offsets::kStepMax);
+  // A view past its reach while it moves shows a bar there, which fades in.
+  const int target = split(reach, margin);
+  view.offset = follows ? viewOffset(core, previous, x, target) : target;
+  view.beyond.view = {margin - view.offset, margin + view.offset};
   psx::present::HorizontalMargins &picture = view.beyond.picture;
-  picture = {leftRoom, rightRoom};
+  picture = reach;
   // A layer that does not loop has no tile left of map column 0 or past its last block.
   for (int layer = 0; layer < static_cast<int>(guest::kCameraLayerCount); ++layer) {
     const std::uint32_t base = camera + static_cast<std::uint32_t>(layer) * guest::kCameraLayerStride;
@@ -74,7 +101,16 @@ View nextView(Core &core, const View &previous, int margin) {
     picture.left = std::min(picture.left, scroll - shift);
     picture.right = std::min(picture.right, camera_layers::mapWidth(core, layer) - camera_layers::kScreenWidth - scroll + shift);
   }
-  picture = {std::max(0, picture.left), std::max(0, picture.right)};
+  const int left = std::clamp(picture.left, 0, view.beyond.view.left);
+  const int right = std::clamp(picture.right, 0, view.beyond.view.right);
+  if (follows) {
+    view.left = nextVeil(previous.left, previous.beyond.view.left, left, view.beyond.view.left);
+    view.right = nextVeil(previous.right, previous.beyond.view.right, right, view.beyond.view.right);
+  } else {
+    view.left = {left, left, 0};
+    view.right = {right, right, 0};
+  }
+  picture = {view.left.edge, view.right.edge};
   return view;
 }
 

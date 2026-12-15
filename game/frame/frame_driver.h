@@ -19,13 +19,15 @@ namespace cleanup = x4::movie_cleanup;
 
 using FieldService = void (*)(Core &);
 using PresentationSync = void (*)(Core &);
+using FrameDraw = void (*)(Core &, std::uint32_t root);
 using FrameSubmit = void (*)(Core &);
 
-// The host's field delivery and the title's presentation sync, both run once per frame, and the title's note that
-// the frame's ordering table went to the GPU.
+// The host's field delivery and the title's presentation sync, both run once per frame, and the title's notes that
+// the frame's ordering table is about to go to the GPU and went.
 struct FieldServices {
   FieldService deliverField;
   PresentationSync synchronizePresentation;
+  FrameDraw drawFrame;
   FrameSubmit submitFrame;
 };
 
@@ -48,6 +50,7 @@ private:
   guest::Dispatch dispatch_;
   FieldService fieldService_;
   PresentationSync presentationSync_;
+  FrameDraw drawFrame_;
   FrameSubmit submitFrame_;
   cleanup::State *movieCleanup_;
   music::State *musicStream_;

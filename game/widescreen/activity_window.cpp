@@ -34,7 +34,7 @@ int readShort(Core &core, std::uint32_t address) {
 }
 
 psx::present::HorizontalMargins presentedMargins(Core &core) {
-  return session(core).widescreen.windows(core).drawn;
+  return session(core).widescreen.roomMargins(core);
 }
 
 void placeInBox(Core &core, const Box &box, std::uint32_t link) {

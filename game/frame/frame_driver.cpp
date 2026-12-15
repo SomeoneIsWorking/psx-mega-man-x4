@@ -15,6 +15,7 @@ using draw_info::kCurrentDrawInfo;
 using draw_info::kDrawEnvOffset;
 using draw_info::kDrawInfos;
 using draw_info::kDrawInfoStride;
+using draw_info::kDrawOTag;
 using draw_info::kOrderingTableClearOffset;
 using draw_info::kOrderingTableSlots;
 using draw_info::orderingTableRoot;
@@ -24,7 +25,6 @@ constexpr std::uint32_t kStartup = 0x800DAE84u;
 constexpr std::uint32_t kInitialize = 0x8001213Cu;
 constexpr std::uint32_t kPutDispEnv = 0x800EAAD8u;
 constexpr std::uint32_t kPutDrawEnv = 0x800EA880u;
-constexpr std::uint32_t kDrawOTag = 0x800EA80Cu;
 constexpr std::uint32_t kClearOTagR = 0x800EA714u;
 constexpr std::uint32_t kBeforeObjectsA = 0x800168D8u;
 constexpr std::uint32_t kBeforeObjectsB = 0x800169D8u;
@@ -42,6 +42,7 @@ constexpr std::uint32_t kFieldCounter = 0x80141BD8u;
 
 bool runRetailFramePrefix(Core &core,
                           guest::Dispatch dispatch,
+                          FrameDraw drawFrame,
                           FrameSubmit submitFrame,
                           music_stream::State &musicStream) {
   if (musicStream.pending()) {
@@ -59,6 +60,7 @@ bool runRetailFramePrefix(Core &core,
 
     drawInfo = core.mem_r32(kCurrentDrawInfo);
     core.r[4] = orderingTableRoot(drawInfo);
+    drawFrame(core, orderingTableRoot(drawInfo));
     guest::call(core, dispatch, {kDrawOTag, 0x80012080u, 4u});
     submitFrame(core);
 
@@ -123,7 +125,7 @@ FrameDriver::FrameDriver(guest::Dispatch dispatch,
                          bios_threads::Service &tasks,
                          StageWarp &stageWarp)
     : dispatch_(dispatch), fieldService_(fields.deliverField), presentationSync_(fields.synchronizePresentation),
-      submitFrame_(fields.submitFrame), movieCleanup_(&movieCleanup), musicStream_(&musicStream), tasks_(&tasks),
+      drawFrame_(fields.drawFrame), submitFrame_(fields.submitFrame), movieCleanup_(&movieCleanup), musicStream_(&musicStream), tasks_(&tasks),
       stageWarp_(&stageWarp) {}
 
 void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
@@ -158,7 +160,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   // While the movie call is suspended in UpdateTasks, the 16-bit draw prefix must not rerun;
   // it overwrites the 24-bit MDEC buffer. Resume only the blocked task.
   if (!movieCleanup_->ownsPicture() && !resumingTaskFrame) {
-    if (!runRetailFramePrefix(core, dispatch_, submitFrame_, *musicStream_)) {
+    if (!runRetailFramePrefix(core, dispatch_, drawFrame_, submitFrame_, *musicStream_)) {
       return;
     }
   }

@@ -16,7 +16,7 @@ void hudPass(Core *core) {
   const arena::Positions before = arena::positions(*core);
   psx::cpu::callOriginalResumingToReturn(*core, "hud::hudPass original", kHudPass, core->r[31]);
   session(*core).coop.drawHud(*core);
-  HudAnchor{session(*core).widescreen.windows(*core).drawn}.anchor(*core, before);
+  HudAnchor{session(*core).widescreen.clearMargins(*core)}.anchor(*core, before);
 }
 
 } // namespace

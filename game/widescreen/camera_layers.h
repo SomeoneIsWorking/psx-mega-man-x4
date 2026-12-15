@@ -16,9 +16,14 @@ namespace x4::camera_layers {
 inline constexpr std::uint32_t kLastLayerUpdate = 0x800281E8u;
 
 inline constexpr int kScreenWidth = 320;
+inline constexpr int kScreenHeight = 240;
+// A map cell: a 16 x 16 pixel tile.
+inline constexpr int kTile = 16;
 
 // Columns of layer `layer`'s map up to its last block (+0x4E).
 int mapWidth(Core &core, int layer);
+// Rows of layer `layer`'s map down to its last block (+0x50).
+int mapHeight(Core &core, int layer);
 
 // Columns layer `layer`'s retail packets move so that, with the 4:3 window `viewOffset` columns right of the guest
 // camera, the layer is drawn as at camera x + viewOffset: viewOffset - (scroll(x + viewOffset) - scroll(x)). A layer

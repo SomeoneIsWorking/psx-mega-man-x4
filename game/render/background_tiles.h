@@ -21,7 +21,7 @@ inline constexpr std::uint32_t kDrawLayer = 0x80026AA0u;
 inline constexpr std::uint32_t kSpliceLayer = 0x80026894u;
 
 struct RetailWindow {
-  static constexpr int kTile = 16;
+  static constexpr int kTile = camera_layers::kTile;
   static constexpr int kColumns = 21;
   static constexpr int kRows = 16;
 };

@@ -5,6 +5,8 @@
 
 namespace x4::draw_info {
 
+// libgpu DrawOTag, which walks the table built last frame.
+inline constexpr std::uint32_t kDrawOTag = 0x800EA80Cu;
 inline constexpr std::uint32_t kCurrentDrawInfo = 0x80142F80u;
 inline constexpr std::uint32_t kDrawInfos = 0x80166C10u;
 inline constexpr std::uint32_t kDrawInfoStride = 160u;

@@ -5,6 +5,7 @@
 #include "guest_widescreen_projection.h"
 #include "view_bounds.h"
 
+#include <cstdint>
 #include <string>
 
 class Core;
@@ -36,6 +37,13 @@ public:
   }
   // The view and drawn columns each side of the frame being drawn; its record is sealed with the same windows.
   psx::present::RecordWindows windows(Core &core) const;
+  // The drawn columns each side of the frame being drawn that lie inside the camera's bounds, where retail would
+  // place and keep objects.
+  psx::present::HorizontalMargins roomMargins(Core &core) const;
+  // The columns each side of the frame being drawn that no fading bar veils, where its HUD hugs the edges.
+  psx::present::HorizontalMargins clearMargins(Core &core) const;
+  // The frame's ordering table at `root` is about to go to the GPU: a fading bar is drawn over it.
+  void veilBars(Core &core, std::uint32_t root) const;
   // The camera layers moved (after FUN_800281E8): the view of the frame now being drawn.
   void stepView(Core &core);
   // The view and the picture last submitted, for the machine state: the view eases toward its bounds, so the
@@ -56,6 +64,7 @@ private:
   psx::present::GuestProjectionPlan plan_;
   bool projectionPublished_ = false;
   view_bounds::View view_;
+  view_bounds::SeenWorld seen_;
   psx::present::PictureBeyondBuffer submitted_;
 };
 

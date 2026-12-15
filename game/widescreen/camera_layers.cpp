@@ -92,6 +92,10 @@ int mapWidth(Core &core, int layer) {
   return (core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMapRightBlock) + 1) * kMapBlock;
 }
 
+int mapHeight(Core &core, int layer) {
+  return (core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMapBottomBlock) + 1) * kMapBlock;
+}
+
 int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMargins beyond) {
   if (layer <= 0) {
     return 0;

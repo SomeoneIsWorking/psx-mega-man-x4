@@ -55,3 +55,6 @@ Still open: `20261112-154058` and `-154304` are boss rooms whose camera bounds a
 4848..4848), narrower than the wide view, so the sides beyond the room are pillarboxed; the user asks for the room
 behind drawn or the camera to avoid it. `20261203-195924` is the boss intro card (engine state 3), a 4:3 screen whose
 sides show the stage's scrolling band beside a black block.
+
+2026-12-15: the one-column boss rooms `-154058` (2976..2976) now draw the seen approach in the margin instead of bars
+(0051/0052 change, `runs/mb3`); `-154304` (4848..4848) not checked.
