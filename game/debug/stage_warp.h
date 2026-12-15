@@ -51,10 +51,13 @@ public:
   static constexpr std::uint32_t kDoorStride = 0x8Cu;
   static constexpr std::uint8_t kDoorType = 8;
   static constexpr std::uint8_t kDoorClosed = 1;
-  // X's object 0x801418C8: +8 x (16.16), +0x18 the previous x the room entry 0x80028BF0 also sets.
+  // X's object 0x801418C8: +8 x, +0xC y (16.16), +0x18 and +0x1C the previous x and y the room entry 0x80028BF0
+  // also sets.
   static constexpr std::uint32_t kPlayer = 0x801418C8u;
   static constexpr std::uint32_t kPositionX = 0x08u;
+  static constexpr std::uint32_t kPositionY = 0x0Cu;
   static constexpr std::uint32_t kPreviousX = 0x18u;
+  static constexpr std::uint32_t kPreviousY = 0x1Cu;
   static constexpr std::uint32_t kPlayerX = kPlayer + kPositionX + 2u;
   // An object's hitbox pointer: byte 0 x offset, byte 2 half-width, byte 3 half-height.
   static constexpr std::uint32_t kHitbox = 0x68u;
@@ -94,16 +97,25 @@ public:
   // the entry (X's door walk, the door opening, the camera handed to the room behind it). Touched from further away,
   // the camera reaches the room before X passes and the door closes on him.
   std::string armDoor();
+  // Arms a stand: at the first frame boundary after X has landed from READY, X stands at world point (`x`, `y`), set
+  // as the room entry sets him; the camera follows him at its own step.
+  std::string armStand(int x, int y);
   // Writes the armed request; the frame driver calls it only at a clean frame boundary.
   void applyArmed(std::uint32_t frame);
 
 private:
+  // X's x and the previous x the room entry also sets.
+  void placePlayer(int x);
+
   Core &core_;
   bool armed_ = false;
   bool clearArmed_ = false;
   // The checkpoint state 4 cleared, written when state 5 is next.
   bool checkpointPending_ = false;
   bool doorArmed_ = false;
+  bool standArmed_ = false;
+  int standX_ = 0;
+  int standY_ = 0;
   Arrival arrival_;
 };
 

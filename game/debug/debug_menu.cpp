@@ -65,6 +65,21 @@ DebugMenu::DebugMenu() {
       .inMenu = false,
   });
   verb({
+      .name = "stand",
+      .summary = "Stand X at a world point; the camera follows",
+      .params = {psx::game::DebugParam::integer("x", 0, 0x7FFF), psx::game::DebugParam::integer("y", 0, 0x7FFF)},
+      .run =
+          [](const psx::game::DebugCall &call) {
+            call.reply = session(call.core).stageWarp.armStand(static_cast<int>(call.values.u32(0)),
+                                                               static_cast<int>(call.values.u32(1)));
+          },
+      .refusal =
+          [](Core &core) {
+            return StageWarp::stageRunning(core) ? std::string() : "a stand is legal only while a stage is running";
+          },
+      .inMenu = false,
+  });
+  verb({
       .name = "coop-life",
       .summary = "Set player 2's life",
       .params = {psx::game::DebugParam::integer("life", 0, 0x7F)},

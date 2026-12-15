@@ -11,6 +11,19 @@ std::string StageWarp::armDoor() {
   return "ok: boss door armed";
 }
 
+std::string StageWarp::armStand(int x, int y) {
+  standArmed_ = true;
+  standX_ = x;
+  standY_ = y;
+  return lucent::format("ok: stand at {},{} armed", x, y);
+}
+
+void StageWarp::placePlayer(int x) {
+  const std::uint32_t word = static_cast<std::uint32_t>(x) << 16;
+  core_.mem_w32(kPlayer + kPositionX, word);
+  core_.mem_w32(kPlayer + kPreviousX, word);
+}
+
 bool StageWarp::stageRunning(Core &core) {
   return core.mem_r8(kEngine + kStateOffset) == kInStage && core.mem_r8(kEngine + kSubStateOffset) == kPlaying;
 }
@@ -52,7 +65,16 @@ void StageWarp::applyArmed(std::uint32_t frame) {
   }
   // The door hands the room over through the camera (0x80027850), which runs only once X has landed from READY
   // (0x800359FC clears engine +0x1C and sets the camera's run flag).
-  if (doorArmed_ && core_.mem_r8(kEngine + kStageIntroOffset) == 0 && core_.mem_r8(kCameraRuns) != 0) {
+  const bool landed = core_.mem_r8(kEngine + kStageIntroOffset) == 0 && core_.mem_r8(kCameraRuns) != 0;
+  if (standArmed_ && landed) {
+    standArmed_ = false;
+    placePlayer(standX_);
+    const std::uint32_t y = static_cast<std::uint32_t>(standY_) << 16;
+    core_.mem_w32(kPlayer + kPositionY, y);
+    core_.mem_w32(kPlayer + kPreviousY, y);
+    lucent::info("x4-warp", "X placed at {},{} at f{}", standX_, standY_, frame);
+  }
+  if (doorArmed_ && landed) {
     doorArmed_ = false;
     const auto playerX = static_cast<std::int16_t>(core_.mem_r16(kPlayerX));
     std::uint32_t nearest = 0;
@@ -73,10 +95,7 @@ void StageWarp::applyArmed(std::uint32_t frame) {
       const std::uint32_t playerBox = core_.mem_r32(kPlayer + kHitbox);
       const int doorCentre = nearestX + static_cast<std::int8_t>(core_.mem_r8(doorBox));
       const int reach = core_.mem_r8(doorBox + 2u) + core_.mem_r8(playerBox + 2u);
-      const int standX = doorCentre - reach - static_cast<std::int8_t>(core_.mem_r8(playerBox));
-      const std::uint32_t x = static_cast<std::uint32_t>(standX) << 16;
-      core_.mem_w32(kPlayer + kPositionX, x);
-      core_.mem_w32(kPlayer + kPreviousX, x);
+      placePlayer(doorCentre - reach - static_cast<std::int8_t>(core_.mem_r8(playerBox)));
       lucent::info("x4-warp", "X placed against door 0x{:08X} at x {} at f{}", nearest, nearestX, frame);
     }
   }
