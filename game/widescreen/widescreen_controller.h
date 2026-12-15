@@ -49,7 +49,8 @@ public:
   // The view and the picture last submitted, for the machine state: the view eases toward its bounds, so the
   // restored camera alone does not give it back.
   void saveView(psx::platform::BlobWriter &out) const;
-  bool loadView(psx::platform::BlobReader &in, std::string &error);
+  // A version-3 file has no room, veils or seen world: those start as at a stage entry and the next step recentres.
+  bool loadView(psx::platform::BlobReader &in, bool withReach, std::string &error);
   // Columns each layer's retail packets and objects move in the frame being drawn (camera_layers::layerShifts).
   camera_layers::LayerShifts layerShifts(Core &core) const;
   // The frame's ordering table went to the GPU; its record is sealed with this frame's view.

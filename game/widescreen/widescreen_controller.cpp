@@ -234,22 +234,29 @@ void WidescreenController::saveView(psx::platform::BlobWriter &out) const {
   seen_.save(out);
 }
 
-bool WidescreenController::loadView(psx::platform::BlobReader &in, std::string &error) {
+bool WidescreenController::loadView(psx::platform::BlobReader &in, bool withReach, std::string &error) {
   view_bounds::View view;
   view.offset = in.i32();
   view.beyond = readBeyond(in);
   view.cameraX = in.i32();
   view.inStage = in.boolean();
-  view.room = readMargins(in);
-  view.left = readVeil(in);
-  view.right = readVeil(in);
+  if (withReach) {
+    view.room = readMargins(in);
+    view.left = readVeil(in);
+    view.right = readVeil(in);
+  } else {
+    view.inStage = false;
+  }
   const psx::present::PictureBeyondBuffer submitted = readBeyond(in);
-  if (!seen_.load(in, error)) {
+  if (withReach && !seen_.load(in, error)) {
     return false;
   }
   if (!in.ok()) {
     error = "x4 view: the stream ends early";
     return false;
+  }
+  if (!withReach) {
+    seen_.forget();
   }
   view_ = view;
   submitted_ = submitted;

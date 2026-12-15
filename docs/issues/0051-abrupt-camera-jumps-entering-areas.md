@@ -42,3 +42,5 @@ the offset stays 0 and the seen corridor fills the left side; no bars (`a4/sheet
 `warp 1/0/1`, `stand 2179 1179`): the bounds open to 1808..2224, the offset eases 2, 4, ... 12 with no jump and the
 right bar fades out over 31 frames (`sec6/sheet.png`). `-200513` was not reached directly (a wall at X 5717 stops
 the walk from checkpoint 4); it runs through the same owner.
+
+The view's state section went to version 4 and still reads version 3 (0064, psxport 0233).

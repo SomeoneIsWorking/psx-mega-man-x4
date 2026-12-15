@@ -36,3 +36,9 @@ where needed, a short walk, and judged against its `screen.png`. The report's ow
 and what the game was doing: `scratch/x4-reports/stateinfo.py` reads the `ram` section's bytes (stage, part,
 checkpoint, X, camera and its bounds) without loading the state, and `objs.py`/`musicinfo.py` read the object pools
 and the XA music machine the same way. That is how 0057, 0060-0062 and 0055 were placed.
+
+2026-12-15: `x4.tasks` version 4 (0051's view: room, bar veils, seen world) still reads version 3, per psxport 0233
+(`TitleState::oldestVersion`/`loadVersion`): a version-3 view loads with those fields at a stage entry's values (no
+veil, nothing seen) and recentres on the next step. Proof (`scratch/x4-reports2/runs/sc3`, `statecompat.py`): a
+version-4 save in the Web Spider secret area, rewritten to the version-3 layout, loads and the stage runs on 120
+frames (offset 0, no veil); the version-4 save itself loads and resumes its bar fade from the saved level.

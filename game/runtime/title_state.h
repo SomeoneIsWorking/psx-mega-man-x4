@@ -27,8 +27,12 @@ public:
   [[nodiscard]] std::uint32_t version() const override {
     return 4;
   }
+  [[nodiscard]] std::uint32_t oldestVersion() const override {
+    return 3;
+  }
   bool save(psx::platform::BlobWriter &out, std::string &error) const override;
   bool load(psx::platform::BlobReader &in, std::string &error) override;
+  bool loadVersion(psx::platform::BlobReader &in, std::uint32_t fileVersion, std::string &error) override;
   void restored(Core &core) override;
 
 private:
