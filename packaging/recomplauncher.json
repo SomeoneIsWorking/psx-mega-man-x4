@@ -1,0 +1,42 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Mega Man X4 Revamped",
+  "repo": "SomeoneIsWorking/psx-mega-man-x4",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Mega Man X4 disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Mega Man X4.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "Mega_Man_X4_Revamped.exe",
+      "Mega_Man_X4_Revamped.app",
+      "AppRun"
+    ],
+    "env": {
+      "APPDIR": "{install}",
+      "PSXPORT_X4_DISC": "{input:game}",
+      "PSXPORT_USER_DATA": "{data}"
+    }
+  },
+  "saves": [
+    "{data}/megamanx4/card.mcr",
+    "{data}/megamanx4/*.sav",
+    "{data}/megamanx4_port/settings.ini",
+    "{data}/Mega_Man_X4_Revamped/settings.ini"
+  ],
+  "exit_codes": {
+    "0": "ok"
+  }
+}
