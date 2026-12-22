@@ -20,8 +20,8 @@ A disc image of the game. No game files come with the download.
 |---|---|---|
 | Mega Man X4 | USA | `SLUS_005.61` |
 
-Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
-`.bin`/`.cue`.
+Other regions and revisions are refused. Both `.chd` and
+`.bin`/`.cue` images work.
 
 ## Play
 
@@ -31,7 +31,7 @@ Other regions and revisions are refused. The current release reads `.chd` images
    |---|---|
    | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
    | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
-   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
+   | macOS 13.3 or later | `-macos-arm64.zip` for Apple silicon, `-macos-x86_64.zip` for Intel: unpack it and open the app; macOS asks you to allow it the first time |
 
 2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
@@ -56,7 +56,7 @@ Pictures at the original 4:3.
 
 ## Known problems
 
-In v0.2.1, the current release:
+In v0.3.0, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - In widescreen, the view can shift as you pause or start a stage, level art can end before the edge of the picture,
