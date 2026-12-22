@@ -1,92 +1,85 @@
-# Mega Man X4 — a PC-native enhancement port
+# Mega Man X4 Revamped
 
-A PC-native port of **Mega Man X4** (PS1, USA, `SLUS_005.61`) built on the
-[psxport](https://github.com/SomeoneIsWorking/psxport), using native title subsystems plus psxport's
-interpreter running the authenticated executable.
+Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps, as the original does.
+
+![X on the opening highway stage, firing at a swarm of bee mechaniloids](docs/media/x-highway.png)
+
+## What the port adds
+
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched.
+- **Two players.** An option: press Start on the second controller and the other hunter joins, and again to leave.
+- **Skip the talking.** Hold Start to skip dialogue; Start also skips boss introductions and the new-weapon screen.
+- **Autosave and Continue.** Where the original stops between stages to ask about saving, the game saves by itself.
+- **No waiting for the disc.** The game's own loading waits are cut short.
+
+## What you need
+
+A disc image of the game. No game files come with the download.
+
+| Game | Version | Disc |
+|---|---|---|
+| Mega Man X4 | USA | `SLUS_005.61` |
+
+Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
+`.bin`/`.cue`.
+
+## Play
+
+1. Download the file for your system from the [latest release](https://github.com/SomeoneIsWorking/psx-mega-man-x4/releases/latest):
+
+   | System | File |
+   |---|---|
+   | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
+   | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
+   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
+
+2. The first screen asks for your disc image. Choose it once; the program remembers it.
+
+   It needs a graphics card with Vulkan support.
+
+Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
+above; F11 switches full screen.
+
+| PlayStation button | Key |
+|---|---|
+| D-pad | Arrow keys or W A S D |
+| Cross, Circle, Square, Triangle | K, L, J, I |
+| L1, R1, L2, R2 | Q, E, 1, 3 |
+| Start, Select | Enter, Right Shift or Tab |
 
 ## Screenshots
 
-Captures of the running port (attract demos, 4:3, presented at 1080p).
+Pictures at the original 4:3.
 
-![X on the opening highway stage, firing at a swarm of bee mechaniloids](docs/media/x-highway.png)
 ![X facing the opening stage's boss under the searchlights](docs/media/x-boss.png)
 ![Zero dashing and firing through the frozen base](docs/media/zero-ice.png)
 
-16:9 captures and a 60 fps gameplay clip are held back until `docs/issues/0044` (margin tiles drop
-out) and `docs/issues/0045` (a repeated frame about every 20 fields) are fixed.
+## Known problems
 
-Unlike psxport's other consumers this is an **enhancement port, not a native-engine rebuild**: X4
-already runs at 60fps, so there is no frame interpolation, no native producer and no native renderer to
-build. The three deliverables are widescreen, drop-in co-op (P2 spawns as the other hunter), and
-collapsing the game's own scripted wait states — all of them deliberate guest-state changes, gated by
-CVars and force-suppressed under the byte-compare oracle. See `docs/project-goals.md`.
+In v0.2.1, the current release:
 
-## Status: guest runtime reaches the front end; playability is not yet verified
+- Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
+- In widescreen, the view can shift as you pause or start a stage, level art can end before the edge of the picture,
+  and some backgrounds slide while the view stands still. Setting the picture to 4:3 avoids it.
+- The READY text is off centre and drawn twice in widescreen.
+- Web Spider's webs flicker.
+- Zero's sprite can look wrongly put together.
+- Two-player play has not been tried in boss fights, and the second player has no sounds of their own.
+- The macOS version has not been tried on a real Mac by us.
 
-Created 2026-08-12. The prior product established a measured boot frontier through
-InitHeap into guest `gameMain`, the retail task handoff, and the front-end archive path. The recorded
-framework pin preserves X4's alternating framebuffer pages: a real GTE capture renders the Mega Man X
-logo instead of the prior all-black frame. Forced START reaches the game's held/previous/edge globals,
-and headless WAV capture contains non-zero samples after restoring the live libsnd VBlank tick chain.
-These are measured runtime boundaries, not a claim that gameplay, audible device playback, widescreen,
-or co-op is complete. What exists:
+Press B in the game to save a report of what went wrong, or [open an
+issue](https://github.com/SomeoneIsWorking/psx-mega-man-x4/issues).
 
-- disc → executable provisioning from **your own** disc image (nothing game-derived is in this repo),
-- the measured CRT0 and pad groups, authenticated resident range, native override registry, and three
-  enhancement CVars,
-- a default-on synchronous direct/archive load owner whose measured requests finish in one issuer
-  call, plus removal of the measured loading-presentation task; exact destination-byte comparison and
-  a capture proving no loading frame reaches presentation remain open,
-- the project registries (`docs/codemap.md`, `docs/behavior-map.md`, `docs/config.md`,
-  `docs/project-state.md`, `docs/issues/`),
-- a vendored **AGPL-3.0 matching decompilation** of this exact executable, `external/mmx4`, whose
-  declared build target is the same SHA-1 as the image extracted from this disc.
+## For developers
 
-`docs/codemap.md` is the ownership inventory; `docs/project-state.md` is the capability ledger.
-
-## Getting started
-
-```sh
-git clone <this repo> && cd megamanx4
-git submodule update --init external/mmx4           # optional matching-decomp reference
-cp .env.example .env && $EDITOR .env                # point it at your own disc image (.env is gitignored)
-./run.sh                                             # provision, build, launch
-./run.sh --prepare-only                              # same cold path, but stop before launch
-```
-
-psxport's `tools/psxport_fetch.py` (`uv run --no-project https://raw.githubusercontent.com/SomeoneIsWorking/psxport/main/tools/psxport_fetch.py --auto`,
-run by `run.sh` when `external/psxport` is missing) links the workspace's live framework checkout, or clones psxport `main` where
-there is none, and initializes its required direct vendors without recursing into Beetle's URL-less
-`gnulib` path. There is no framework pin to keep in step. Do not recursively initialize `external/mmx4`;
-its nested build-tool submodules are not needed by this port.
-
-`run.sh` is the play launcher. It enters the repository's frozen `uv.lock` environment through
-`bootstrap.py`; non-trivial policy lives in `tools/run.py`. This player
-entry point only provisions, builds, and launches the current game target. Maintainer verification
-is a separate Clang workflow.
-
-## Requirements
-
-`uv`, cmake ≥ 3.21, pkg-config, SDL3, zlib, zstd, and a C/C++ toolchain CMake can use. Maintainer
-verification separately uses Clang, clang-format, and clang-tidy. Missing packaged tools and SDL3
-are refused with the exact supported platform install command; the launcher does not run privileged
-package managers itself.
+The port is C++ on [psxport](https://github.com/SomeoneIsWorking/psxport). [docs/development.md](docs/development.md)
+says how to build it, how it works and where everything is.
 
 ## Legal
 
-**No game content is distributed here.** The disc image and the executable extracted from it are
-yours and are gitignored.
+This repository is AGPL-3.0-or-later ([LICENSE](LICENSE)) because it may contain code derived from
+[sozud/mmx4](https://github.com/sozud/mmx4). [LICENSING.md](LICENSING.md) has the terms of each part.
 
-### Licensing
-
-This repo is **AGPL-3.0-or-later** (`LICENSE`), because it may contain code derived from
-[sozud/mmx4](https://github.com/sozud/mmx4), an AGPL-3.0 decompilation of this executable. The
-per-component breakdown — including the fact that `external/mmx4/include/psy-q-4.0/` is Sony's SDK and
-not the decomp's to relicense, and that the framework's own terms are currently **unstated** — is in
-`LICENSING.md`.
-
-**psxport is not AGPL, and no code from this repo may be pushed upstream into it.** The framework is
-vendored by five ports; copyleft landing there would pull all of them in. That firewall is stated in
-`CLAUDE.md` and `docs/references.md` and checked by `tools/check_license_containment.py`.
+This is a fan project, not affiliated with or endorsed by the owners of the game, who hold all rights to it.
 
 Built with AI assistance (Claude and other LLMs).
