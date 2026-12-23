@@ -10,6 +10,7 @@
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "options_page.h"
+#include "player/void_out.h"
 #include "saves_page.h"
 #include "sequence_skip.h"
 #include "stage_autosave.h"
@@ -50,6 +51,7 @@ public:
   StageWarp stageWarp;
   save::StageAutosave stageAutosave;
   coop::Coop coop;
+  void_out::VoidOut voidOut;
   text_fonts::Glyphs textGlyphs;
   options_page::OptionsPage optionsPage;
   saves_page::SavesPage savesPage;

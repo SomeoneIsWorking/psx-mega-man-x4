@@ -73,6 +73,10 @@ public:
   Seat seat() const {
     return seat_;
   }
+  // Player 2 stands in the guest's player object.
+  bool projected() const {
+    return projected_;
+  }
 
 private:
   class Projection;

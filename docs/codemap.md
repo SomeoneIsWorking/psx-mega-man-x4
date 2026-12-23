@@ -45,6 +45,8 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `MapContinuation` | `game/render/map_continuation.*` | A layer's map as the margins draw it: walls carried down through empty blocks beside the camera's bounds |
 | `quick_transitions` | `game/frame/quick_transitions.*` | Menu fades and door passages at a faster pace |
 | `lives` | `game/player/lives.*` | Infinite Lives: the respawn that takes a life always finds one |
+| `VoidOut` | `game/player/void_out.*` | Pits, spikes and crushers cost life and put the player back: the causes, the places they stood, the camera's way back, the chaser held in view |
+| `Terrain`, `TerrainBox` | `game/player/terrain.*` | The stage map as a body meets it: floor, rock, spikes, and whether a body can stand somewhere |
 | `auto_charge` | `game/player/auto_charge.*` | X charging by himself, the full charge's sound silenced |
 | `WideBackground`, `MarginBatch`, `spliceMargins` | `game/render/background_tiles.*`, `background_overrides.*` | Each layer's retail sprites drawn moved by its view shift (`HostPackets::moveX`, guest RAM untouched); the margin tile columns built from the block map after the layer draw (`0x80026AA0`) and inserted as `HostPackets` after its splice (`0x80026894`), where retail would have linked them |
 | `draw_info` | `game/frame/draw_info.h` | The two retail DRAWINFO buffers: ordering-table slots and the DrawOTag root |

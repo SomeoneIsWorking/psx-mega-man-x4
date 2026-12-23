@@ -87,6 +87,17 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **owner:** game/player/auto_charge.cpp
 - **notes:** the held words are put back after the call, so firing, weapon switching and the special button read the real pad.
 
+## void-out
+- **class:** pc_enh
+- **affect:** full
+- **status:** implemented
+- **flag:** PSXPORT_X4_VOID_OUT (read via x4::enhancementOn, psx::config::enh_int)
+- **original:** a pit, spikes, being crushed, the moving wall and the chaser's left screen edge kill at any health
+- **altered:** each takes 8 of the life gauge and puts the player back on ground they stood on, else on safe ground in view, else at the checkpoint with life and weapons kept; 8 or less left still dies
+- **guard:** force-suppressed by psx::config::enh_int() in typed comparison runs; off by default, and off every override runs only the retail body
+- **owner:** game/player/void_out.cpp, game/player/terrain.cpp
+- **notes:** docs/plans/0081.
+
 ## calm-webs
 - **class:** pc_enh
 - **affect:** full

@@ -33,6 +33,7 @@ a human action at a live console after launch, later and more specific than the 
 | `PSXPORT_X4_CALM_WEBS` | Int (0 off, 1 on) | `1` | yes | `x4::calmWebsCvar()` (`enh_int`) | game/render/web_flicker.cpp (drawn frame only) |
 | `PSXPORT_X4_AUTO_CHARGE` | Int (0 off, 1 X-Buster, 2 all weapons) | `0` | yes | `x4::autoCharge()` (`enh_int`) | game/player/auto_charge.cpp |
 | `PSXPORT_X4_QUIET_CHARGE` | Int (0 off, 1 on) | `0` | yes | `x4::quietChargeCvar()` (`enh_int`) | game/player/auto_charge.cpp (stops the charge sound once full) |
+| `PSXPORT_X4_VOID_OUT` | Int (0 off, 1 on) | `0` | yes | `x4::voidOutCvar()` (`enh_int`) | game/player/void_out.cpp |
 | `PSXPORT_X4_SKIP` | Bool | `true` | yes | `x4::skipCvar()` | `psx::config::enh(skipCvar())` in game/input/sequence_skip_overrides.cpp (Start held pages through any dialogue; Start on the weapon get or the boss presentation enters its closing fade) |
 | `PSXPORT_X4_AUTOSAVE` | Bool | `true` | yes | `x4::autosaveCvar()` | `psx::config::enh(autosaveCvar())` in game/save/stage_autosave.cpp (the stage-clear save prompt answered by the retail save routine into host copies; the title opens on CONTINUE, which loads the newest copy) |
 | `PSXPORT_X4_FASTWAIT` | Bool | `true` | yes | `x4::fastWaitCvar()` | `psx::config::enh(fastWaitCvar())` in game/media/fast_wait.cpp (loading-coroutine conversion) |

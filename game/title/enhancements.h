@@ -21,6 +21,9 @@ psx::config::Var<long> &calmWebsCvar();    // PSXPORT_X4_CALM_WEBS: 0 off, 1 on
 psx::config::Var<long> &autoChargeCvar();  // PSXPORT_X4_AUTO_CHARGE: AutoCharge
 psx::config::Var<long> &quietChargeCvar(); // PSXPORT_X4_QUIET_CHARGE: 0 off, 1 on
 
+// PSXPORT_X4_VOID_OUT: 0 off, 1 on
+psx::config::Var<long> &voidOutCvar();
+
 // What X charges by himself.
 enum class AutoCharge : std::uint8_t { Off, Buster, AllWeapons };
 AutoCharge autoCharge();

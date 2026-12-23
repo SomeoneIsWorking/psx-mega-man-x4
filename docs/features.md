@@ -38,6 +38,12 @@ no row runs on the framework alone.
 | 2 | psxport F-CD.1 | `game/media/fast_wait.cpp:load_synchronously` — each measured load completes in one call, no loading screen |
 | 3 | psxport F-CD.1 | `game/media/stream_startup.cpp:run` — the STR read, completed through the DMA-3 entry of `StockDmaCallbacks` |
 
+## F-VOID
+
+| hop | joins | owner |
+|---|---|---|
+| 1 | — | `game/player/void_out.cpp:registerOverrides` — `PSXPORT_X4_VOID_OUT`: the damage check and the four routines that write a killed life; an instant death costs 8 life and puts the player back on a remembered place (`docs/plans/0081-instant-deaths-void-out.md`) |
+
 ## F-WIDE
 
 | hop | joins | owner |

@@ -23,6 +23,7 @@ psx::config::Var<long> cv_fast_doors("PSXPORT_X4_FAST_DOORS", 1, psx::config::kS
 psx::config::Var<long> cv_calm_webs("PSXPORT_X4_CALM_WEBS", 1, psx::config::kSaved);
 psx::config::Var<long> cv_auto_charge("PSXPORT_X4_AUTO_CHARGE", 0, psx::config::kSaved);
 psx::config::Var<long> cv_quiet_charge("PSXPORT_X4_QUIET_CHARGE", 0, psx::config::kSaved);
+psx::config::Var<long> cv_void_out("PSXPORT_X4_VOID_OUT", 0, psx::config::kSaved);
 const psx::config::Registration kRegistration{cv_widescreen,
                                               cv_coop,
                                               cv_fastwait,
@@ -32,12 +33,13 @@ const psx::config::Registration kRegistration{cv_widescreen,
                                               cv_fast_doors,
                                               cv_calm_webs,
                                               cv_auto_charge,
-                                              cv_quiet_charge};
+                                              cv_quiet_charge,
+                                              cv_void_out};
 
 constexpr psx::config::SteppedRange kSwitch{.min = 0, .max = 1, .step = 1};
 const std::array<const char *, 2> kSwitchLabels{"Off", "On"};
 const std::array<const char *, 3> kAutoChargeLabels{"Off", "X-Buster", "All weapons"};
-const std::array<psx::game::TitleIntSetting, 7> kTitleIntSettings{{
+const std::array<psx::game::TitleIntSetting, 8> kTitleIntSettings{{
     {.id = "coop",
      .label = "Co-op (Start on pad 2)",
      .unit = "",
@@ -45,6 +47,12 @@ const std::array<psx::game::TitleIntSetting, 7> kTitleIntSettings{{
      .range = kSwitch,
      .labels = kSwitchLabels},
     psx::game::infiniteLivesSetting(),
+    {.id = "void-out",
+     .label = "Pits and spikes void out",
+     .unit = "",
+     .var = &cv_void_out,
+     .range = kSwitch,
+     .labels = kSwitchLabels},
     {.id = "auto-charge",
      .label = "X always charges",
      .unit = "",
@@ -117,6 +125,10 @@ psx::config::Var<long> &autoChargeCvar() {
 
 psx::config::Var<long> &quietChargeCvar() {
   return cv_quiet_charge;
+}
+
+psx::config::Var<long> &voidOutCvar() {
+  return cv_void_out;
 }
 
 AutoCharge autoCharge() {
