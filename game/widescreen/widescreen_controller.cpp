@@ -16,9 +16,9 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
-#include <span>
 #include <limits>
 #include <lucent/log.h>
+#include <span>
 
 namespace x4 {
 namespace {
@@ -107,23 +107,24 @@ psx::present::RecordWindows WidescreenController::windows(Core &core) const {
   if (!plan_.widescreen()) {
     return {};
   }
-  (void)core;
-  return psx::present::fitWindows(view_.beyond, plan_.presentationHorizontalMargin);
+  return psx::present::fitWindows(pictured(core).beyond, plan_.presentationHorizontalMargin);
 }
 
 psx::present::HorizontalMargins WidescreenController::roomMargins(Core &core) const {
   const psx::present::HorizontalMargins drawn = windows(core).drawn;
-  return {std::min(drawn.left, view_.room.left), std::min(drawn.right, view_.room.right)};
+  const psx::present::HorizontalMargins room = pictured(core).room;
+  return {std::min(drawn.left, room.left), std::min(drawn.right, room.right)};
 }
 
 psx::present::HorizontalMargins WidescreenController::clearMargins(Core &core) const {
   const psx::present::HorizontalMargins drawn = windows(core).drawn;
-  const psx::present::HorizontalMargins clear = view_.clear();
+  const psx::present::HorizontalMargins clear = pictured(core).clear();
   return {std::min(drawn.left, clear.left), std::min(drawn.right, clear.right)};
 }
 
 void WidescreenController::veilBars(Core &core, std::uint32_t root) const {
-  if (!plan_.widescreen() || (view_.left.level == 0 && view_.right.level == 0)) {
+  const view_bounds::View view = pictured(core);
+  if (!plan_.widescreen() || (view.left.level == 0 && view.right.level == 0)) {
     return;
   }
   // The table's last packet, so the veil is drawn over everything, the HUD included (it hugs clearMargins).
@@ -145,14 +146,15 @@ void WidescreenController::veilBars(Core &core, std::uint32_t root) const {
     const std::array<std::uint32_t, 4> words{kSubtractMode,
                                              kVeilRectangle | grey << 16 | grey << 8 | grey,
                                              static_cast<std::uint32_t>(x0) & 0xFFFFu,
-                                             static_cast<std::uint32_t>(kHeight) << 16 | static_cast<std::uint32_t>(x1 - x0)};
+                                             static_cast<std::uint32_t>(kHeight) << 16 |
+                                                 static_cast<std::uint32_t>(x1 - x0)};
     const psx::gpu::PacketBuffer<4> packet{std::span<const std::uint32_t, 4>(words)};
     core.hostPackets.insertAfter(core, root, last, packet.view(), draw_info::kDrawOTag);
   };
   const psx::present::HorizontalMargins drawn = windows(core).drawn;
   const psx::present::HorizontalMargins clear = clearMargins(core);
-  strip(-drawn.left, -clear.left, view_.left.level);
-  strip(kRetailProjection.extent.width + clear.right, kRetailProjection.extent.width + drawn.right, view_.right.level);
+  strip(-drawn.left, -clear.left, view.left.level);
+  strip(kRetailProjection.extent.width + clear.right, kRetailProjection.extent.width + drawn.right, view.right.level);
 }
 
 void WidescreenController::stepView(Core &core) {
@@ -264,16 +266,36 @@ bool WidescreenController::loadView(psx::platform::BlobReader &in, bool withReac
 }
 
 camera_layers::LayerShifts WidescreenController::layerShifts(Core &core) const {
-  return camera_layers::layerShifts(core, view_.offset, view_.beyond.view);
+  const view_bounds::View view = pictured(core);
+  return camera_layers::layerShifts(core, view.offset, view.beyond.view);
+}
+
+view_bounds::View WidescreenController::pictured(Core &core) const {
+  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage) {
+    return view_bounds::screenView(core);
+  }
+  if (core.mem_r8(StageWarp::kEngine + StageWarp::kSubStateOffset) != StageWarp::kPauseMenu) {
+    return view_;
+  }
+  // Opening (state 0): the stage fades out through steps 0 and 1 (0x8002FD28, 0x8002FD70), then the menu fades in.
+  // Closing (state 2): the menu fades out, then the stage fades in from step 3 (0x80031130).
+  constexpr std::uint8_t kOpening = 0;
+  constexpr std::uint8_t kOpeningStageSteps = 2;
+  constexpr std::uint8_t kClosing = 2;
+  constexpr std::uint8_t kClosingStageStep = 3;
+  const std::uint8_t state = core.mem_r8(StageWarp::kPauseObject + 4u);
+  const std::uint8_t step = core.mem_r8(StageWarp::kPauseObject + 5u);
+  const bool stage =
+      (state == kOpening && step < kOpeningStageSteps) || (state == kClosing && step == kClosingStageStep);
+  return stage ? view_ : view_bounds::screenView(core);
 }
 
 void WidescreenController::submitFrame(Core &core) {
-  // Outside a stage no camera layer runs and the pause menu is a 4:3 screen, so the view returns to the camera here.
-  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage ||
-      core.mem_r8(StageWarp::kEngine + StageWarp::kSubStateOffset) == StageWarp::kPauseMenu) {
+  // Outside a stage no camera layer runs, so the view returns to the camera here.
+  if (core.mem_r8(StageWarp::kEngine + StageWarp::kStateOffset) != StageWarp::kInStage) {
     view_ = view_bounds::screenView(core);
   }
-  submitted_ = view_.beyond;
+  submitted_ = pictured(core).beyond;
 }
 
 void WidescreenController::synchronizePresentation(Core &core) {

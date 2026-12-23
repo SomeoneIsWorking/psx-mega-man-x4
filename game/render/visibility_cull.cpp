@@ -56,12 +56,12 @@ ScreenCoordinate VisibilityCull::screenX(Core &core, std::uint32_t object, Objec
   const LayoutOffsets offsets = offsetsFor(layout);
   const std::uint32_t position = core.mem_r16(object + offsets.xInteger);
   const int layer = layerOf(core, object, layout);
+  const auto shift = static_cast<std::uint32_t>(camera_layers::shiftOf(shifts_, layer));
   if (layer < 0) {
-    return {static_cast<std::int32_t>(position), static_cast<std::int16_t>(position)};
+    return {static_cast<std::int32_t>(position + shift), static_cast<std::int16_t>(position + shift)};
   }
   // `subu` wraps in 32 bits; only the low 16 are consumed.
-  const std::uint32_t raw = position - scrollBits(core, layer, guest::CameraLayerOffsets::kScrollX) +
-                            static_cast<std::uint32_t>(camera_layers::shiftOf(shifts_, layer));
+  const std::uint32_t raw = position - scrollBits(core, layer, guest::CameraLayerOffsets::kScrollX) + shift;
   return {static_cast<std::int32_t>(raw), static_cast<std::int16_t>(raw)};
 }
 

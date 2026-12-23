@@ -61,6 +61,10 @@ public:
   }
 
 private:
+  // The view of the picture on screen: view_ while the stage is drawn, the fades into and out of the pause menu
+  // included, and the plain screen for the menu itself and outside a stage.
+  view_bounds::View pictured(Core &core) const;
+
   ProjectionLatch latch_;
   psx::present::GuestProjectionPlan plan_;
   bool projectionPublished_ = false;

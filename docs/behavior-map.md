@@ -3,8 +3,8 @@
 Durable ledger of SANCTIONED deviations from the byte-exact reference. Primary axis = GUEST-MEMORY AFFECT (how much canon guest state a deviation touches). One `## ` block per
 deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = search · `... check` = gate (a canon-affecting change must be comparison-suppressed).
 
-**By affect:** 4 full
-**By status:** 4 implemented
+**By affect:** 9 full
+**By status:** 9 implemented
 
 ---
 

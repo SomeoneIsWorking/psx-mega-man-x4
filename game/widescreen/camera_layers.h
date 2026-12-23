@@ -31,12 +31,22 @@ int mapHeight(Core &core, int layer);
 // camera instead of showing columns past its map.
 int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMargins beyond);
 
-// layerShift of every layer, layer 0's always 0.
-using LayerShifts = std::array<int, guest::kCameraLayerCount>;
+// Whether layer `layer` stands on the world as layer 0 does, `offset` columns apart: layer 0, and a layer in mode 2.
+bool followsCamera(Core &core, int layer);
+
+// layerShift of every layer, layer 0's always 0, and of what is placed on the screen itself: the 4:3 window stands
+// off the view's middle by the view offset, and so does a caption centred on it.
+struct LayerShifts {
+  std::array<int, guest::kCameraLayerCount> layer{};
+  int screen = 0;
+};
 LayerShifts layerShifts(Core &core, int viewOffset, psx::present::HorizontalMargins beyond);
-// The shift of an object's layer byte; a screen-space object (negative) does not move.
+// The shift of an object's layer byte; negative is the screen.
 inline int shiftOf(const LayerShifts &shifts, int layer) {
-  return layer >= 0 && layer < static_cast<int>(shifts.size()) ? shifts[static_cast<std::size_t>(layer)] : 0;
+  if (layer < 0) {
+    return shifts.screen;
+  }
+  return layer < static_cast<int>(shifts.layer.size()) ? shifts.layer[static_cast<std::size_t>(layer)] : 0;
 }
 
 // A layer's loop blocks (+0x4D first, +0x4E last): its map repeats between them. FUN_8002771C starts every layer on

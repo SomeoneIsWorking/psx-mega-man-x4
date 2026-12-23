@@ -31,9 +31,10 @@ Verdicts decide(Core &core, std::uint32_t object, const Slack &slack) {
   const VisibilityCull widened = presentedCull(core);
   const VisibilityCull retail = VisibilityCull::retail();
   const ScreenCoordinate x = retail.screenX(core, object, ObjectLayout::BaseObject);
+  const ScreenCoordinate drawnX = widened.screenX(core, object, ObjectLayout::BaseObject);
   const ScreenCoordinate y = retail.screenY(core, object, ObjectLayout::BaseObject);
   return {retail.inside(x.value, y.value, slack.halfWidth, slack.halfHeight),
-          widened.inside(x.value, y.value, slack.halfWidth, slack.halfHeight)};
+          widened.inside(drawnX.value, y.value, slack.halfWidth, slack.halfHeight)};
 }
 
 // Stores the retail 0/1 in on_screen, leaves it in $v0 and remembers an object only the widened box admits.

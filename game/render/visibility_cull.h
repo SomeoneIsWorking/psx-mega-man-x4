@@ -117,7 +117,7 @@ public:
   // The camera layer the object is placed against, -1 for screen space (its s8 background byte).
   static int layerOf(Core &core, std::uint32_t object, ObjectLayout layout);
 
-  // A negative background byte means screen space; otherwise the layer scroll is subtracted and its shift added.
+  // A negative background byte means screen space, else the layer scroll is subtracted; the shift is added to both.
   ScreenCoordinate screenX(Core &core, std::uint32_t object, ObjectLayout layout) const;
   ScreenCoordinate screenY(Core &core, std::uint32_t object, ObjectLayout layout) const;
 

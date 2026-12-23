@@ -32,7 +32,7 @@ public:
   static constexpr std::uint32_t kStageOffset = 0x0Cu;
   static constexpr std::uint32_t kPartOffset = 0x0Du;
   static constexpr std::uint32_t kStageEndOffset = 0x0Fu;
-  static constexpr std::uint32_t kStageIntroOffset = 0x1Cu; // nonzero from the stage setup until X lands from READY
+  static constexpr std::uint32_t kStageIntroOffset = 0x1Cu;  // nonzero from the stage setup until X lands from READY
   static constexpr std::uint32_t kPlayerPhase = 0x801418CCu; // 3: the stage-end phase read by 0x8001FF8C
   static constexpr std::uint8_t kStageCleared = 1;
   static constexpr std::uint8_t kPhaseStageEnd = 3;
@@ -45,8 +45,10 @@ public:
   static constexpr std::uint8_t kLoadStage = 4;
   static constexpr std::uint8_t kSetUpStage = 5;
   static constexpr std::uint8_t kInStage = 6;
-  static constexpr std::uint8_t kPlaying = 0; // engine state 6 sub-state 0, FUN_8001FF8C
+  static constexpr std::uint8_t kPlaying = 0;   // engine state 6 sub-state 0, FUN_8001FF8C
   static constexpr std::uint8_t kPauseMenu = 2; // engine state 6 sub-state 2, 0x80020368
+  // The pause menu's object (bar_object): +4 state (0 opening, 1 the menu, 2 closing), +5 step.
+  static constexpr std::uint32_t kPauseObject = 0x801754A0u;
   static constexpr std::uint32_t kPartCount = 2;
   // Door objects: list 0x80165A30..0x80166BB0, stride 0x8C (run by 0x8002174C through 0x800F2910); +0 active,
   // +1 type (8: the door 0x800C1994), +4 state (1: closed, waiting for X), +5 step, +0xA x.

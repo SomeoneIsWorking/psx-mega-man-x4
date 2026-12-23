@@ -2,6 +2,7 @@
 #include "camera_layers.h"
 
 #include "core.h"
+#include "debug/stage_warp.h"
 #include "title/player_object.h"
 
 #include <algorithm>
@@ -68,17 +69,50 @@ int floorDiv(int value, int divisor) {
   return (value % divisor != 0 && (value < 0) != (divisor < 0)) ? quotient - 1 : quotient;
 }
 
+// +0x40: the layer's base x, the stage's own.
+constexpr std::uint32_t kBaseX = 0x40u;
+
+// The camera term of a layer a stage object moves (mode 5). Web Spider's part 1 is the only owner: its stage object
+// walks layer 1 at three halves of the camera over the jungle (0x800D8FDC, 0x800D9008) and at three quarters past
+// x 0x960 before the boss (0x800D910C, 0x800D9138), told apart by the base each writes.
+constexpr std::uint8_t kWebSpider = 1;
+constexpr std::uint8_t kWebSpiderJungle = 1;
+constexpr int kJungleBase = 0x28;
+constexpr int kApproachBase = 0xB60;
+constexpr int kApproachStart = 0x960;
+
+std::optional<int> ownedTerm(Core &core, int layer, int camera) {
+  if (layer != 1 || core.mem_r8(StageWarp::kEngine + StageWarp::kStageOffset) != kWebSpider ||
+      core.mem_r8(StageWarp::kEngine + StageWarp::kPartOffset) != kWebSpiderJungle) {
+    return std::nullopt;
+  }
+  switch (core.mem_r16s(layerAddress(layer) + kBaseX)) {
+  case kJungleBase:
+    return camera + (camera >> 1);
+  case kApproachBase: {
+    const int half = static_cast<std::int16_t>(camera - kApproachStart) >> 1;
+    return half + (half >> 1);
+  }
+  default:
+    return std::nullopt;
+  }
+}
+
 } // namespace
 
 namespace {
 
-// The parallax shift of a layer that scrolls with the camera; none for a detached or owned layer.
+// The parallax shift of a layer that scrolls with the camera; none for a detached layer or
+// one whose owner's law is not known.
 std::optional<int> parallaxShift(Core &core, int layer, int viewOffset) {
   const std::uint32_t base = layerAddress(layer);
   const int camera = core.mem_r16s(guest::kCameraLayersAddress + CameraLayerOffsets::kScrollX);
   const auto mode = static_cast<ScrollMode>(core.mem_r8(base + CameraLayerOffsets::kMode));
-  const std::optional<int> now = cameraTerm(mode, camera);
-  const std::optional<int> viewed = cameraTerm(mode, static_cast<std::int16_t>(camera + viewOffset));
+  const auto term = [&](int x) {
+    return mode == ScrollMode::Owned ? ownedTerm(core, layer, x) : cameraTerm(mode, x);
+  };
+  const std::optional<int> now = term(camera);
+  const std::optional<int> viewed = term(static_cast<std::int16_t>(camera + viewOffset));
   const bool detached = core.mem_r8(base + kFollows) == 0 && core.mem_r8(layerAddress(0) + kFollows) != 0;
   if (detached || !now || !viewed) {
     return std::nullopt;
@@ -87,6 +121,11 @@ std::optional<int> parallaxShift(Core &core, int layer, int viewOffset) {
 }
 
 } // namespace
+
+bool followsCamera(Core &core, int layer) {
+  return layer == 0 ||
+         static_cast<ScrollMode>(core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMode)) == ScrollMode::Camera;
+}
 
 int mapWidth(Core &core, int layer) {
   return (core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMapRightBlock) + 1) * kMapBlock;
@@ -116,9 +155,9 @@ int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMa
 }
 
 LayerShifts layerShifts(Core &core, int viewOffset, psx::present::HorizontalMargins beyond) {
-  LayerShifts shifts{};
-  for (std::size_t layer = 0; layer < shifts.size(); ++layer) {
-    shifts[layer] = layerShift(core, static_cast<int>(layer), viewOffset, beyond);
+  LayerShifts shifts{.screen = viewOffset};
+  for (std::size_t layer = 0; layer < shifts.layer.size(); ++layer) {
+    shifts.layer[layer] = layerShift(core, static_cast<int>(layer), viewOffset, beyond);
   }
   return shifts;
 }
