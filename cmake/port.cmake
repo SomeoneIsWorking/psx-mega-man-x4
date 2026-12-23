@@ -40,6 +40,7 @@ set(SEAM_SRC
   game/render/hud_anchor.cpp
   game/render/layer_objects.cpp
   game/render/web_flicker.cpp
+  game/render/menu_backdrop.cpp
   game/render/map_continuation.cpp
   game/render/hud_overrides.cpp
   game/save/stage_autosave.cpp

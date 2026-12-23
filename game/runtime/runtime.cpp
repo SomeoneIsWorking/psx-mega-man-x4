@@ -14,6 +14,7 @@
 #include "guest_execution.h"
 #include "hud_overrides.h"
 #include "layer_objects.h"
+#include "menu_backdrop.h"
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "native_overrides.h"
@@ -95,6 +96,7 @@ void Runtime::registerOverrides(Game &game) {
   background::registerOverrides(game.core);
   hud::registerOverrides(game.core);
   layer_objects::registerOverrides(game.core);
+  menu_backdrop::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
   save::StageAutosave::registerOverrides(game.core);
   game.cardAutosave.setHostOnly(true);
