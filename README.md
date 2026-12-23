@@ -65,7 +65,7 @@ In v0.3.0, the current release:
 - Web Spider's webs flicker.
 - Zero's sprite can look wrongly put together.
 - Two-player play has not been tried in boss fights, and the second player has no sounds of their own.
-- The macOS version has not been tried on a real Mac.
+- The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-mega-man-x4/issues).
