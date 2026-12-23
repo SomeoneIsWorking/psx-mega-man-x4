@@ -62,7 +62,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In the current release:
+In v0.3.2, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - The options on the title screen are still the original's; the port's own are behind OPTION in the pause menu.
