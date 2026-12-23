@@ -2,7 +2,7 @@
 
 Where X4's code lives and what each owner owns. Feature chains are in `docs/features.md`; the
 framework side is `external/psxport/docs/codemap.md`. The boot executable is the whole engine (no
-overlays); `external/mmx4` is an AGPL matching-decomp reference that never enters psxport.
+overlays); `external/mmx4` is our fork of the AGPL matching decomp, with the RE notes (`docs/`) and the port's names (`docs/our-names.md`, `config/port.us.txt`); it never enters psxport.
 `runtime/` and `frame/frame_driver.h` are included through their directory (`"runtime/session.h"`); the other `game/` directories sit on the include path.
 
 Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80012024`'s loop and replaces its VSync(0) with one field; a nested VSync(n) inside a task parks the task for n fields (`fieldsForMode`: 0 is one, 1 none), one driver step and field per park (`vsync_sync.*`); the music stream's VSync(3) `0x80016ED4` yields 3 (`music_stream.*`). No wait is extended when the guest clock ran past n.

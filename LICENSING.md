@@ -7,7 +7,7 @@ an actual obligation, because it may contain code derived from an AGPL-3.0 decom
 | component | where | licence | note |
 |---|---|---|---|
 | this repo's own code (`game/`, `tools/`, docs) | here | **AGPL-3.0-or-later** | because it will contain code derived from `sozud/mmx4` |
-| the X4 decomp | `external/mmx4` (submodule — a gitlink only) | AGPL-3.0 | upstream's own `LICENSE`; we redistribute **zero bytes** of it |
+| the X4 decomp | `external/mmx4` (submodule — a gitlink only) | AGPL-3.0 | our fork, github.com/SomeoneIsWorking/mmx4, under upstream's own `LICENSE`; this repo holds **zero bytes** of it |
 | Sony PSY-Q 4.0 headers bundled inside the decomp | `external/mmx4/include/psy-q-4.0/` | © Sony Corporation, **All Rights Reserved** | not the decomp's to relicense, not ours to copy — see below |
 | the framework | `external/psxport` (submodule) | **no LICENSE file exists** | its `README.md` says "provided as-is for research and preservation" |
 | beetle-psx backend | `external/psxport/vendor/beetle-psx` | GPL-2.0-**or-later** | 121 "any later version" headers, verified |
@@ -46,7 +46,7 @@ Reserved`). sozud's AGPL LICENSE covers sozud's work; it cannot relicense Sony's
 
 **We redistribute none of it.** A submodule is a gitlink: this repo records a 40-char commit SHA and a
 URL, so zero bytes of mmx4 — and therefore zero bytes of Sony's headers — enter this repo's object
-database or its history. That is the strongest argument for the submodule over vendoring a copy or a
+database or its history. The submodule is our GitHub fork of sozud/mmx4, which holds what upstream publishes. That is the strongest argument for the submodule over vendoring a copy or a
 subtree merge, both of which would put those headers in our history permanently, where every future
 review has to flag them forever.
 

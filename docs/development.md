@@ -33,7 +33,7 @@ checks it. `external/mmx4` is optional; do not initialize its own submodules.
 - [project-state.md](project-state.md): what works, feature by feature, with the evidence
 - [codemap.md](codemap.md): which file owns what
 - [features.md](features.md): where the game joins psxport's features
-- [re-frontier.md](re-frontier.md): the reverse-engineering steps and their evidence
+- [re-frontier.md](../external/mmx4/docs/re-frontier.md) (in the decomp): the reverse-engineering steps and their evidence
 - [issues/](issues/): open and closed problems
 - [plans/](plans/): planned and finished features
-- [`external/mmx4`](../external/mmx4): The AGPL-3.0 [mmx4](https://github.com/sozud/mmx4) decompilation
+- [`external/mmx4`](../external/mmx4): our [fork](https://github.com/SomeoneIsWorking/mmx4) of the AGPL-3.0 [mmx4](https://github.com/sozud/mmx4) decompilation

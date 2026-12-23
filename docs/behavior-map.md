@@ -19,7 +19,7 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **altered:** a second player joins mid-play as the other hunter (Zero when player 1 is X) with its own gauge under player 1's; it plays only while player 1 is in free play, is withdrawn through scripts, doors, deaths and stage loads, and rejoins beside player 1; its own death runs the retail death state and it returns at full life
 - **guard:** force-suppressed by psx::config::enh_int() in typed comparison runs; every read site calls coopOn()
 - **owner:** game/coop/ (knob and menu row in game/title/enhancements.cpp; gauge composed by game/render/hud_overrides.cpp)
-- **notes:** Player 2 is a projected copy of the per-player blocks (`docs/plans/0046-drop-in-co-op.md`, `docs/re-player-object.md` §6); the engine block is restored after each of its passes. With nobody joined every co-op override runs only the retail body; a pad session leaves guest RAM byte-identical to the same build with the knob off. A comparison is meaningful only with this off.
+- **notes:** Player 2 is a projected copy of the per-player blocks (`docs/plans/0046-drop-in-co-op.md`, `external/mmx4/docs/re-player-object.md` §6); the engine block is restored after each of its passes. With nobody joined every co-op override runs only the retail body; a pad session leaves guest RAM byte-identical to the same build with the knob off. A comparison is meaningful only with this off.
 
 ## fastwait
 - **class:** pc_enh

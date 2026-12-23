@@ -9,7 +9,8 @@ not evidence about this port.
 
 ## `sozud/mmx4` — an AGPL-3.0 MATCHING decompilation of this exact executable
 
-Vendored as `external/mmx4` (submodule, pinned `1922fcd3`).
+Our fork, github.com/SomeoneIsWorking/mmx4, is the submodule `external/mmx4`: upstream `main` at `46c8cc2` (2026-12-22) plus our
+RE notes and names. The fork keeps upstream's licence, and Actions are off on it. Update it by merging `upstream/main`.
 
 | fact | value | how we know |
 |---|---|---|
@@ -17,8 +18,8 @@ Vendored as `external/mmx4` (submodule, pinned `1922fcd3`).
 | target | `SLUS_005.61` (USA) — the same image on our disc | its `check.us.txt` declares sha1 `213733031136d095ca275d6957695aa25011cfa5` for `build/us/main.bin`, which is the sha1 of the image `tools/extract_exe.py` extracts (1,179,648 bytes) |
 | kind | *matching* decomp: its source is meant to build to byte-identical objects | its own splat/objdiff pipeline |
 | overlays | **declares exactly ONE code segment and no overlays** | `config/SLUS_005.61.splat.yaml`: 155 subsegments, one code segment `main` at vram `0x80010000`, bss `0x8012F418 + 0x46B20` |
-| activity | **active** — upstream `main` at `a40132e8`, pushed 2026-10-13, ~400 PRs since our `1922fcd3` pin; now also configs for JP `SLPS_009.02` and EU `SLES_011.76` and a PC build (`src/pc`, Psy-Z) | GitHub API `pushed_at` and commit list, 2026-10-13 |
-| progress | **87.34% on decomp.dev** (2026-11-13, upstream `9b7c3f80`; was 18.5% at the pin) | NOT measured here, and NOT this port's number — see below |
+| activity | active: a commit most days (2026-12-23); also JP, EU, JP demo, Saturn, GameCube, PS2 and Windows builds and a PC port | its README and commit list |
+| progress | on [decomp.dev](https://decomp.dev/sozud/mmx4/us); its number, not this port's — see below |
 
 The user's ruling (2026-08-12) is that licensing is not a constraint on this repo: use whatever licence is
 needed. So mmx4 may be used for **code and ideas**, and this repo
@@ -64,11 +65,6 @@ legitimate reason to lift one. Details and the sparse-checkout recipe: `LICENSIN
   SBS byte-exact RAM parity. **Neither implies the other, and quoting one as evidence about the other is
   how a port looks finished while nothing is gated.** Nothing in this repo may cite that percentage as
   this port's progress.
-- **It is a PARTIAL supply, and our pin is stale.** Upstream is active (87.34% on 2026-11-13); the pin
-  `1922fcd3` predates most of it. Re-extract each module from our disc and compare against `check.<variant>.txt` after moving the pin.
-- **Nothing has been read.** As of 2026-08-12 no AGPL source from it has been read in this repo — only
-  its build config (splat yaml, `check.us.txt`, `extract.sh`) and its LICENSE header. The containment
-  rule is therefore currently vacuous in the good sense: there is nothing to contain yet.
 - **Do not `--recurse-submodules`.** mmx4 declares three nested submodules of its own —
   `tools/maspsx`, `tools/psximager`, `tools/asm-differ` — which are its *build* toolchain. We consume it
   as source-and-symbols and never build it, so adding three more pins is a real cost. Use
