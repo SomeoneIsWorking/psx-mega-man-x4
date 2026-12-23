@@ -8,6 +8,7 @@
 #include "player_object.h"
 #include "resumable_guest_call.h"
 #include "visibility_cull.h"
+#include "web_flicker.h"
 
 #include "runtime/session.h"
 
@@ -40,10 +41,15 @@ std::uint32_t framePieces(Core &core, std::uint32_t object) {
 }
 
 void spriteBuilder(Core *core) {
-  if (framePieces(*core, core->r[kArg0]) == 0) {
-    return;
+  const std::uint32_t object = core->r[kArg0];
+  const std::uint32_t frameAddress = object + guest::PlayerOffsets::kCurAnim;
+  const std::uint8_t frame = core->mem_r8(frameAddress);
+  // Only the draw sees the calm frame; the animation keeps its own.
+  core->mem_w8(frameAddress, web_flicker::shownFrame(*core, object, frame));
+  if (framePieces(*core, object) != 0) {
+    drawShifted(*core, kSpriteBuilder, "layer_objects::spriteBuilder original", cull::ObjectLayout::BaseObject);
   }
-  drawShifted(*core, kSpriteBuilder, "layer_objects::spriteBuilder original", cull::ObjectLayout::BaseObject);
+  core->mem_w8(frameAddress, frame);
 }
 
 void armorPart(Core *core) {

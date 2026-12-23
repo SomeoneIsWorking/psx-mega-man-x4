@@ -54,6 +54,17 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **owner:** game/save/stage_autosave.{h,cpp}, psxport `CardAutosave`
 - **notes:** a card with all three slots full still never prompts. The copy bytes equal a confirmed retail save made from the same state.
 
+## calm-webs
+- **class:** pc_enh
+- **affect:** full
+- **status:** implemented
+- **flag:** PSXPORT_X4_CALM_WEBS (read via x4::enhancementOn, psx::config::enh_int)
+- **original:** a web Web Spider laid is drawn as one of three webs for a frame and as its knots alone for the next
+- **altered:** the dim and the bright web are drawn in turns of 20 frames; the animation, the damage and the movement stay retail's
+- **guard:** force-suppressed by psx::config::enh_int() in typed comparison runs; only the frame byte the sprite builder reads changes, for the length of that call
+- **owner:** game/render/web_flicker.cpp
+- **notes:** issue 0071.
+
 ## widescreen
 - **class:** pc_enh
 - **affect:** full
