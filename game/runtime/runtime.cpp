@@ -15,6 +15,7 @@
 #include "guest_execution.h"
 #include "hud_overrides.h"
 #include "layer_objects.h"
+#include "lives.h"
 #include "menu_backdrop.h"
 #include "movie_cleanup.h"
 #include "music_stream.h"
@@ -103,6 +104,7 @@ void Runtime::registerOverrides(Game &game) {
   menu_backdrop::registerOverrides(game.core);
   quick_transitions::registerOverrides(game.core);
   auto_charge::registerOverrides(game.core);
+  lives::registerOverrides(game.core);
   options_page::registerOverrides(game.core);
   saves_page::registerOverrides(game.core);
   title_menu::registerOverrides(game.core);

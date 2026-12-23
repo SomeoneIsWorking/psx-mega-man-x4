@@ -44,6 +44,7 @@ set(SEAM_SRC
   game/render/menu_backdrop.cpp
   game/render/map_continuation.cpp
   game/player/auto_charge.cpp
+  game/player/lives.cpp
   game/frame/quick_transitions.cpp
   game/render/hud_overrides.cpp
   game/save/saved_games.cpp

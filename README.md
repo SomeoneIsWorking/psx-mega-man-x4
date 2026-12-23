@@ -12,7 +12,7 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Autosave and Continue.** Where the original stops between stages to ask about saving, the game saves by itself.
 - **Simpler saves.** Your saves are one list, newest first, with their dates and no memory card screens; only writing over
   a save asks first.
-- **Options in the pause menu:** X charges by himself, faster menus and doors, calmer flicker.
+- **Options in the pause menu:** infinite lives, X charges by himself, faster menus and doors, calmer flicker.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 
 ## What you need
