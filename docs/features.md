@@ -54,7 +54,8 @@ no row runs on the framework alone.
 |---|---|---|
 | 1 | psxport F-SAVE.1 | card `PSXPORT_CARD`, else `card.mcr` under the `megamanx4` user-data directory; `game/runtime/runtime.cpp:x4::Runtime::hostIdentity` — bug reports under `megamanx4` |
 | 2 | psxport F-SAVE.2 | `game/save/stage_autosave.cpp:stageClearPrompt` — the stage-clear prompt answered by `0x8001C07C`/`0x8001C4B4`; psxport `CardAutosave::keptBytes` rotates the host copies and shows the icon |
-| 3 | psxport F-SAVE.2 | `game/save/stage_autosave.cpp:titleMenuInit`/`continueInit` — the title opens on CONTINUE and loads the newest copy through the retail step `0x8001EE08` |
+| 3 | psxport F-SAVE.2 | `game/save/stage_autosave.cpp:titleMenuInit`/`continueInit` — the title opens on CONTINUE and loads the newest save through the retail step `0x8001EE08` |
+| 4 | psxport F-SAVE.2 | `game/ui/saves_page.cpp:loadFrame`/`saveFrame` — the list of saves over `game/save/saved_games.cpp`; `game/ui/title_menu.cpp` — LOAD GAME |
 
 ## F-DEBUG
 

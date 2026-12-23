@@ -19,10 +19,6 @@ class Core;
 
 namespace x4::save {
 
-// The file name the retail save routine opens and the bytes it writes (0x8001C8F4).
-inline constexpr const char *kFileName = "BASLUS-00561";
-inline constexpr std::uint32_t kFileBytes = 0x2000;
-
 class StageAutosave {
 public:
   static void registerOverrides(Core &core);

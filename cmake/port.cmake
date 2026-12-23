@@ -46,6 +46,7 @@ set(SEAM_SRC
   game/player/auto_charge.cpp
   game/frame/quick_transitions.cpp
   game/render/hud_overrides.cpp
+  game/save/saved_games.cpp
   game/save/stage_autosave.cpp
   game/input/sequence_skip.cpp
   game/input/sequence_skip_overrides.cpp
@@ -63,6 +64,8 @@ set(SEAM_SRC
   game/ui/text_fonts.cpp
   game/ui/menu_text.cpp
   game/ui/options_page.cpp
+  game/ui/saves_page.cpp
+  game/ui/title_menu.cpp
   game/execution/guest_execution.cpp
   game/execution/native_overrides.cpp
   game/execution/bios_threads.cpp

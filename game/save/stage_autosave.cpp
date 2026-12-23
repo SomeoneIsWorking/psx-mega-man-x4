@@ -9,6 +9,7 @@
 #include "memcard.h"
 #include "native_dispatch.h"
 #include "resumable_guest_call.h"
+#include "saved_games.h"
 
 #include "runtime/session.h"
 
@@ -24,11 +25,10 @@ namespace {
 
 constexpr std::uint32_t kSavePromptInit = 0x80020B1Cu; // engine state 9 sub-state 0
 constexpr std::uint32_t kClearObjects = 0x8001D134u;
-constexpr std::uint32_t kFillSaveBuffer = 0x8001C07Cu; // the slot at kMenuPayload from the game's state; mirrors it
-constexpr std::uint32_t kWriteSave = 0x8001C4B4u; // (menu) -> menu.result, 0 on success
-constexpr std::uint32_t kCardStatus = 0x8001CDE4u; // (port) -> 0 when a card answers
+constexpr std::uint32_t kWriteSave = 0x8001C4B4u;     // (menu) -> menu.result, 0 on success
+constexpr std::uint32_t kCardStatus = 0x8001CDE4u;    // (port) -> 0 when a card answers
 constexpr std::uint32_t kTitleMenuInit = 0x8001D7D0u; // title object state 6 sub-state 0
-constexpr std::uint32_t kContinueInit = 0x8001EC90u; // title object state 7 sub-state 0: the choice screen's set-up
+constexpr std::uint32_t kContinueInit = 0x8001EC90u;  // title object state 7 sub-state 0: the choice screen's set-up
 
 constexpr std::uint32_t kEngine = 0x801721C0u;
 constexpr std::uint32_t kEngineSubState = kEngine + 1u;
@@ -42,19 +42,13 @@ constexpr std::uint32_t kTitleObject = 0x80173C70u;
 constexpr std::uint32_t kTitleSubState = 1;
 constexpr std::uint32_t kTitleItem = 2;
 constexpr std::uint8_t kContinueItem = 1;
-constexpr std::uint8_t kUseCurrentDataSubState = 2; // 0x8001EE08: bytes 0x800F1D90 into the game, engine state 1
-constexpr std::uint32_t kCurrentData = 0x800F1D90u;
+constexpr std::uint8_t kUseCurrentDataSubState = 2; // 0x8001EE08: the game held in memory starts, engine state 1
+constexpr std::uint8_t kCardMenuState = 9;          // 0x8001DAD0, the list of saves here
 
-// The card menu's object: +0 the save buffer, +6 the card slot, +8 the result; 0x801721BC the slot's payload.
+// The card menu's object: +0 the save buffer, +8 the result; 0x801721BC the place's bytes.
 constexpr std::uint32_t kMenu = 0x801721B0u;
-constexpr std::uint32_t kMenuSlot = kMenu + 6u;
 constexpr std::uint32_t kMenuResult = kMenu + 8u;
 constexpr std::uint32_t kMenuPayload = 0x801721BCu;
-constexpr std::uint32_t kBufferBase = 0x8015D9C8u; // holds the save buffer's address
-constexpr std::uint32_t kPayloadOffset = 0x200u; // the first slot; a slot is 0x2A bytes, three to a file
-constexpr std::uint32_t kSlotBytes = 0x2Au;
-constexpr std::uint32_t kSlots = 3;
-constexpr std::uint8_t kEmptySlot = 0xFFu; // a slot's first byte
 
 bool enabled() {
   return psx::config::enh(autosaveCvar());
@@ -95,33 +89,16 @@ struct CardFile {
   }
 };
 
-// A save file as the one slot it was written for, in slot 0 of an otherwise empty file: the one form every copy has,
-// whichever slot the player or the autosave wrote.
-std::vector<std::uint8_t> asSlotZero(const std::vector<std::uint8_t> &file, std::uint32_t slot) {
-  std::vector<std::uint8_t> out = file;
-  const auto saved = file.begin() + kPayloadOffset + slot * kSlotBytes;
-  std::copy(saved, saved + kSlotBytes, out.begin() + kPayloadOffset);
-  for (std::uint32_t k = 1; k < kSlots; ++k) {
-    const auto first = out.begin() + kPayloadOffset + k * kSlotBytes;
-    std::fill(first, first + kSlotBytes, std::uint8_t{0});
-    *first = kEmptySlot;
-  }
+// A save file as the one place it was written for, in place 0 of an otherwise empty file: the one form every copy has,
+// whichever place the player or the autosave wrote.
+FileBytes asFirstPlace(const FileBytes &file, int place) {
+  FileBytes out = file;
+  const FileBytes empty = emptyFile();
+  const PlaceBytes saved = placeOf(file, place);
+  constexpr std::size_t kPlacesBytes = std::size_t{kPlaces} * kPlaceBytes;
+  std::copy_n(empty.begin() + kFirstPlace, kPlacesBytes, out.begin() + kFirstPlace);
+  std::ranges::copy(saved, out.begin() + kFirstPlace);
   return out;
-}
-
-bool cardHoldsSave(Core &core) {
-  Memcard &card = core.game->memcard;
-  const int block = card.dirFind(kFileName);
-  std::vector<std::uint8_t> bytes(kFileBytes);
-  if (block < 0 || !card.readFile(block, 0, bytes)) {
-    return false;
-  }
-  for (std::uint32_t k = 0; k < kSlots; ++k) {
-    if (bytes[kPayloadOffset + k * kSlotBytes] != kEmptySlot) {
-      return true;
-    }
-  }
-  return false;
 }
 
 void stageClearPrompt(Core *core) {
@@ -137,31 +114,17 @@ void stageClearPrompt(Core *core) {
   c.mem_w8(kEngineStepBytes, 0);
   c.mem_w8(kEngineMenuHandle, 0);
 
-  // A fresh file image, as the card menu leaves a new file before a slot is saved (0x80019D04): all three slots empty.
-  const std::uint32_t buffer = c.mem_r32(kBufferBase);
-  for (std::uint32_t offset = 0; offset < kFileBytes; offset += 4) {
-    c.mem_w32(buffer + offset, 0);
-  }
-  for (std::uint32_t k = 0; k < kSlots; ++k) {
-    c.mem_w8(buffer + kPayloadOffset + k * kSlotBytes, kEmptySlot);
-  }
-  c.mem_w32(kMenu, buffer);
-  c.mem_w32(kMenuPayload, buffer + kPayloadOffset);
-  c.mem_w8(kMenuSlot, 0);
-  c.mem_w8(kMenuResult, 0);
-  psx::cpu::callGuestNow(c, __func__, kFillSaveBuffer);
-
   if (psx::cpu::callGuestNowResult(c, __func__, kCardStatus, 0u) != 0u) {
     lucent::warn("x4-autosave", "no memory card answers on slot 1; the stage clear is not saved");
   } else {
     Memcard &card = c.game->memcard;
     const CardFile before = CardFile::remember(card);
     state.writing = true;
-    psx::cpu::callGuestNow(c, __func__, kWriteSave, kMenu);
+    const bool wrote = writePlace(c, emptyFile(), 0);
     state.writing = false;
     std::vector<std::uint8_t> written(kFileBytes);
     const int block = card.dirFind(kFileName);
-    const bool read = c.mem_r8(kMenuResult) == 0u && block >= 0 && card.readFile(block, 0, written);
+    const bool read = wrote && block >= 0 && card.readFile(block, 0, written);
     before.restore(card);
     if (read) {
       c.game->cardAutosave.keptBytes(kFileName, written);
@@ -186,11 +149,12 @@ void writeSave(Core *core) {
   Memcard &card = c.game->memcard;
   const int block = card.dirFind(kFileName);
   std::vector<std::uint8_t> bytes(kFileBytes);
-  if (payload < buffer + kPayloadOffset || (payload - buffer - kPayloadOffset) / kSlotBytes >= kSlots || block < 0 ||
+  if (payload < buffer + kFirstPlace || (payload - buffer - kFirstPlace) / kPlaceBytes >= kPlaces || block < 0 ||
       !card.readFile(block, 0, bytes)) {
     return;
   }
-  c.game->cardAutosave.keptBytes(kFileName, asSlotZero(bytes, (payload - buffer - kPayloadOffset) / kSlotBytes), false);
+  const auto place = static_cast<int>((payload - buffer - kFirstPlace) / kPlaceBytes);
+  c.game->cardAutosave.keptBytes(kFileName, asFirstPlace(bytes, place), false);
 }
 
 // The title menu opens on CONTINUE when there is a save to continue.
@@ -200,29 +164,31 @@ void titleMenuInit(Core *core) {
   const std::uint32_t link = c.r[31];
   psx::cpu::callOriginalResumingToReturn(c, "stage_autosave::titleMenuInit original", kTitleMenuInit, link);
   // The card is opened (and its path known to the autosave owner) by the first access, so the card is read first.
-  const bool onCard = enabled() && cardHoldsSave(c);
-  const bool have = onCard || (enabled() && c.game->cardAutosave.newestBytes().has_value());
+  const bool have = !allSaves(c).empty();
+  session(c).titleMenu.opened(have);
   if (have) {
     c.mem_w8(object + kTitleItem, kContinueItem);
   }
 }
 
-// CONTINUE with a newest copy: its slot becomes the game's "current data" and the title object skips to the retail "use
-// the current data" step (0x8001EE08), which loads it and starts the game, so neither the choice screen nor the card
-// menu shows. The step runs on the next field, not inside this call: it starts the engine task.
+// CONTINUE: the newest save becomes the game in memory and the title object skips to the retail "use the current data"
+// step (0x8001EE08), which loads it and starts the game, so neither the choice screen nor the card menu shows. The step
+// runs on the next field, not inside this call: it starts the engine task. Without a save the list of saves says so.
 void continueInit(Core *core) {
   Core &c = *core;
   const std::uint32_t link = c.r[31];
-  const std::optional<std::vector<std::uint8_t>> newest = c.game->cardAutosave.newestBytes();
-  if (!enabled() || !newest || newest->size() < kPayloadOffset + kSlotBytes) {
-    psx::cpu::callOriginalResumingToReturn(c, "stage_autosave::continueInit original", kContinueInit, link);
-    return;
+  const std::vector<SavedGame> saves = allSaves(c);
+  const auto newest = std::ranges::find_if(saves, [](const SavedGame &save) {
+    return save.kind != SavedGame::Kind::Unsaved;
+  });
+  if (saves.empty()) {
+    c.mem_w8(kTitleObject, kCardMenuState);
+    c.mem_w8(kTitleObject + kTitleSubState, 0);
+  } else {
+    holdInMemory(c, (newest == saves.end() ? saves.front() : *newest).bytes);
+    c.mem_w8(kCursor, 0);
+    c.mem_w8(kTitleObject + kTitleSubState, kUseCurrentDataSubState);
   }
-  for (std::uint32_t i = 0; i < kSlotBytes; ++i) {
-    c.mem_w8(kCurrentData + i, (*newest)[kPayloadOffset + i]);
-  }
-  c.mem_w8(kCursor, 0);
-  c.mem_w8(kTitleObject + kTitleSubState, kUseCurrentDataSubState);
   c.r[31] = link;
 }
 

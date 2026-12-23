@@ -50,9 +50,20 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **flag:** PSXPORT_X4_AUTOSAVE (read via psx::config::enh(x4::autosaveCvar()))
 - **original:** after a stage clear engine state 9 asks "save?" and a Yes enters the card menu (engine state 12); the title menu opens on GAME START and CONTINUE walks the card and slot screens and the "use the current data" choice
 - **altered:** the question is skipped: the retail fill 0x8001C07C and write 0x8001C4B4 run into a fresh file image and the result is kept as a host copy (newest plus three backups; the card is restored, so a manual save is never touched) and the engine moves to sub-state 4, the retail No answer; the title menu opens with CONTINUE selected when a save exists and CONTINUE loads the newest copy (autosave or a retail save made through 0x8001C4B4) straight through the retail step 0x8001EE08; the menu's restore rows make a backup the newest
-- **guard:** force-suppressed by psx::config::enh() in typed comparison runs; both override entries read it first and run the retail function when it is off
+- **guard:** force-suppressed by psx::config::enh() in typed comparison runs; the prompt and the copy of a retail save read it first and run the retail function when it is off
 - **owner:** game/save/stage_autosave.{h,cpp}, psxport `CardAutosave`
 - **notes:** a card with all three slots full still never prompts. The copy bytes equal a confirmed retail save made from the same state.
+
+## saves-list
+- **class:** pc_enh
+- **affect:** full
+- **status:** implemented
+- **flag:** none; always on
+- **original:** saving and loading walk the card menu: slot 1 or 2, checking, format and create questions, three places, a question, a message; the title menu has GAME START, CONTINUE and OPTION over a PRESS START line
+- **altered:** one list of saves, newest first, stands in for both menus; a used place is replaced only after a question that starts on NO; the title menu gains LOAD GAME when a save exists and loses the PRESS START line
+- **guard:** no knob, so not force-suppressed in typed comparison runs, which do not enter the card menu; the card's bytes are written by the retail fill 0x8001C07C and write 0x8001C4B4 only
+- **owner:** game/ui/saves_page.cpp, game/ui/title_menu.cpp, game/save/saved_games.cpp
+- **notes:** docs/plans/0078.
 
 ## quick-transitions
 - **class:** pc_enh

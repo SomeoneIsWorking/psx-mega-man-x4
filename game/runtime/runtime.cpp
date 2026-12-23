@@ -104,6 +104,8 @@ void Runtime::registerOverrides(Game &game) {
   quick_transitions::registerOverrides(game.core);
   auto_charge::registerOverrides(game.core);
   options_page::registerOverrides(game.core);
+  saves_page::registerOverrides(game.core);
+  title_menu::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
   save::StageAutosave::registerOverrides(game.core);
   game.cardAutosave.setHostOnly(true);

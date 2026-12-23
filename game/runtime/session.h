@@ -10,10 +10,12 @@
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "options_page.h"
+#include "saves_page.h"
 #include "sequence_skip.h"
 #include "stage_autosave.h"
 #include "stage_warp.h"
 #include "text_fonts.h"
+#include "title_menu.h"
 #include "title_state.h"
 #include "widened_objects.h"
 #include "widescreen_controller.h"
@@ -50,6 +52,8 @@ public:
   coop::Coop coop;
   text_fonts::Glyphs textGlyphs;
   options_page::OptionsPage optionsPage;
+  saves_page::SavesPage savesPage;
+  title_menu::TitleMenu titleMenu;
 };
 
 Session &session(Core &core);
