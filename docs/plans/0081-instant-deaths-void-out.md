@@ -15,8 +15,11 @@ on safe ground nearby; at no health left the player dies as in the original.
 
 1. List every instant death per stage from the code: pits, spikes, crushing walls and blocks, lava, and stages that carry
    the player along (the ride chaser, the scrolling and rising sections). Each entry needs its cause's owner in the code.
-2. The place to return to: the last spot the player stood on that is not hazardous and still on the screen's path.
-   Tomba! 2 picks a respawn entry of its own; whether this game has one finer than its checkpoints is not known.
+2. The place to return to. The game has checkpoints and no notion of safe ground (the user raised this, 2026-12-23), so
+   the port keeps its own: while the player stands (player `+0x89 & 8`, mmx4 `docs/re-player-object.md`) on ground that
+   does not move, it remembers the last few places with the camera's position. A void-out uses the newest one that is
+   still inside the scroll limits, touches nothing deadly, and is not the ledge just left; with none left, the
+   checkpoint. The places are dropped when the stage, section or scroll limits change.
 3. What to do where no safe spot exists: a crusher that closes the room, an auto-scrolling section, the ride chaser. The
    likely answers are a short spell of invulnerability or the section's own checkpoint, decided case by case.
 4. Co-op (plan 0046): the second player's own deaths follow the same rule.
