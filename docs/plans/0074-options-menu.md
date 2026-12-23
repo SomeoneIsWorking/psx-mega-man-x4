@@ -20,3 +20,7 @@ flicker, button configuration, exit. Values are the settings menu's own and are 
 the button configuration and back, and leaving to the pause menu and to play all work.
 
 The title menu's OPTION still opens the retail option screen.
+
+2026-12-23: opened in the intro stage or the Web Spider stage the page was drawn in the stage's colours, its text hard to
+read, because only the button configuration's first frame puts the menus' palette in VRAM (`0x8001E980(0)`). The page
+now does so when it opens.

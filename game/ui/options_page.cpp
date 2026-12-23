@@ -31,6 +31,9 @@ constexpr std::uint8_t kStepClosed = 3;
 constexpr std::uint32_t kConfigStep = 0x8013B7D0u;
 constexpr std::uint32_t kFromTitle = 0x80141BE0u;
 
+// (0) puts the menus' palette in VRAM, as the button configuration's first frame does; the pause menu puts its own
+// back.
+constexpr std::uint32_t kMenuPalette = 0x8001E980u;
 constexpr std::uint32_t kFadeIn = 0x800129A4u;
 constexpr std::uint32_t kFadeOut = 0x800129F0u;
 constexpr std::uint32_t kFading = 0x80141BDCu;
@@ -133,6 +136,7 @@ bool OptionsPage::frame(Core &core, std::uint32_t bar) {
   if (!shown_) {
     shown_ = true;
     leaving_ = Leaving::No;
+    psx::cpu::callGuestNow(core, "options_page", kMenuPalette, 0u);
     psx::cpu::callGuestNow(core, "options_page", kFadeIn, kFadeStep);
   } else if (core.mem_r8(kFading) == 0) {
     if (leaving_ != Leaving::No) {
