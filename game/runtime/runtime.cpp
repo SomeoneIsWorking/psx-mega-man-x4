@@ -1,6 +1,7 @@
 #include "runtime/runtime.h"
 
 #include "activity_window.h"
+#include "auto_charge.h"
 #include "background_overrides.h"
 #include "bios_threads.h"
 #include "coop.h"
@@ -19,6 +20,7 @@
 #include "music_stream.h"
 #include "native_overrides.h"
 #include "pad_layout.h"
+#include "quick_transitions.h"
 #include "runtime/session.h"
 #include "sequence_skip_overrides.h"
 #include "stage_autosave.h"
@@ -97,6 +99,8 @@ void Runtime::registerOverrides(Game &game) {
   hud::registerOverrides(game.core);
   layer_objects::registerOverrides(game.core);
   menu_backdrop::registerOverrides(game.core);
+  quick_transitions::registerOverrides(game.core);
+  auto_charge::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
   save::StageAutosave::registerOverrides(game.core);
   game.cardAutosave.setHostOnly(true);

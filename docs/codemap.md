@@ -43,6 +43,8 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `web_flicker` | `game/render/web_flicker.*` | The frame Web Spider's laid webs are drawn with, steady instead of flashing |
 | `menu_backdrop` | `game/render/menu_backdrop.*` | The menu screens' patterned backdrop (`0x80016124`) continued over the margins |
 | `MapContinuation` | `game/render/map_continuation.*` | A layer's map as the margins draw it: walls carried down through empty blocks beside the camera's bounds |
+| `quick_transitions` | `game/frame/quick_transitions.*` | Menu fades and door passages at a faster pace |
+| `auto_charge` | `game/player/auto_charge.*` | X charging by himself, the full charge's sound silenced |
 | `WideBackground`, `MarginBatch`, `spliceMargins` | `game/render/background_tiles.*`, `background_overrides.*` | Each layer's retail sprites drawn moved by its view shift (`HostPackets::moveX`, guest RAM untouched); the margin tile columns built from the block map after the layer draw (`0x80026AA0`) and inserted as `HostPackets` after its splice (`0x80026894`), where retail would have linked them |
 | `draw_info` | `game/frame/draw_info.h` | The two retail DRAWINFO buffers: ordering-table slots and the DrawOTag root |
 | `HudAnchor` | `game/render/hud_anchor.*`, `hud_overrides.*` | The HUD pass: the retail HUD, player 2's gauge, then every packet moved to its screen edge |

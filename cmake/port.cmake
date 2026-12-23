@@ -9,6 +9,7 @@ set(X4_TITLE_DIRS
   ${CMAKE_SOURCE_DIR}/game/frame
   ${CMAKE_SOURCE_DIR}/game/input
   ${CMAKE_SOURCE_DIR}/game/media
+  ${CMAKE_SOURCE_DIR}/game/player
   ${CMAKE_SOURCE_DIR}/game/render
   ${CMAKE_SOURCE_DIR}/game/save
   ${CMAKE_SOURCE_DIR}/game/title
@@ -42,6 +43,8 @@ set(SEAM_SRC
   game/render/web_flicker.cpp
   game/render/menu_backdrop.cpp
   game/render/map_continuation.cpp
+  game/player/auto_charge.cpp
+  game/frame/quick_transitions.cpp
   game/render/hud_overrides.cpp
   game/save/stage_autosave.cpp
   game/input/sequence_skip.cpp

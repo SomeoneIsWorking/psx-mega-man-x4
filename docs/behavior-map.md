@@ -54,6 +54,28 @@ deviation, grouped by affect. `tools/behavior.py` = view · `... <words>` = sear
 - **owner:** game/save/stage_autosave.{h,cpp}, psxport `CardAutosave`
 - **notes:** a card with all three slots full still never prompts. The copy bytes equal a confirmed retail save made from the same state.
 
+## quick-transitions
+- **class:** pc_enh
+- **affect:** full
+- **status:** implemented
+- **flag:** PSXPORT_X4_FAST_FADES, PSXPORT_X4_FAST_DOORS (read via x4::enhancementOn, psx::config::enh_int)
+- **original:** every menu fades at 8 levels a frame (32 frames); a touched door opens, X walks 0xA400 of a pixel a frame while the camera's bound moves 2 columns a frame into the next room, and the door closes
+- **altered:** the pause menu's and the front-end menus' fades take a step of 32; a door's opening, walk and closing steps run three times a frame and the camera's bound moves 6 columns
+- **guard:** force-suppressed by psx::config::enh_int() in typed comparison runs; every entry reads its knob first
+- **owner:** game/frame/quick_transitions.cpp
+- **notes:** X ends the walk where retail does: walk and camera are sped up alike, and 0x80028690 clamps the bound to its target.
+
+## auto-charge
+- **class:** pc_enh
+- **affect:** full
+- **status:** implemented
+- **flag:** PSXPORT_X4_AUTO_CHARGE, PSXPORT_X4_QUIET_CHARGE (read via x4::autoCharge and x4::enhancementOn, psx::config::enh_int)
+- **original:** X charges while fire is held and shoots the charge on release; the charge sound repeats until then
+- **altered:** with fire up the charge owner 0x80037FF0 is shown the button held, so X charges by himself and a press shoots what is charged; the sound can be stopped when the charge is full
+- **guard:** force-suppressed by psx::config::enh_int() in typed comparison runs; off by default
+- **owner:** game/player/auto_charge.cpp
+- **notes:** the held words are put back after the call, so firing, weapon switching and the special button read the real pad.
+
 ## calm-webs
 - **class:** pc_enh
 - **affect:** full
