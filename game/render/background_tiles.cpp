@@ -5,6 +5,7 @@
 #include "camera_layers.h"
 #include "core.h"
 #include "draw_info.h"
+#include "map_continuation.h"
 #include "ordering_table.h"
 #include "player_object.h"
 
@@ -57,17 +58,6 @@ LayerView readLayer(Core &core, int layer) {
           (bottom + 1) * kTile};
 }
 
-// block map byte, then the u16 cell of that block's 16 x 16 tile page (@ 0x80027518, 0x80027584).
-std::uint16_t mapTile(Core &core, int layer, int column, int row) {
-  const std::uint32_t rowBlocks = core.mem_r8(kMapRowBlocks);
-  const std::uint32_t layerBytes = core.mem_r16(kLayerMapBytes);
-  const std::uint32_t block = core.mem_r8(core.mem_r32(kMapBase) + static_cast<std::uint32_t>(layer) * layerBytes +
-                                          static_cast<std::uint32_t>(row >> kTileShift) * rowBlocks +
-                                          static_cast<std::uint32_t>(column >> kTileShift));
-  return core.mem_r16(core.mem_r32(kTilePool) + (block << 9) + static_cast<std::uint32_t>(row & kTileMask) * 32u +
-                      static_cast<std::uint32_t>(column & kTileMask) * 2u);
-}
-
 // A sprite's top-left on screen.
 struct ScreenPoint {
   int x;
@@ -82,15 +72,12 @@ struct MarginSprite {
 };
 
 MarginSprite marginSprite(Core &core, std::uint16_t cell, const ScreenPoint &at) {
-  const std::uint32_t attribute = core.mem_r32(core.mem_r32(kTileAttributes) + (cell & kCellTileMask) * 4u);
-  const std::uint32_t clut = (((attribute & 0xF000u) >> 6) + 0x7900u) | ((attribute & 0xF00u) >> 8);
-  const std::uint32_t u = (attribute >> 12) & 0xF0u;
-  const std::uint32_t v = (attribute >> 16) & 0xF0u;
+  const TileSource source = tileSource(core, cell);
   return {.words = {kSpriteCode | ((cell & kCellSemiTransparent) != 0 ? kSpriteSemiTransparent : 0u),
                     (static_cast<std::uint32_t>(at.y & 0xFFFF) << 16) | static_cast<std::uint32_t>(at.x & 0xFFFF),
-                    (clut << 16) | (v << 8) | u},
+                    (source.clut << 16) | (source.v << 8) | source.u},
           .side = (cell & kCellForeground) != 0 ? 1 : 0,
-          .bucket = static_cast<int>(attribute >> 24)};
+          .bucket = source.bucket};
 }
 
 std::uint32_t groupOf(int layer, int side) {
@@ -112,6 +99,14 @@ std::uint32_t nextNode(Core &core, std::uint32_t node) {
 }
 
 } // namespace
+
+TileSource tileSource(Core &core, std::uint16_t cell) {
+  const std::uint32_t attribute = core.mem_r32(core.mem_r32(kTileAttributes) + (cell & kCellTileMask) * 4u);
+  return {.clut = (((attribute & 0xF000u) >> 6) + 0x7900u) | ((attribute & 0xF00u) >> 8),
+          .u = (attribute >> 12) & 0xF0u,
+          .v = (attribute >> 16) & 0xF0u,
+          .bucket = static_cast<int>(attribute >> 24)};
+}
 
 MarginBatch::MarginBatch() {
   for (std::vector<std::uint32_t> &words : words_) {
@@ -145,13 +140,13 @@ MarginColumns marginColumns(int scrollX, psx::present::HorizontalMargins margins
 }
 
 psx::present::HorizontalMargins WideBackground::layerMargins(int layer) const {
-  const int shift = shifts_[static_cast<std::size_t>(layer)];
+  const int shift = camera_layers::shiftOf(shifts_, layer);
   return {margins_.left + shift, margins_.right - shift};
 }
 
 void WideBackground::drawLayer(Core &core, const LayerPass &pass, MarginBatch &batch) const {
   const auto [layer, firstRetailSprite] = pass;
-  const int shift = shifts_[static_cast<std::size_t>(layer)];
+  const int shift = camera_layers::shiftOf(shifts_, layer);
   if (shift != 0) {
     const std::uint32_t root = draw_info::orderingTableRoot(core.mem_r32(draw_info::kCurrentDrawInfo));
     for (std::uint32_t retail = firstRetailSprite; retail < core.mem_r32(kSpriteCursor); retail += kSpriteBytes) {
@@ -169,6 +164,7 @@ void WideBackground::drawLayer(Core &core, const LayerPass &pass, MarginBatch &b
   const int top = view.firstRow();
   const int originX = shift - (view.scrollX & kTileMask);
   const int originY = -(view.scrollY & kTileMask);
+  MapContinuation continuation(core, layer);
   for (int row = 0; row < RetailWindow::kRows; ++row) {
     for (int offset = -columns.left; offset < columns.right + RetailWindow::kColumns; ++offset) {
       if (offset >= 0 && offset < RetailWindow::kColumns) {
@@ -178,7 +174,7 @@ void WideBackground::drawLayer(Core &core, const LayerPass &pass, MarginBatch &b
       if (!view.contains(mapColumn, top + row)) {
         continue;
       }
-      const std::uint16_t cell = mapTile(core, layer, mapColumn, top + row);
+      const std::uint16_t cell = continuation.cell(mapColumn, top + row);
       if (cell == 0) {
         continue;
       }

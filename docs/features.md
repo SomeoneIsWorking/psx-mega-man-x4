@@ -46,6 +46,7 @@ no row runs on the framework alone.
 | 2 | psxport F-WIDE.2 | `game/render/cull_overrides.cpp:registerOverrides` — objects in the margin drawn; gameplay's on-screen byte stays retail |
 | 3 | psxport F-WIDE.2 | `game/render/background_overrides.cpp:registerOverrides` — margin tile columns |
 | 4 | psxport F-WIDE.2 | `game/render/hud_overrides.cpp:registerOverrides` — HUD packets moved to their screen edge |
+| 5 | psxport F-WIDE.2 | `game/render/map_continuation.cpp` — walls carried on beside the camera's bounds |
 
 ## F-SAVE
 

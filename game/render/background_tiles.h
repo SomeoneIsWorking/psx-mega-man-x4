@@ -68,6 +68,15 @@ inline constexpr std::uint16_t kCellTileMask = 0x3FFFu;
 inline constexpr std::uint16_t kCellSemiTransparent = 0x4000u;
 inline constexpr std::uint16_t kCellForeground = 0x8000u;
 
+// Where tile cell `cell` lies in VRAM: the texel of its page bucket's page and its CLUT word.
+struct TileSource {
+  std::uint32_t clut;
+  std::uint32_t u;
+  std::uint32_t v;
+  int bucket;
+};
+TileSource tileSource(Core &core, std::uint16_t cell);
+
 // Columns drawn on each side of the retail window.
 struct MarginColumns {
   int left;
