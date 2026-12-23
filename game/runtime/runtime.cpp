@@ -27,6 +27,7 @@
 #include "startup_cd.h"
 #include "stream_interrupt.h"
 #include "stream_startup.h"
+#include "text_fonts.h"
 #include "title_quad.h"
 #include "view_overrides.h"
 #include "vram_rect_queue.h"
@@ -143,6 +144,14 @@ std::uint32_t Runtime::padPorts() const {
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {
   return &widescreenPolicy_;
+}
+
+std::span<const psx::present::OutlineFont> Runtime::outlineFonts(Core & /*core*/) const {
+  return text_fonts::kFonts;
+}
+
+const psx::present::OutlineGlyphs *Runtime::outlineGlyphs(Core &core) const {
+  return &session(core).textGlyphs;
 }
 
 void Runtime::reportRun(Core &core) const {

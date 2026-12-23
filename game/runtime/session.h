@@ -12,6 +12,7 @@
 #include "sequence_skip.h"
 #include "stage_autosave.h"
 #include "stage_warp.h"
+#include "text_fonts.h"
 #include "title_state.h"
 #include "widened_objects.h"
 #include "widescreen_controller.h"
@@ -29,7 +30,7 @@ public:
   Session(Core &core, const psx::cd::StockLibcd &stockLibcd)
       : libcd(stockLibcd), biosThreads(core),
         titleState(biosThreads, widescreen, scannedMargins, movieCleanup, musicStream), movieCleanup(core),
-        musicStream(core), stageWarp(core) {}
+        musicStream(core), stageWarp(core), textGlyphs(core) {}
 
   // The runtime's libcd; the title's CD wrappers call its bodies.
   const psx::cd::StockLibcd &libcd;
@@ -46,6 +47,7 @@ public:
   StageWarp stageWarp;
   save::StageAutosave stageAutosave;
   coop::Coop coop;
+  text_fonts::Glyphs textGlyphs;
 };
 
 Session &session(Core &core);

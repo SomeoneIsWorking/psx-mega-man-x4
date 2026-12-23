@@ -25,6 +25,8 @@ public:
   std::uint32_t padPorts() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;
+  std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
+  const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
   const psx::game::TitleDebugMenu &debugMenu() const override {
     return debugMenu_;
   }

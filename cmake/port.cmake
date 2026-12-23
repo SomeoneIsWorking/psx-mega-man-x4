@@ -60,6 +60,7 @@ set(SEAM_SRC
   game/widescreen/view_overrides.cpp
   game/widescreen/activity_window.cpp
   game/ui/title_quad.cpp
+  game/ui/text_fonts.cpp
   game/execution/guest_execution.cpp
   game/execution/native_overrides.cpp
   game/execution/bios_threads.cpp
