@@ -88,5 +88,6 @@ Seen on 2026-12-23 at 16:9, for X and for Zero: the lava of 4/1 at x 3037, the p
 off the train in 8/0 (the player comes back on the next car), standing inside rock in 8/0 (a crush), and the holes of 5/0
 at x 9015 and 10365. With the setting off the lava, the pit, the rock and the first hole take a life as before. The
 second player (Zero beside X) voids out of the lava of 4/1 with their own health; a pit costs them nothing with the
-setting on or off, since they leave the view and rejoin beside player 1 (plan 0046). Not seen yet: the moving wall's
-own kill and the ride armor's fall.
+setting on or off, since they leave the view and rejoin beside player 1 (plan 0046). The ride armor falls
+into the pit of 8/1 and goes back with X in it (the armor was carried there by a debug write). Not seen yet: the moving
+wall's own kill.
