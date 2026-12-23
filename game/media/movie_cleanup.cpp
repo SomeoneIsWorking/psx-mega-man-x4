@@ -104,6 +104,12 @@ void State::complete() {
   streaming_ = false;
 }
 
+void State::restored(bool streaming) {
+  phase_ = Phase::Idle;
+  completedFields_ = 0u;
+  streaming_ = streaming;
+}
+
 bool State::pending() const {
   return phase_ != Phase::Idle;
 }

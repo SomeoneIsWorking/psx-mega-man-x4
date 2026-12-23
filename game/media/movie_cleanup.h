@@ -43,6 +43,8 @@ public:
   void begin();
   void yieldFields(std::uint32_t returnAddress, std::uint32_t fields);
   void complete();
+  // A loaded machine state holds no cleanup mid-way (it is refused while a task waits on a field).
+  void restored(bool streaming);
 
   [[nodiscard]] bool pending() const;
   [[nodiscard]] bool streaming() const;

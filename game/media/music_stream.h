@@ -37,6 +37,8 @@ public:
   // The guest's VSync(3) at 0x80016ED4: a0 is the count, ra the return edge.
   void yieldFields();
   [[nodiscard]] bool pending() const;
+  // A loaded machine state replaced the memory the transaction ran on; the retail state it left starts it again.
+  void restored();
 
 private:
   Core &core_;

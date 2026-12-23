@@ -117,6 +117,10 @@ State::State(Core &core) : core_(core) {}
 
 State::~State() = default;
 
+void State::restored() {
+  transaction_.reset();
+}
+
 bool State::dispatchBeforeObjectsB(guest::Dispatch dispatch) {
   if (!dispatch) {
     refuse("retained dispatcher is absent");
