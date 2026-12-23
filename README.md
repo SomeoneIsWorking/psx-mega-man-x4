@@ -2,7 +2,7 @@
 
 Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps, as the original does.
 
-![X on the opening highway stage, firing at a swarm of bee mechaniloids](docs/media/x-highway.png)
+![X on the opening highway stage, firing at a walking mechaniloid](docs/media/x-highway.jpg)
 
 ## What the port adds
 
@@ -12,7 +12,11 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Autosave and Continue.** Where the original stops between stages to ask about saving, the game saves by itself.
 - **Simpler saves.** Your saves are one list, newest first, with their dates and no memory card screens; only writing over
   a save asks first.
-- **Options in the pause menu:** infinite lives, X charges by himself, faster menus and doors, calmer flicker.
+- **Pits and spikes void out.** An option: a pit, spikes or a crushing wall costs some health and puts you back
+  on safe ground nearby, instead of costing a life.
+- **Infinite lives.** An option: dying never uses up a life, so there is no game over.
+- **More options in the pause menu:** X charges by himself, faster menu fades and doors, a quieter charge, calmer flicker.
+- **Your controller's buttons.** The game's button pictures match your controller or keyboard.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 
 ## What you need
@@ -53,19 +57,18 @@ above; F11 switches full screen.
 
 ## Screenshots
 
-Pictures at the original 4:3.
-
-![X facing the opening stage's boss under the searchlights](docs/media/x-boss.png)
-![Zero dashing and firing through the frozen base](docs/media/zero-ice.png)
+![X on the ride chaser, chasing two enemy riders over broken rock](docs/media/x-chaser.jpg)
+![Zero swinging his saber on a snowy slope](docs/media/zero-ice.jpg)
 
 ## Known problems
 
-In v0.3.1, the current release:
+In the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - The options on the title screen are still the original's; the port's own are behind OPTION in the pause menu.
 - Zero's sprite can look wrongly put together.
-- Two-player play has not been tried in boss fights, and the second player has no sounds of their own.
+- Two-player play has not been tried in boss fights, the second player has no sounds of their own, and
+  Zero as the second player swings a saber in the wrong colours.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
