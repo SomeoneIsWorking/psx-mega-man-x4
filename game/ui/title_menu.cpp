@@ -64,11 +64,12 @@ void menuInput(Core *core) {
   c.r[31] = link;
 }
 
+// GAME START never returns: the guest opens the next task and closes this one, so its turn ends inside the original.
 void menuChosen(Core *core) {
   Core &c = *core;
   const std::uint32_t title = c.r[kArg0];
   if (c.mem_r8(title + kRow) != kLoadRow) {
-    psx::cpu::callOriginalResumingToReturn(c, "title_menu::menuChosen original", kMenuChosen, c.r[31]);
+    psx::cpu::callOriginalOrPropagate(c, kMenuChosen);
     return;
   }
   if (c.mem_r8(kFading) == 0) {
@@ -99,9 +100,7 @@ void pictureStep(Core *core) {
 void menuFrame(Core *core) {
   Core &c = *core;
   const std::uint32_t title = c.r[kArg0];
-  const std::uint32_t link = c.r[31];
-  psx::cpu::callOriginalResumingToReturn(c, "title_menu::menuFrame original", kMenuFrame, link);
-  if (!session(c).titleMenu.hasRow()) {
+  if (!psx::cpu::callOriginalOrPropagate(c, kMenuFrame) || !session(c).titleMenu.hasRow()) {
     return;
   }
   constexpr int kRowX = 113;
