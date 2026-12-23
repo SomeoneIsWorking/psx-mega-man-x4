@@ -19,6 +19,7 @@
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "native_overrides.h"
+#include "options_page.h"
 #include "pad_layout.h"
 #include "quick_transitions.h"
 #include "runtime/session.h"
@@ -102,6 +103,7 @@ void Runtime::registerOverrides(Game &game) {
   menu_backdrop::registerOverrides(game.core);
   quick_transitions::registerOverrides(game.core);
   auto_charge::registerOverrides(game.core);
+  options_page::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
   save::StageAutosave::registerOverrides(game.core);
   game.cardAutosave.setHostOnly(true);

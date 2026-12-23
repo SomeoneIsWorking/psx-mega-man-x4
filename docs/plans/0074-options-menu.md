@@ -1,9 +1,9 @@
 ---
 id: 74
 title: An options menu behind the pause menu's OPTION entry
-status: planned
+status: done
 created: 2026-12-22
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # 0074 — An options menu behind the pause menu's OPTION entry
@@ -12,3 +12,11 @@ Asked for in player report `20261221-220234` (2026-12-21).
 
 OPTION in the pause menu opens the button configuration. It should open a real options menu, with button
 configuration as one of its entries.
+
+## Done
+
+`game/ui/options_page.*`: co-op, X always charges, silence the full charge, faster menu fades, faster doors, calmer web
+flicker, button configuration, exit. Values are the settings menu's own and are saved with them. Runs of 2026-12-23 on the Ally, hidden, 16:9, `ires=0`, sink 3840x2160, from the report's own state unless said otherwise. Moving, changing a value,
+the button configuration and back, and leaving to the pause menu and to play all work.
+
+The title menu's OPTION still opens the retail option screen.

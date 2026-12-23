@@ -9,6 +9,7 @@
 #include "game_runtime.h"
 #include "movie_cleanup.h"
 #include "music_stream.h"
+#include "options_page.h"
 #include "sequence_skip.h"
 #include "stage_autosave.h"
 #include "stage_warp.h"
@@ -48,6 +49,7 @@ public:
   save::StageAutosave stageAutosave;
   coop::Coop coop;
   text_fonts::Glyphs textGlyphs;
+  options_page::OptionsPage optionsPage;
 };
 
 Session &session(Core &core);
