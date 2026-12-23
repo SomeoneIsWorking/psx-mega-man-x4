@@ -16,12 +16,13 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 
 A disc image of the game. No game files come with the download.
 
-| Game | Version | Disc |
-|---|---|---|
-| Mega Man X4 | USA | `SLUS_005.61` |
+| Game | Version | Disc | CRC32 |
+|---|---|---|---|
+| Mega Man X4 | USA | `SLUS_005.61` | `84774766` |
 
 Other regions and revisions are refused. Both `.chd` and
-`.bin`/`.cue` images work.
+`.bin`/`.cue` images work. The CRC32 is that of the disc's raw data track, the `.bin` file; a `.chd` file has a
+different one.
 
 ## Play
 

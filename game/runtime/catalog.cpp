@@ -21,6 +21,7 @@ constexpr psx::host::TitleIdentity kTitleIdentity{
     .stackOffset = 0u,
     .discEnvVar = "PSXPORT_X4_DISC",
     .discExecutablePath = "SLUS_005.61",
+    .discCrc32 = "84774766",
 };
 
 } // namespace
