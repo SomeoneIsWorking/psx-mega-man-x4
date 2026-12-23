@@ -10,6 +10,9 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Two players.** An option: press Start on the second controller and the other hunter joins, and again to leave.
 - **Skip the talking.** Hold Start to skip dialogue; Start also skips boss introductions and the new-weapon screen.
 - **Autosave and Continue.** Where the original stops between stages to ask about saving, the game saves by itself.
+- **Simpler saves.** Your saves are one list, newest first, with their dates and no memory card screens; only writing over
+  a save asks first.
+- **Options in the pause menu:** X charges by himself, faster menus and doors, calmer flicker.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 
 ## What you need
@@ -57,13 +60,10 @@ Pictures at the original 4:3.
 
 ## Known problems
 
-In v0.3.0, the current release:
+In v0.3.1, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
-- In widescreen, the view can shift as you pause or start a stage, level art can end before the edge of the picture,
-  and some backgrounds slide while the view stands still. Setting the picture to 4:3 avoids it.
-- The READY text is off centre and drawn twice in widescreen.
-- Web Spider's webs flicker.
+- The options on the title screen are still the original's; the port's own are behind OPTION in the pause menu.
 - Zero's sprite can look wrongly put together.
 - Two-player play has not been tried in boss fights, and the second player has no sounds of their own.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
