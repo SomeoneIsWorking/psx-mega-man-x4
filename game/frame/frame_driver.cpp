@@ -6,6 +6,7 @@
 #include "guest_execution.h"
 
 #include "draw_info.h"
+#include "game_options.h"
 #include "music_stream.h"
 
 namespace x4::frame {
@@ -125,8 +126,8 @@ FrameDriver::FrameDriver(guest::Dispatch dispatch,
                          bios_threads::Service &tasks,
                          StageWarp &stageWarp)
     : dispatch_(dispatch), fieldService_(fields.deliverField), presentationSync_(fields.synchronizePresentation),
-      drawFrame_(fields.drawFrame), submitFrame_(fields.submitFrame), movieCleanup_(&movieCleanup), musicStream_(&musicStream), tasks_(&tasks),
-      stageWarp_(&stageWarp) {}
+      drawFrame_(fields.drawFrame), submitFrame_(fields.submitFrame), movieCleanup_(&movieCleanup),
+      musicStream_(&musicStream), tasks_(&tasks), stageWarp_(&stageWarp) {}
 
 void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   const bool resumingMusicField = musicStream_->pending();
@@ -139,6 +140,7 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   // and skips the outer back-edge.
   if (!resumingNestedField) {
     stageWarp_->applyArmed(frame);
+    game_options::onFieldStart(core);
     psx::cpu::accountGuestInstructions(core, 2u);
   }
   if (core.pending_work) {

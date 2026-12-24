@@ -66,7 +66,8 @@ set(SEAM_SRC
   game/ui/title_quad.cpp
   game/ui/text_fonts.cpp
   game/ui/menu_text.cpp
-  game/ui/options_page.cpp
+  game/ui/options_menu.cpp
+  game/ui/game_options.cpp
   game/ui/saves_page.cpp
   game/ui/title_menu.cpp
   game/execution/guest_execution.cpp
@@ -80,20 +81,13 @@ set(SEAM_SRC
   game/coop/coop.cpp
   game/coop/player_two_hud.cpp
 )
-add_library(megamanx4_seam OBJECT ${SEAM_SRC})
-# C++20: enhancements.cpp uses psx::config::BoolVar, whose header needs it.
-set_target_properties(megamanx4_seam PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
-target_include_directories(megamanx4_seam PRIVATE ${X4_TITLE_DIRS})
-# Links only for include directories; an OBJECT library has no link step.
-target_link_libraries(megamanx4_seam PRIVATE psxport)
-
-
 psxport_add_product(
   megamanx4_port
   CATALOG x4::createCatalog
   HEADER runtime/catalog.h
   SOURCES game/runtime/catalog.cpp ${SEAM_SRC}
 )
+psxport_add_menu_skin(megamanx4_port NAME megamanx4 DIR assets/menu)
 
 # libpsxport's render sources include the generated shader header.
 add_dependencies(megamanx4_port gen_gpu_shaders)

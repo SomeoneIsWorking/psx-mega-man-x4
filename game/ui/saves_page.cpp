@@ -110,6 +110,9 @@ void SavesPage::loadFrame(Core &core, std::uint32_t title) {
     const std::uint16_t pressed = core.mem_r16(guest::kPadPressedP1);
     if (step_ == Step::Loading || step_ == Step::Leaving) {
       core.mem_w8(kCursor, step_ == Step::Loading ? kCursorStart : kCursorReturn);
+      if (step_ == Step::Loading) {
+        session(core).titleMenu.forgetPicture();
+      }
       step_ = Step::Closed;
       core.mem_w8(title, kContinueState);
       core.mem_w8(title + 1u, kStartOrReturn);

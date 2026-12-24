@@ -33,7 +33,7 @@ bool enhancementOn(psx::config::Var<long> &knob);
 // Whether co-op is on, through psx::config::enh_int.
 bool coopOn();
 
-// The settings menu's Enhancements rows.
+// The title's rows of the port's menu.
 std::span<const psx::game::TitleIntSetting> titleIntSettings();
 
 } // namespace x4

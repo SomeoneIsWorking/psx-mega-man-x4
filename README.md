@@ -83,6 +83,7 @@ says how to build it, how it works and where everything is.
 
 This repository is AGPL-3.0-or-later ([LICENSE](LICENSE)) because it may contain code derived from
 [sozud/mmx4](https://github.com/sozud/mmx4). [LICENSING.md](LICENSING.md) has the terms of each part.
+The menu's font, Saira, is under the SIL Open Font License 1.1 (`assets/menu/Saira-OFL.txt`).
 
 This is a fan project, not affiliated with or endorsed by the owners of the game, who hold all rights to it.
 

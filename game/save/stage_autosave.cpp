@@ -42,6 +42,7 @@ constexpr std::uint32_t kTitleObject = 0x80173C70u;
 constexpr std::uint32_t kTitleSubState = 1;
 constexpr std::uint32_t kTitleItem = 2;
 constexpr std::uint8_t kContinueItem = 1;
+constexpr std::uint8_t kOptionItem = 2;
 constexpr std::uint8_t kUseCurrentDataSubState = 2; // 0x8001EE08: the game held in memory starts, engine state 1
 constexpr std::uint8_t kCardMenuState = 9;          // 0x8001DAD0, the list of saves here
 
@@ -157,7 +158,7 @@ void writeSave(Core *core) {
   c.game->cardAutosave.keptBytes(kFileName, asFirstPlace(bytes, place), false);
 }
 
-// The title menu opens on CONTINUE when there is a save to continue.
+// The title menu opens on CONTINUE when there is a save to continue, and on OPTION when it comes back from there.
 void titleMenuInit(Core *core) {
   Core &c = *core;
   const std::uint32_t object = c.r[4];
@@ -166,7 +167,10 @@ void titleMenuInit(Core *core) {
   // The card is opened (and its path known to the autosave owner) by the first access, so the card is read first.
   const bool have = !allSaves(c).empty();
   session(c).titleMenu.opened(have);
-  if (have) {
+  session(c).titleMenu.restorePicture(c);
+  if (session(c).optionsMenu.returning()) {
+    c.mem_w8(object + kTitleItem, kOptionItem);
+  } else if (have) {
     c.mem_w8(object + kTitleItem, kContinueItem);
   }
 }

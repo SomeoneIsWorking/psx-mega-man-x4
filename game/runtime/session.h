@@ -9,7 +9,7 @@
 #include "game_runtime.h"
 #include "movie_cleanup.h"
 #include "music_stream.h"
-#include "options_page.h"
+#include "options_menu.h"
 #include "player/void_out.h"
 #include "saves_page.h"
 #include "sequence_skip.h"
@@ -53,7 +53,7 @@ public:
   coop::Coop coop;
   void_out::VoidOut voidOut;
   text_fonts::Glyphs textGlyphs;
-  options_page::OptionsPage optionsPage;
+  options_menu::OptionsMenu optionsMenu;
   saves_page::SavesPage savesPage;
   title_menu::TitleMenu titleMenu;
 };

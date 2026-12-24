@@ -46,5 +46,3 @@ Not shown: COULD NOT SAVE (no write failure was forced).
 ## Left
 
 - A save made before saves were timed has no date in the list.
-- Neither the title menu nor the pause menu can quit to the desktop yet (0245, "The rest of the console").
-- The title menu's OPTION opens the retail option screen, whose EXIT line still says PRESS START.

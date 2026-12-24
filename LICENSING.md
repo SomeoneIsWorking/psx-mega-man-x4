@@ -12,6 +12,7 @@ an actual obligation, because it may contain code derived from an AGPL-3.0 decom
 | the framework | `external/psxport` (submodule) | **no LICENSE file exists** | its `README.md` says "provided as-is for research and preservation" |
 | beetle-psx backend | `external/psxport/vendor/beetle-psx` | GPL-2.0-**or-later** | 121 "any later version" headers, verified |
 | imgui / RmlUi / lucent | `external/psxport/vendor/{imgui,rmlui,lucent}` | MIT | from their own LICENSE files |
+| the menu's font, Saira | `assets/menu/SairaExpanded.ttf` | SIL OFL 1.1 | `assets/menu/Saira-OFL.txt`; one style cut out of Google Fonts' variable file |
 | game data | your own disc | Capcom's | never in this repo (`*.chd` gitignored) |
 
 ## Why AGPL-3.0-or-later

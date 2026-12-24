@@ -45,14 +45,19 @@ constexpr std::uint16_t kUp = 0x1000u;
 constexpr std::uint16_t kDown = 0x4000u;
 
 // The rows from the top: GAME START, CONTINUE, LOAD GAME, OPTION, by the values the guest's steps know; 3 is ours.
+constexpr std::uint8_t kStartRow = 0;
 constexpr std::uint8_t kLoadRow = 3;
-constexpr std::array<std::uint8_t, 4> kRows{0, 1, kLoadRow, 2};
+constexpr std::array<std::uint8_t, 4> kRows{kStartRow, 1, kLoadRow, 2};
 
 void menuInput(Core *core) {
   Core &c = *core;
   const std::uint32_t title = c.r[kArg0];
   const std::uint32_t link = c.r[31];
   const std::uint16_t pressed = c.mem_r16(guest::kPadPressedP1);
+  if (session(c).optionsMenu.titleInput(c, title)) {
+    c.r[31] = link;
+    return;
+  }
   if (!session(c).titleMenu.hasRow() || c.mem_r8(kFading) != 0 || (pressed & (kUp | kDown)) == 0) {
     psx::cpu::callOriginalResumingToReturn(c, "title_menu::menuInput original", kMenuInput, link);
     return;
@@ -64,17 +69,29 @@ void menuInput(Core *core) {
   c.r[31] = link;
 }
 
-// GAME START never returns: the guest opens the next task and closes this one, so its turn ends inside the original.
+// OPTION is only taken for the button configuration, from the port's menu. GAME START never returns: the guest opens
+// the next task and closes this one, so its turn ends inside the original.
 void menuChosen(Core *core) {
   Core &c = *core;
   const std::uint32_t title = c.r[kArg0];
-  if (c.mem_r8(title + kRow) != kLoadRow) {
+  const std::uint8_t row = c.mem_r8(title + kRow);
+  if (c.mem_r8(kFading) == 0 && row != kStartRow) {
+    session(c).titleMenu.keepPicture(c);
+  }
+  if (row != kLoadRow && row != kOptionRow) {
     psx::cpu::callOriginalOrPropagate(c, kMenuChosen);
     return;
   }
-  if (c.mem_r8(kFading) == 0) {
-    c.mem_w32(title, kCardMenuState);
+  if (c.mem_r8(kFading) != 0) {
+    return;
   }
+  if (row == kLoadRow) {
+    c.mem_w32(title, kCardMenuState);
+    return;
+  }
+  const std::uint32_t link = c.r[31];
+  options_menu::OptionsMenu::enterButtonSetup(c, title);
+  c.r[31] = link;
 }
 
 // OPTION makes room for LOAD GAME, and the line that names the buttons under the rows goes.
@@ -111,6 +128,27 @@ void menuFrame(Core *core) {
 }
 
 } // namespace
+
+void TitleMenu::keepPicture(Core &core) {
+  auto &bytes = picture_.emplace();
+  for (std::uint32_t at = 0; at < bytes.size(); ++at) {
+    bytes[at] = core.mem_r8(kLayers + at);
+  }
+}
+
+void TitleMenu::restorePicture(Core &core) {
+  if (!picture_) {
+    return;
+  }
+  for (std::uint32_t at = 0; at < picture_->size(); ++at) {
+    core.mem_w8(kLayers + at, (*picture_)[at]);
+  }
+  constexpr std::uint32_t kRefill = 0x4Cu; // the layer's tiles are read from the map again
+  for (std::uint32_t layer = 0; layer < kLayerCount; ++layer) {
+    core.mem_w8(kLayers + layer * kLayerBytes + kRefill, 1);
+  }
+  picture_.reset();
+}
 
 void registerOverrides(Core &core) {
   psx::cpu::installNativeOverride(core, kMenuFrame, "title_menu::menuFrame", menuFrame);

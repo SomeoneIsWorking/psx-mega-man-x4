@@ -1,0 +1,232 @@
+/* After the game's menu screens: deep blue glass with a faint grid, wide slanted capitals, a blue title, white rows and
+   the chosen one in orange. Lengths follow the window's height. */
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	width: 100%;
+	height: 100%;
+	font-family: "Saira Expanded";
+	font-size: 2.7vh;
+	color: #FFFFFF;
+	background-color: rgba(0, 0, 16, 45%);
+	font-effect: outline(2px #000018);
+	text-transform: uppercase;
+}
+
+@spritesheet arrow-left {
+	src: arrow_left.png;
+	arrow-left: 0px 0px 64px 64px;
+}
+
+@spritesheet arrow-right {
+	src: arrow_right.png;
+	arrow-right: 0px 0px 64px 64px;
+}
+
+panel {
+	display: flex;
+	flex-flow: column;
+	position: absolute;
+	top: 7vh;
+	bottom: 20vh;
+	left: 50%;
+	width: 116vh;
+	margin-left: -58vh;
+	padding: 2.6vh 1.6vh 2vh 1.6vh;
+	background-color: rgba(6, 12, 72, 84%);
+	border: 0.35vh #5C8CFF;
+}
+
+footer {
+	display: block;
+	position: absolute;
+	bottom: 3vh;
+	left: 50%;
+	width: 116vh;
+	height: 11.6vh;
+	margin-left: -58vh;
+	padding: 1.7vh 2vh 0 2vh;
+	text-align: center;
+	background-color: rgba(6, 12, 72, 84%);
+	border: 0.35vh #5C8CFF;
+}
+
+#page_title {
+	flex: 0 0 auto;
+	font-size: 6.4vh;
+	line-height: 7vh;
+	text-align: center;
+	color: #7FB4FF;
+	font-effect: outline(4px #000030);
+	padding-bottom: 1.4vh;
+	margin-bottom: 1.8vh;
+	border-bottom: 0.35vh #2F55C8;
+}
+
+#update_notice {
+	flex: 0 0 auto;
+	text-align: center;
+	font-size: 2.6vh;
+	color: #FFFFFF;
+	margin-bottom: 1vh;
+}
+
+content {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
+}
+
+pane {
+	display: none;
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+pane:shown {
+	display: block;
+}
+
+select-button {
+	display: flex;
+	align-items: center;
+	height: 6vh;
+	padding: 0 2vh;
+	cursor: pointer;
+	tab-index: auto;
+	focus: auto;
+}
+
+select-button:hover {
+	color: #FFD9A0;
+}
+
+@keyframes glow {
+	from {
+		background-color: rgba(255, 150, 30, 14%);
+	}
+	to {
+		background-color: rgba(255, 150, 30, 34%);
+	}
+}
+
+select-button:focus {
+	color: #FFB030;
+	background-color: rgba(255, 150, 30, 24%);
+	animation: 0.6s cubic-in-out infinite alternate glow;
+}
+
+key {
+	flex: 1 1 0;
+	white-space: nowrap;
+}
+
+value {
+	flex: 0 0 38vh;
+	text-align: center;
+	white-space: nowrap;
+	color: #9CC4FF;
+}
+
+select-button:focus value {
+	decorator: image(arrow-left contain left center), image(arrow-right contain right center);
+}
+
+select-button:focus value {
+	color: #FFB030;
+}
+
+/* It opens a screen and has no value to step. */
+select-button.leads:focus value {
+	decorator: none;
+}
+
+/* A page of plain choices. */
+pane.list select-button {
+	height: 7.4vh;
+	margin: 0 26vh;
+	font-size: 4.4vh;
+	font-effect: outline(3px #000018);
+}
+
+pane.list key {
+	text-align: center;
+}
+
+.section-heading {
+	display: block;
+	margin: 0.6vh 0 0.4vh 2vh;
+	font-size: 3vh;
+	color: #5C8CFF;
+}
+
+.section-heading.spaced {
+	margin-top: 2vh;
+}
+
+.readout {
+	display: block;
+	padding: 0.8vh 2vh 0 2vh;
+	font-size: 2.2vh;
+	color: #9CC4FF;
+	text-transform: none;
+}
+
+#about p {
+	text-align: center;
+	margin: 1vh 0;
+	word-break: break-word;
+	text-transform: none;
+	color: #FFFFFF;
+}
+
+#update_details {
+	white-space: pre-line;
+}
+
+#row_help {
+	height: 4.2vh;
+	font-size: 2.6vh;
+	white-space: nowrap;
+	text-transform: none;
+	color: #FFFFFF;
+}
+
+.keys {
+	font-size: 2.4vh;
+	color: #9CC4FF;
+	text-transform: none;
+}
+
+glyph {
+	margin: 0 0.15em 0 0.7em;
+	font-family: PromptFont;
+	font-weight: normal;
+	font-size: 1.25em;
+	color: #FFFFFF;
+	font-effect: none;
+}
+
+scrollbarvertical {
+	width: 1vh;
+}
+
+scrollbarvertical slidertrack {
+	background-color: rgba(255, 255, 255, 12%);
+}
+
+scrollbarvertical sliderbar {
+	width: 1vh;
+	min-height: 4vh;
+	background-color: #5C8CFF;
+}
+
+scrollbarvertical sliderarrowdec,
+scrollbarvertical sliderarrowinc {
+	height: 0;
+}

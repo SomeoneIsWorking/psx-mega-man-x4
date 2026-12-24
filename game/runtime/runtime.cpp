@@ -16,11 +16,12 @@
 #include "hud_overrides.h"
 #include "layer_objects.h"
 #include "lives.h"
+#include "megamanx4_menu_skin.h"
 #include "menu_backdrop.h"
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "native_overrides.h"
-#include "options_page.h"
+#include "options_menu.h"
 #include "pad_layout.h"
 #include "quick_transitions.h"
 #include "runtime/session.h"
@@ -106,7 +107,7 @@ void Runtime::registerOverrides(Game &game) {
   auto_charge::registerOverrides(game.core);
   lives::registerOverrides(game.core);
   void_out::registerOverrides(game.core);
-  options_page::registerOverrides(game.core);
+  options_menu::registerOverrides(game.core);
   saves_page::registerOverrides(game.core);
   title_menu::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);
@@ -143,6 +144,14 @@ void Runtime::deliverPad(Core &core, const psx::input::PadDelivery &delivery) {
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
   return x4::titleIntSettings();
+}
+
+bool Runtime::offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long /*value*/) const {
+  return setting.var != options_menu::buttonSetupRow().var || session(core).optionsMenu.offersButtonSetup(core);
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &megamanx4_menu::skin;
 }
 
 std::uint32_t Runtime::padPorts() const {

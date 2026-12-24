@@ -1,7 +1,9 @@
 #include "enhancements.h"
 
 #include "enhancement_gate.h"
+#include "game_options.h"
 #include "infinite_lives.h"
+#include "options_menu.h"
 
 #include <array>
 
@@ -39,7 +41,7 @@ const psx::config::Registration kRegistration{cv_widescreen,
 constexpr psx::config::SteppedRange kSwitch{.min = 0, .max = 1, .step = 1};
 const std::array<const char *, 2> kSwitchLabels{"Off", "On"};
 const std::array<const char *, 3> kAutoChargeLabels{"Off", "X-Buster", "All weapons"};
-const std::array<psx::game::TitleIntSetting, 8> kTitleIntSettings{{
+const std::array<psx::game::TitleIntSetting, 10> kTitleIntSettings{{
     {.id = "coop",
      .label = "Co-op (Start on pad 2)",
      .unit = "",
@@ -83,6 +85,8 @@ const std::array<psx::game::TitleIntSetting, 8> kTitleIntSettings{{
      .var = &cv_calm_webs,
      .range = kSwitch,
      .labels = kSwitchLabels},
+    game_options::speakersSetting(),
+    options_menu::buttonSetupRow(),
 }};
 
 } // namespace

@@ -63,6 +63,14 @@ no row runs on the framework alone.
 | 3 | psxport F-SAVE.2 | `game/save/stage_autosave.cpp:titleMenuInit`/`continueInit` — the title opens on CONTINUE and loads the newest save through the retail step `0x8001EE08` |
 | 4 | psxport F-SAVE.2 | `game/ui/saves_page.cpp:loadFrame`/`saveFrame` — the list of saves over `game/save/saved_games.cpp`; `game/ui/title_menu.cpp` — LOAD GAME |
 
+## F-OPTION
+
+| hop | joins | owner |
+|---|---|---|
+| 1 | — | `game/ui/options_menu.cpp:OptionsMenu::titleInput`/`pauseOption` — OPTION opens psxport's menu with the title's own document (`assets/menu/`, `x4::Runtime::menuSkin`) over the title menu and the pause menu |
+| 2 | — | `game/ui/game_options.cpp:onFieldStart` — the game's speakers (`0x80171EA9`) and button map (`0x800EE430`) follow the settings file before each frame |
+| 3 | — | `game/ui/options_menu.cpp:OptionsMenu::enterButtonSetup`/`leaveButtonSetup` — the retail button configuration `0x8002A41C` from the menu's Button setup row, and back onto it |
+
 ## F-DEBUG
 
 | hop | joins | owner |

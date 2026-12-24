@@ -24,6 +24,8 @@ public:
   // Two with co-op on: pad 2 joins and drives player 2.
   std::uint32_t padPorts() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
+  bool offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long value) const override;
+  const psx::ui::MenuSkin *menuSkin() const override;
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;
   std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
   const psx::present::OutlineGlyphs *outlineGlyphs(Core &core) const override;
