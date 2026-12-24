@@ -15,7 +15,7 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Pits and spikes void out.** An option: a pit, spikes or a crushing wall costs some health and puts you back
   on safe ground nearby, instead of costing a life.
 - **Infinite lives.** An option: dying never uses up a life, so there is no game over.
-- **More options in the pause menu:** X charges by himself, faster menu fades and doors, a quieter charge, calmer flicker.
+- **More options:** X charges by himself, faster menu fades and doors, a quieter charge, calmer flicker.
 - **Your controller's buttons.** The game's button pictures match your controller or keyboard.
 - **Quick save and quick load** in play, with F5 and F9.
 - **No waiting for the disc.** The game's own loading waits are cut short.
@@ -46,8 +46,9 @@ different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller, the keyboard or a touch screen. Esc opens the port's own menu, with the picture settings and the
-options above; F11 switches full screen. Every key and button can be changed in that menu, under Controls.
+Play with a controller, the keyboard or a touch screen. OPTION, on the title and in the pause menu, opens the port's
+own menu, and so does Esc at any time. It holds the options above, the picture settings and the saves. F11 switches
+full screen. Every key and button can be changed in that menu, under Controls.
 
 | Action | Keyboard | Controller |
 |---|---|---|
@@ -63,6 +64,12 @@ options above; F11 switches full screen. Every key and button can be changed in 
 | Quick save, quick load | F5, F9 | None until you set one |
 | Back | Backspace | Y |
 
+Hold Dash nearly all the time, as in the original: a jump during a dash goes further, off a wall too.
+
+On a touch screen: a stick on the left; Jump, Dash Jump, Dash and Attack on the right. Dash Jump presses both, for the
+far jump with one thumb. The special weapon, weapon change and giga attack show only when you can use them. The
+buttons come at the first touch, stand clear of the gauges on a wide phone, and can be moved and resized in the menu.
+
 [docs/controls.md](docs/controls.md) says why they are where they are.
 
 ## Screenshots
@@ -72,13 +79,16 @@ options above; F11 switches full screen. Every key and button can be changed in 
 
 ## Known problems
 
-In v0.3.3, the current release:
+In v0.4.0, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
-- The options on the title screen are still the original's; the port's own are behind OPTION in the pause menu.
+- The original's button setup screen is gone. If you had swapped buttons there, they are back to normal; set them again under
+  Controls.
+- The life bar in the pause menu was once drawn as a thin green line. It was not seen again.
 - Zero's sprite can look wrongly put together.
 - Two-player play has not been tried in boss fights, the second player has no sounds of their own, and
   Zero as the second player swings a saber in the wrong colours.
+- The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
