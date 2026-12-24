@@ -29,6 +29,7 @@ no row runs on the framework alone.
 | 2 | psxport F-INPUT.1 | `game/input/sequence_skip_overrides.cpp:registerOverrides` — Start held in any dialogue raises the guest's Cross edge; Start on the weapon get or the boss presentation enters its closing step; `game/input/sequence_skip.cpp:SequenceSkip::skipBossIntro` — Start during a boss music count ends the count and the gauge fill |
 | 3 | psxport F-INPUT.1 | `game/runtime/runtime.cpp:x4::Runtime::padPorts` — two controller ports while `PSXPORT_X4_COOP` is on; the second controller (or `p2` on the control channel's pad verbs) is port 2 |
 | 4 | — | `game/coop/coop.cpp:x4::coop::Coop::tick` — a pad-2 Start edge (`0x80166D54`) joins or leaves player 2; player 2's pass, draw, hit retries and the midpoint camera (`docs/plans/0046-drop-in-co-op.md`) |
+| 5 | psxport F-INPUT.1 | `game/runtime/controls.cpp:x4::keyLayout`/`touchLayout` — the actions on keyboard, controller and touch screen (`docs/controls.md`) |
 
 ## F-CD
 
@@ -68,8 +69,7 @@ no row runs on the framework alone.
 | hop | joins | owner |
 |---|---|---|
 | 1 | — | `game/ui/options_menu.cpp:OptionsMenu::titleInput`/`pauseOption` — OPTION opens psxport's menu with the title's own document (`assets/menu/`, `x4::Runtime::menuSkin`) over the title menu and the pause menu |
-| 2 | — | `game/ui/game_options.cpp:onFieldStart` — the game's speakers (`0x80171EA9`) and button map (`0x800EE430`) follow the settings file before each frame |
-| 3 | — | `game/ui/options_menu.cpp:OptionsMenu::enterButtonSetup`/`leaveButtonSetup` — the retail button configuration `0x8002A41C` from the menu's Button setup row, and back onto it |
+| 2 | — | `game/ui/game_options.cpp:onFieldStart` — the game's speakers (`0x80171EA9`) follow the settings file before each frame, and its button map (`0x800EE430`) stays at retail's |
 
 ## F-DEBUG
 

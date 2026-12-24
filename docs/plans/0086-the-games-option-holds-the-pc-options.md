@@ -32,18 +32,13 @@ settings. That page goes, so a setting has one home.
 | retail row | here |
 |---|---|
 | stereo or monaural | Sound: Speakers. Saved. Retail writes it into a save and never reads it back |
-| the button configuration | Controls: Button setup opens the game's own screen, which takes a button by pressing it; it closes back onto that row |
+| the button configuration | the Controls page, for keyboard, controller and touch (plan 0087); the first form of this plan opened the game's own screen from a Button setup row |
 | EXIT | Return |
 
 The game has no volumes, no screen position and no vibration setting.
 
-`game_options` gives the game what differs before each frame. The buttons are kept in the settings file too
-(`PSXPORT_X4_BUTTONS`), whatever a loaded save holds. A player whose settings file does not have them yet keeps what the
-first loaded save has; the same goes for monaural sound.
-
-A title-owned row that leads somewhere does not exist in psxport's menu, so Button setup is a setting of two values that
-is not saved and shows none (`options_menu::buttonSetupRow`). The row shows only where the game can open its screen: from
-the title menu's or the pause menu's OPTION, not from Esc during play.
+`game_options` gives the game what differs before each frame. A player whose settings file does not have the speakers yet
+keeps what the first loaded save has. The game's button map stays at retail's.
 
 ## The look
 

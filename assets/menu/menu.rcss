@@ -141,11 +141,6 @@ select-button:focus value {
 	color: #FFB030;
 }
 
-/* It opens a screen and has no value to step. */
-select-button.leads:focus value {
-	decorator: none;
-}
-
 /* A page of plain choices. */
 pane.list select-button {
 	height: 7.4vh;

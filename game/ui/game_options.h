@@ -14,8 +14,8 @@ namespace x4::game_options {
 // PSXPORT_X4_SPEAKERS: 0 stereo, 1 mono.
 [[nodiscard]] psx::game::TitleIntSetting speakersSetting();
 
-// Before a frame's guest work: gives the game the speakers and the buttons where its own differ, and keeps the buttons
-// the player gives in the retail configuration (PSXPORT_X4_BUTTONS).
+// Before a frame's guest work: gives the game the speakers where its own differ, and holds its button map at retail's,
+// so an action of runtime/controls.h is what its name says; the player changes the keys and buttons there.
 void onFieldStart(Core &core);
 
 } // namespace x4::game_options

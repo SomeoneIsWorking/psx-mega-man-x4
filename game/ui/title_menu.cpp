@@ -54,7 +54,7 @@ void menuInput(Core *core) {
   const std::uint32_t title = c.r[kArg0];
   const std::uint32_t link = c.r[31];
   const std::uint16_t pressed = c.mem_r16(guest::kPadPressedP1);
-  if (session(c).optionsMenu.titleInput(c, title)) {
+  if (options_menu::OptionsMenu::titleInput(c, title)) {
     c.r[31] = link;
     return;
   }
@@ -69,8 +69,8 @@ void menuInput(Core *core) {
   c.r[31] = link;
 }
 
-// OPTION is only taken for the button configuration, from the port's menu. GAME START never returns: the guest opens
-// the next task and closes this one, so its turn ends inside the original.
+// GAME START never returns: the guest opens the next task and closes this one, so its turn ends inside the original.
+// OPTION never gets here (OptionsMenu).
 void menuChosen(Core *core) {
   Core &c = *core;
   const std::uint32_t title = c.r[kArg0];
@@ -78,20 +78,13 @@ void menuChosen(Core *core) {
   if (c.mem_r8(kFading) == 0 && row != kStartRow) {
     session(c).titleMenu.keepPicture(c);
   }
-  if (row != kLoadRow && row != kOptionRow) {
+  if (row != kLoadRow) {
     psx::cpu::callOriginalOrPropagate(c, kMenuChosen);
     return;
   }
-  if (c.mem_r8(kFading) != 0) {
-    return;
-  }
-  if (row == kLoadRow) {
+  if (c.mem_r8(kFading) == 0) {
     c.mem_w32(title, kCardMenuState);
-    return;
   }
-  const std::uint32_t link = c.r[31];
-  options_menu::OptionsMenu::enterButtonSetup(c, title);
-  c.r[31] = link;
 }
 
 // OPTION makes room for LOAD GAME, and the line that names the buttons under the rows goes.

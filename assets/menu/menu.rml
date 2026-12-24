@@ -56,7 +56,6 @@
 			</pane>
 
 			<pane id="controls" title="Controls">
-				<select-button adjust="title:button_setup" class="leads" help="Opens the game's own screen: pick an action, press its button."><key>Button setup</key><value></value></select-button>
 				<select-button toggle="touch_controls" help="Shows buttons on a touch screen."><key>Touch controls</key><value></value></select-button>
 				<div id="key_bindings"></div>
 			</pane>

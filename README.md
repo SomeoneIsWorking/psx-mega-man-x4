@@ -45,15 +45,22 @@ different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
-above; F11 switches full screen.
+Play with a controller, the keyboard or a touch screen. Esc opens the port's own menu, with the picture settings and the
+options above; F11 switches full screen. Every key and button can be changed in that menu, under Controls.
 
-| PlayStation button | Key |
-|---|---|
-| D-pad | Arrow keys or W A S D |
-| Cross, Circle, Square, Triangle | K, L, J, I |
-| L1, R1, L2, R2 | Q, E, 1, 3 |
-| Start, Select | Enter, Right Shift or Tab |
+| Action | Keyboard | Controller |
+|---|---|---|
+| Move | W A S D or arrow keys | Left stick or d-pad |
+| Jump, Confirm | Space, K or Z | A |
+| Attack, hold to charge | J or X | X |
+| Dash | Left Shift, L or C | B or left trigger |
+| Special Weapon | I or V | Y |
+| Giga Attack | U or F | Right trigger |
+| Previous, Next Weapon | Q, E | Bumpers |
+| Pause, Skip | Enter or P | Menu |
+| Back | Backspace | Y |
+
+[docs/controls.md](docs/controls.md) says why they are where they are.
 
 ## Screenshots
 

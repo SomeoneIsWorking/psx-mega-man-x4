@@ -18,6 +18,7 @@ set(X4_TITLE_DIRS
 )
 
 set(SEAM_SRC
+  game/runtime/controls.cpp
   game/runtime/runtime.cpp
   game/runtime/session.cpp
   game/runtime/title_state.cpp

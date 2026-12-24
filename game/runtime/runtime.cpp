@@ -24,6 +24,7 @@
 #include "options_menu.h"
 #include "pad_layout.h"
 #include "quick_transitions.h"
+#include "runtime/controls.h"
 #include "runtime/session.h"
 #include "sequence_skip_overrides.h"
 #include "stage_autosave.h"
@@ -146,8 +147,12 @@ std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
   return x4::titleIntSettings();
 }
 
-bool Runtime::offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long /*value*/) const {
-  return setting.var != options_menu::buttonSetupRow().var || session(core).optionsMenu.offersButtonSetup(core);
+psx::input::KeyLayout Runtime::keyLayout() const {
+  return x4::keyLayout();
+}
+
+psx::input::TouchLayout Runtime::touchLayout() const {
+  return x4::touchLayout();
 }
 
 const psx::ui::MenuSkin *Runtime::menuSkin() const {

@@ -21,10 +21,11 @@ public:
   std::unique_ptr<psx::game::TitleSessionState> createSession(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
+  psx::input::KeyLayout keyLayout() const override;
+  psx::input::TouchLayout touchLayout() const override;
   // Two with co-op on: pad 2 joins and drives player 2.
   std::uint32_t padPorts() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
-  bool offersTitleSettingValue(Core &core, const psx::game::TitleIntSetting &setting, long value) const override;
   const psx::ui::MenuSkin *menuSkin() const override;
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;
   std::span<const psx::present::OutlineFont> outlineFonts(Core &core) const override;
