@@ -57,10 +57,10 @@ enum Touch : std::uint8_t {
 };
 
 constexpr std::array<TouchButton, Touch::Count> kTouch{{
-    {"dash_jump", "power1", kButtonCross | kButtonCircle, TouchCorner::BottomRight, 0.68F, 0.8F, 1.35F},
+    {"dash_jump", "dash_jump", kButtonCross | kButtonCircle, TouchCorner::BottomRight, 0.68F, 0.8F, 1.35F},
     {"jump", "jump", kButtonCross, TouchCorner::BottomRight, 1.93F, 0.65F, 1.15F},
     {"attack", "fire", kButtonSquare, TouchCorner::BottomRight, 1.9F, 1.85F, 1.2F},
-    {"dash", "turbo", kButtonCircle, TouchCorner::BottomRight, 0.65F, 2.1F, 1.15F},
+    {"dash", "dash", kButtonCircle, TouchCorner::BottomRight, 0.65F, 2.1F, 1.15F},
     {"special_weapon", "powers", kButtonTriangle, TouchCorner::BottomRight, 1.75F, 3.0F, 1.0F},
     {"giga_attack", "power4", kButtonR2, TouchCorner::BottomRight, 0.55F, 3.2F, 0.9F},
     {"next_weapon", "swap", kButtonR1, TouchCorner::TopRight, 1.6F, 0.4F, 0.8F},
