@@ -122,12 +122,18 @@ psx::present::HorizontalMargins WidescreenController::clearMargins(Core &core) c
   return {std::min(drawn.left, clear.left), std::min(drawn.right, clear.right)};
 }
 
+psx::present::HorizontalMargins WidescreenController::gaugeMargins(Core &core) const {
+  const psx::present::HorizontalMargins clear = clearMargins(core);
+  const psx::present::HorizontalMargins gauges = psx::present::hudMargins(core, psx::present::HudRow::Top);
+  return {std::min(clear.left, gauges.left), std::min(clear.right, gauges.right)};
+}
+
 void WidescreenController::veilBars(Core &core, std::uint32_t root) const {
   const view_bounds::View view = pictured(core);
   if (!plan_.widescreen() || (view.left.level == 0 && view.right.level == 0)) {
     return;
   }
-  // The table's last packet, so the veil is drawn over everything, the HUD included (it hugs clearMargins).
+  // The table's last packet, so the veil is drawn over everything, the HUD included (it stands inside clearMargins).
   std::uint32_t last = root;
   for (std::uint32_t next = core.mem_r32(last) & psx::gpu::kOtNextAddressMask; next != psx::gpu::kOtNextAddressMask;
        next = core.mem_r32(last) & psx::gpu::kOtNextAddressMask) {

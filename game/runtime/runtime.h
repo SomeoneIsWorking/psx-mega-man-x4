@@ -23,6 +23,7 @@ public:
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
   psx::input::KeyLayout keyLayout() const override;
   psx::input::TouchLayout touchLayout() const override;
+  std::uint32_t touchButtonsShown(Core &core) const override;
   // Two with co-op on: pad 2 joins and drives player 2.
   std::uint32_t padPorts() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
@@ -36,6 +37,10 @@ public:
   psx::state::NativeStatePort *nativeState(Core &core) const override;
   void reportRun(Core &core) const override;
   const psx::game::HostIdentity *hostIdentity() const override;
+  bool quickSaves() const override {
+    return true;
+  }
+  bool quickSaveReady(Core &core) const override;
   bool autosaves() const override {
     return true;
   }

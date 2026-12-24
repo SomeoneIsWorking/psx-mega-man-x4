@@ -10,7 +10,8 @@ X or Zero runs through a stage seen from the side. He jumps, clings to walls, da
 
 - **All the time:** run, jump and attack. X holds the attack to charge it while he runs, jumps and dashes, so the finger on it must be
   free of the ones on jump and dash.
-- **Very often:** dash, on the ground, off a wall together with jump, and in the air. A dash lasts while the button is held.
+- **Very often:** dash, on the ground, off a wall together with jump, and in the air. A dash lasts while the button is held, and a jump
+  out of it is a dash jump.
 - **Now and then:** the special weapon (X) or learned move (Zero), and changing the weapon before a boss.
 - **Seldom:** the giga attack, once its meter is full; pause.
 
@@ -18,7 +19,7 @@ X or Zero runs through a stage seen from the side. He jumps, clings to walls, da
 |---|---|---|---|
 | Jump, Confirm | Cross | held for height | running, dash, attack |
 | Attack, Charge | Square | X: tapped or held and let go; Zero: tapped | everything |
-| Dash | Circle | held for length | jump, attack |
+| Dash | Circle | held, most of the time | jump, attack |
 | Special Weapon | Triangle | tapped, or held to charge once X has the arm for it | jump |
 | Giga Attack | R2 | tapped | - |
 | Next, Previous Weapon | R1, L1 | tapped | running |
@@ -39,20 +40,32 @@ The camera follows by itself. Menus use the directions, Cross or Start to choose
 | Previous, Next Weapon | Q, E | either side of W |
 | Pause, Skip | Enter, P | |
 | Back | Backspace | |
+| Speed Up | Tab, the key left of 1 | held, or on and off if the options say so |
+| Quick Save, Quick Load | F5, F9 | apart from the game's own saves; also on the menu's Saves page |
 
 Z, X, C and V are for a hand on the arrows. J, K, L, I, Q and E are where versions before had them.
 
 ## Controller
 
-A jumps, X attacks, B dashes, Y is the special weapon, the bumpers change the weapon and Menu pauses, as on the original. **The left
-trigger dashes too**, so the right thumb can hold a charge and jump during a dash. The right trigger is the giga attack, where R2 was.
-The original did nothing with L2 and Select.
+A jumps, X attacks, Y is the special weapon and Menu pauses, as on the original. **The right bumper dashes**, and so does B: a player holds the
+dash nearly all the time, because a jump out of a dash goes further, and lets go only for the small wall jumps that climb faster. The
+forefinger holds it while the thumb jumps, attacks and charges. What stood there moves: the triggers change the weapon, left for the previous and
+right for the next, and the left bumper is the giga attack. The original did nothing with L2 and Select.
 
 ## Touch screen
 
-A stick stands where the left thumb lands. Around the right thumb: Jump and Attack, large and side by side; Dash above Jump; Special Weapon above Attack; Next Weapon and the Giga Attack further in, small. Previous
-Weapon is left out: Next goes round to it. A finger holds one button, so jumping with a held charge takes the forefinger too; the option
-"X charges by himself" spares it. Pause and the port's menu are in the top right corner.
+A stick stands where the left thumb lands. Around the right thumb: **Dash Jump**, the largest, which presses both, with the small Jump
+beside it for climbing walls; Attack above Jump and Dash above Dash Jump. A button shows only while it does something:
+
+- Special Weapon, above Attack, while a weapon other than the X-Buster is chosen, or once Zero has learned a move;
+- Next Weapon, beside Pause, once X has a weapon to change to (it goes round to the ones before);
+- the Giga Attack, when X has the body part and its meter is full.
+
+Outside a stage and in the pause menu, Confirm and Back stand where Dash Jump and Jump were. A finger holds one button, so jumping with a
+held charge takes the forefinger too; the option "X charges by himself" spares it.
+
+The controls stand in the margins beside the 4:3 picture of a wide phone, and the game's gauges stay at their 4:3 place while the controls
+show, so neither covers the other.
 
 ## The game's own button setup
 
@@ -68,4 +81,5 @@ With co-op on, the second player needs a second controller, which works as the f
 ## The game's prompts
 
 Prompts for Jump, Attack, Dash and the rest follow the device in use and show the first key of the action. Triangle is both Back and
-Special Weapon; the game shows it only in menus, so it reads Backspace.
+Special Weapon; the game shows it only in menus, so it reads Backspace. All eight button pictures
+are letters of the game's own font, so there are no others.

@@ -40,8 +40,11 @@ public:
   // The drawn columns each side of the frame being drawn that lie inside the camera's bounds, where retail would
   // place and keep objects.
   psx::present::HorizontalMargins roomMargins(Core &core) const;
-  // The columns each side of the frame being drawn that no fading bar veils, where its HUD hugs the edges.
+  // The columns each side of the frame being drawn that no fading bar veils.
   psx::present::HorizontalMargins clearMargins(Core &core) const;
+  // How far the HUD stands out from its 4:3 place: to those edges, but only at the left while the touch controls show.
+  // The life and weapon bars there end above the stick; a boss's bar at the right would lie under the buttons.
+  psx::present::HorizontalMargins gaugeMargins(Core &core) const;
   // The frame's ordering table at `root` is about to go to the GPU: a fading bar is drawn over it.
   void veilBars(Core &core, std::uint32_t root) const;
   // The camera layers moved (after FUN_800281E8): the view of the frame now being drawn.

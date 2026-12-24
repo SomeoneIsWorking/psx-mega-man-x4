@@ -20,6 +20,10 @@ public:
   void loadFrame(Core &core, std::uint32_t title);
   // One frame of saving, `engine` the engine object in the card menu's state.
   void saveFrame(Core &core, std::uint32_t engine);
+  // The list stands over the game's card menu, which knows nothing of it.
+  [[nodiscard]] bool isOpen() const {
+    return step_ != Step::Closed;
+  }
 
 private:
   enum class Step : std::uint8_t { Closed, List, Replace, Told, Loading, Leaving };

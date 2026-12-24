@@ -4,9 +4,15 @@
 #include "key_layout.h"
 #include "touch_layout.h"
 
+#include <cstdint>
+
+class Core;
+
 namespace x4 {
 
 psx::input::KeyLayout keyLayout();
 psx::input::TouchLayout touchLayout();
+// Its buttons that mean something now: menus or a stage, and what the player carries.
+std::uint32_t touchButtonsShown(Core &core);
 
 } // namespace x4

@@ -1,10 +1,14 @@
 #include "runtime/controls.h"
 
+#include "core.h"
+#include "debug/stage_warp.h"
 #include "host_input.h"
+#include "title/player_object.h"
 
 #include <SDL3/SDL_scancode.h>
 
 #include <array>
+#include <cstdint>
 
 namespace x4 {
 namespace {
@@ -23,11 +27,11 @@ constexpr std::array kLayout{
                "Dash",
                kButtonCircle,
                {SDL_SCANCODE_LSHIFT, SDL_SCANCODE_L, SDL_SCANCODE_C},
-               {kPadEast, kPadLeftTrigger}},
+               {kPadRightShoulder, kPadEast}},
     KeyBinding{"special_weapon", "Special Weapon", kButtonTriangle, {SDL_SCANCODE_I, SDL_SCANCODE_V}, {kPadNorth}},
-    KeyBinding{"giga_attack", "Giga Attack", kButtonR2, {SDL_SCANCODE_U, SDL_SCANCODE_F}, {kPadRightTrigger}},
-    KeyBinding{"next_weapon", "Next Weapon", kButtonR1, {SDL_SCANCODE_E}, {kPadRightShoulder}},
-    KeyBinding{"previous_weapon", "Previous Weapon", kButtonL1, {SDL_SCANCODE_Q}, {kPadLeftShoulder}},
+    KeyBinding{"giga_attack", "Giga Attack", kButtonR2, {SDL_SCANCODE_U, SDL_SCANCODE_F}, {kPadLeftShoulder}},
+    KeyBinding{"next_weapon", "Next Weapon", kButtonR1, {SDL_SCANCODE_E}, {kPadRightTrigger}},
+    KeyBinding{"previous_weapon", "Previous Weapon", kButtonL1, {SDL_SCANCODE_Q}, {kPadLeftTrigger}},
     KeyBinding{"pause",
                "Pause, Skip",
                kButtonStart,
@@ -35,16 +39,47 @@ constexpr std::array kLayout{
                {kPadStart}},
 };
 
-// Jump and Attack side by side under the thumb, Dash and Special Weapon above them.
-constexpr std::array kTouch{
-    TouchButton{"jump", "jump", kButtonCross, TouchCorner::BottomRight, 1.0F, 1.1F, 1.5F},
-    TouchButton{"attack", "fire", kButtonSquare, TouchCorner::BottomRight, 2.6F, 0.95F, 1.4F},
-    TouchButton{"dash", "turbo", kButtonCircle, TouchCorner::BottomRight, 0.85F, 2.6F, 1.2F},
-    TouchButton{"special_weapon", "powers", kButtonTriangle, TouchCorner::BottomRight, 2.2F, 2.35F, 1.1F},
-    TouchButton{"next_weapon", "swap", kButtonR1, TouchCorner::BottomRight, 3.45F, 2.15F, 0.9F},
-    TouchButton{"giga_attack", "power4", kButtonR2, TouchCorner::BottomRight, 4.0F, 0.75F, 0.95F},
-    TouchButton{"pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F},
+// Jump and Dash Jump side by side under the thumb: one finger holds one button, and the dash held into a jump is what a
+// jump mostly is. Next Weapon and the Giga Attack come up once he has them, and Confirm and Back take the first places
+// outside a stage. All stand in the margin beside the 4:3 picture of a 20:9 phone, 2.5 units wide, where no gauge is.
+enum Touch : std::uint8_t {
+  DashJump,
+  Jump,
+  Attack,
+  Dash,
+  SpecialWeapon,
+  GigaAttack,
+  NextWeapon,
+  Pause,
+  Confirm,
+  Back,
+  Count
 };
+
+constexpr std::array<TouchButton, Touch::Count> kTouch{{
+    {"dash_jump", "power1", kButtonCross | kButtonCircle, TouchCorner::BottomRight, 0.68F, 0.8F, 1.35F},
+    {"jump", "jump", kButtonCross, TouchCorner::BottomRight, 1.93F, 0.65F, 1.15F},
+    {"attack", "fire", kButtonSquare, TouchCorner::BottomRight, 1.9F, 1.85F, 1.2F},
+    {"dash", "turbo", kButtonCircle, TouchCorner::BottomRight, 0.65F, 2.1F, 1.15F},
+    {"special_weapon", "powers", kButtonTriangle, TouchCorner::BottomRight, 1.75F, 3.0F, 1.0F},
+    {"giga_attack", "power4", kButtonR2, TouchCorner::BottomRight, 0.55F, 3.2F, 0.9F},
+    {"next_weapon", "swap", kButtonR1, TouchCorner::TopRight, 1.6F, 0.4F, 0.8F},
+    {"pause", "pause", kButtonStart, TouchCorner::TopRight, 0.4F, 0.4F, 0.8F},
+    {"confirm", "confirm", kButtonCross, TouchCorner::BottomRight, 0.68F, 0.8F, 1.35F},
+    {"back", "back", kButtonTriangle, TouchCorner::BottomRight, 1.93F, 0.65F, 1.15F},
+}};
+
+constexpr std::uint32_t bit(Touch button) {
+  return 1u << button;
+}
+
+// PlayerObj, beside what auto_charge.cpp reads.
+constexpr std::uint32_t kWeapon = 0x93u;      // 0 the X-Buster
+constexpr std::uint32_t kArmour = 0xA7u;      // bit 1 the body part, which has the giga attack
+constexpr std::uint32_t kGigaEnergy = 0xA8u;  // the giga attack's meter
+constexpr std::uint32_t kBossWeapons = 0xB9u; // a bit for each boss beaten
+constexpr std::uint8_t kBodyPart = 2;
+constexpr std::uint8_t kGigaFull = 0x30;
 
 } // namespace
 
@@ -54,6 +89,28 @@ psx::input::KeyLayout keyLayout() {
 
 psx::input::TouchLayout touchLayout() {
   return {.buttons = kTouch};
+}
+
+std::uint32_t touchButtonsShown(Core &core) {
+  const std::uint32_t engine = StageWarp::kEngine;
+  if (core.mem_r8(engine + StageWarp::kStateOffset) != StageWarp::kInStage ||
+      core.mem_r8(engine + StageWarp::kSubStateOffset) == StageWarp::kPauseMenu) {
+    return bit(Confirm) | bit(Back) | bit(Pause);
+  }
+  std::uint32_t shown = bit(DashJump) | bit(Jump) | bit(Attack) | bit(Dash) | bit(Pause);
+  const std::uint32_t player = guest::kPlayerAddress;
+  const bool zero = core.mem_r8(player + guest::PlayerOffsets::kCharacter) != 0;
+  const bool carries = core.mem_r8(player + kBossWeapons) != 0;
+  if (zero ? carries : core.mem_r8(player + kWeapon) != 0) {
+    shown |= bit(SpecialWeapon);
+  }
+  if (!zero && carries) {
+    shown |= bit(NextWeapon);
+  }
+  if (!zero && (core.mem_r8(player + kArmour) & kBodyPart) != 0 && core.mem_r8(player + kGigaEnergy) == kGigaFull) {
+    shown |= bit(GigaAttack);
+  }
+  return shown;
 }
 
 } // namespace x4

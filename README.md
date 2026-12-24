@@ -17,6 +17,7 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Infinite lives.** An option: dying never uses up a life, so there is no game over.
 - **More options in the pause menu:** X charges by himself, faster menu fades and doors, a quieter charge, calmer flicker.
 - **Your controller's buttons.** The game's button pictures match your controller or keyboard.
+- **Quick save and quick load** in play, with F5 and F9.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 
 ## What you need
@@ -53,11 +54,13 @@ options above; F11 switches full screen. Every key and button can be changed in 
 | Move | W A S D or arrow keys | Left stick or d-pad |
 | Jump, Confirm | Space, K or Z | A |
 | Attack, hold to charge | J or X | X |
-| Dash | Left Shift, L or C | B or left trigger |
+| Dash | Left Shift, L or C | Right bumper or B |
 | Special Weapon | I or V | Y |
-| Giga Attack | U or F | Right trigger |
-| Previous, Next Weapon | Q, E | Bumpers |
+| Giga Attack | U or F | Left bumper |
+| Previous, Next Weapon | Q, E | Triggers |
 | Pause, Skip | Enter or P | Menu |
+| Speed the game up | Tab, or the key left of 1, held | None until you set one |
+| Quick save, quick load | F5, F9 | None until you set one |
 | Back | Backspace | Y |
 
 [docs/controls.md](docs/controls.md) says why they are where they are.

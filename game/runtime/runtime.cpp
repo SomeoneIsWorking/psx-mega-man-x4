@@ -135,6 +135,10 @@ std::unique_ptr<psx::game::FrameDriver> Runtime::createFrameDriver(Game &game) {
                                               state.stageWarp);
 }
 
+bool Runtime::quickSaveReady(Core &core) const {
+  return !session(core).savesPage.isOpen();
+}
+
 psx::state::NativeStatePort *Runtime::nativeState(Core &core) const {
   return &session(core).titleState;
 }
@@ -153,6 +157,10 @@ psx::input::KeyLayout Runtime::keyLayout() const {
 
 psx::input::TouchLayout Runtime::touchLayout() const {
   return x4::touchLayout();
+}
+
+std::uint32_t Runtime::touchButtonsShown(Core &core) const {
+  return x4::touchButtonsShown(core);
 }
 
 const psx::ui::MenuSkin *Runtime::menuSkin() const {
