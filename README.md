@@ -2,6 +2,10 @@
 
 Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps, as the original does.
 
+[![Watch the trailer](docs/media/trailer.jpg)](https://youtu.be/hSonNfb81h4)
+
+*[Watch the trailer](https://youtu.be/hSonNfb81h4) (36 seconds), or its [upright version](https://youtube.com/shorts/mPT3Xm1bg0g) for phones.*
+
 ![X on the opening highway stage, firing at a walking mechaniloid](docs/media/x-highway.jpg)
 
 ## What the port adds

@@ -1,0 +1,18 @@
+{
+ "scenes": [
+  "scratch/film/takes/end-coop.mov"
+ ],
+ "seconds": 5.4,
+ "font": "assets/menu/SairaExpanded.ttf",
+ "title": [
+  "Mega Man X4",
+  "Revamped"
+ ],
+ "colour": "#ffffff",
+ "edge": "#1657c8",
+ "lines": [
+  "Free for Windows, Linux and macOS",
+  "github.com/SomeoneIsWorking/psx-mega-man-x4",
+  "Needs your own PlayStation disc"
+ ]
+}
