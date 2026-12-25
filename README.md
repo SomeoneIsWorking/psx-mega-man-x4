@@ -61,7 +61,7 @@ full screen. Every key and button can be changed in that menu, under Controls.
 | Jump, Confirm | Space, K or Z | A |
 | Attack, hold to charge | J or X | X |
 | Dash | Left Shift, L or C | Right bumper or B |
-| Special Weapon | I or V | Y |
+| X-Buster beside a chosen weapon; learned move (Zero) | I or V | Y |
 | Giga Attack | U or F | Left bumper |
 | Previous, Next Weapon | Q, E | Triggers |
 | Pause, Skip | Enter or P | Menu |
@@ -72,7 +72,7 @@ full screen. Every key and button can be changed in that menu, under Controls.
 Hold Dash nearly all the time, as in the original: a jump during a dash goes further, off a wall too.
 
 On a touch screen: a stick on the left; Jump, Dash Jump, Dash and Attack on the right. Dash Jump presses both, for the
-far jump with one thumb. The special weapon, weapon change and giga attack show only when you can use them. The
+far jump with one thumb. The second attack, weapon change and giga attack show only when you can use them. The
 buttons come at the first touch, stand clear of the gauges on a wide phone, and can be moved and resized in the menu.
 
 [docs/controls.md](docs/controls.md) says why they are where they are.
@@ -89,10 +89,8 @@ In v0.4.1, the current release:
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - The original's button setup screen is gone. If you had swapped buttons there, they are back to normal; set them again under
   Controls.
-- The life bar in the pause menu was once drawn as a thin green line. It was not seen again.
-- Zero's sprite can look wrongly put together.
 - Two-player play has not been tried in boss fights, the second player has no sounds of their own, and
-  X as the second player has the X-Buster but none of the special weapons.
+  X as the second player cannot charge his special weapons, since Zero's game has no armor parts.
 - The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 

@@ -12,7 +12,7 @@ X or Zero runs through a stage seen from the side. He jumps, clings to walls, da
   free of the ones on jump and dash.
 - **Very often:** dash, on the ground, off a wall together with jump, and in the air. A dash lasts while the button is held, and a jump
   out of it is a dash jump.
-- **Now and then:** the special weapon (X) or learned move (Zero), and changing the weapon before a boss.
+- **Now and then:** the X-Buster while a special weapon is chosen (X) or a learned move (Zero), and changing the weapon before a boss.
 - **Seldom:** the giga attack, once its meter is full; pause.
 
 | action | button | held or tapped | with what |
@@ -20,7 +20,7 @@ X or Zero runs through a stage seen from the side. He jumps, clings to walls, da
 | Jump, Confirm | Cross | held for height | running, dash, attack |
 | Attack, Charge | Square | X: tapped or held and let go; Zero: tapped | everything |
 | Dash | Circle | held, most of the time | jump, attack |
-| Special Weapon | Triangle | tapped, or held to charge once X has the arm for it | jump |
+| X-Buster, Learned Move | Triangle | X: the buster while a special weapon is chosen, which Attack fires; Zero: a move he has learned | jump |
 | Giga Attack | R2 | tapped | - |
 | Next, Previous Weapon | R1, L1 | tapped | running |
 | Pause, Skip | Start | tapped; held to skip talk | - |
@@ -35,7 +35,7 @@ The camera follows by itself. Menus use the directions, Cross or Start to choose
 | Jump, Confirm | Space, K, Z | the thumb is free of every other action |
 | Attack, Charge | J, X | held by the forefinger while the thumb jumps |
 | Dash | Left Shift, L, C | the left little finger holds it beside W A S D; L lies next to K for a dash jump with one hand |
-| Special Weapon | I, V | above Jump and Attack |
+| X-Buster, Learned Move | I, V | above Jump and Attack |
 | Giga Attack | U, F | near, but not where a slip sets it off |
 | Previous, Next Weapon | Q, E | either side of W |
 | Pause, Skip | Enter, P | |
@@ -47,7 +47,7 @@ Z, X, C and V are for a hand on the arrows. J, K, L, I, Q and E are where versio
 
 ## Controller
 
-A jumps, X attacks, Y is the special weapon and Menu pauses, as on the original. **The right bumper dashes**, and so does B: a player holds the
+A jumps, X attacks, Y is the X-Buster beside a chosen special weapon, or a learned move, and Menu pauses, as on the original. **The right bumper dashes**, and so does B: a player holds the
 dash nearly all the time, because a jump out of a dash goes further, and lets go only for the small wall jumps that climb faster. The
 forefinger holds it while the thumb jumps, attacks and charges. What stood there moves: the triggers change the weapon, left for the previous and
 right for the next, and the left bumper is the giga attack. The original did nothing with L2 and Select.
@@ -57,7 +57,7 @@ right for the next, and the left bumper is the giga attack. The original did not
 A stick stands where the left thumb lands. Around the right thumb: **Dash Jump**, the largest, which presses both, with the small Jump
 beside it for climbing walls; Attack above Jump and Dash above Dash Jump. A button shows only while it does something:
 
-- Special Weapon, above Attack, while a weapon other than the X-Buster is chosen, or once Zero has learned a move;
+- X-Buster or learned move, above Attack, while a weapon other than the X-Buster is chosen, or once Zero has learned a move;
 - Next Weapon, beside Pause, once X has a weapon to change to (it goes round to the ones before);
 - the Giga Attack, when X has the body part and its meter is full.
 

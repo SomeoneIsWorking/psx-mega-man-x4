@@ -17,7 +17,8 @@ using namespace psx::input;
 
 // The game's own button map stays at retail's (game_options), so a button is always the action named here.
 // A prompt shows the first action of its button that has a key; the prompts stand in menus, so Back comes before
-// Special Weapon.
+// the buster. With a special weapon chosen Attack fires it and Triangle the X-Buster (0x80037104); for Zero Triangle is
+// a learned move.
 constexpr std::array kLayout{
     KeyBinding{"back", "Back", kButtonTriangle, {SDL_SCANCODE_BACKSPACE}, {}},
     KeyBinding{
@@ -28,7 +29,8 @@ constexpr std::array kLayout{
                kButtonCircle,
                {SDL_SCANCODE_LSHIFT, SDL_SCANCODE_L, SDL_SCANCODE_C},
                {kPadRightShoulder, kPadEast}},
-    KeyBinding{"special_weapon", "Special Weapon", kButtonTriangle, {SDL_SCANCODE_I, SDL_SCANCODE_V}, {kPadNorth}},
+    KeyBinding{
+        "special_weapon", "X-Buster, Learned Move", kButtonTriangle, {SDL_SCANCODE_I, SDL_SCANCODE_V}, {kPadNorth}},
     KeyBinding{"giga_attack", "Giga Attack", kButtonR2, {SDL_SCANCODE_U, SDL_SCANCODE_F}, {kPadLeftShoulder}},
     KeyBinding{"next_weapon", "Next Weapon", kButtonR1, {SDL_SCANCODE_E}, {kPadRightTrigger}},
     KeyBinding{"previous_weapon", "Previous Weapon", kButtonL1, {SDL_SCANCODE_Q}, {kPadLeftTrigger}},
