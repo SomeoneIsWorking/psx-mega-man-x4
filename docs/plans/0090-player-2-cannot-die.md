@@ -12,7 +12,8 @@ Asked for on 2026-12-25: a co-op setting that makes the second player immortal, 
 - A row beside Co-op under Options, Gameplay: "Player 2 cannot die", Off by default, kept with the settings, and changeable while playing.
 - A hit still gives player 2 the knockback and the flash, so it reads as a hit, but takes no life. Spikes, crushers and pits bring player 2 back
   beside player 1 instead of ending their game.
-- A small child falls behind: when player 2 is left off the screen, they come back beside player 1 as well, without a button.
+- A small child falls behind: player 2 already comes back beside player 1 after a second off the screen, and after dying (plan 0046), so what this adds is
+  no life bar to lose, no death scene and no wait.
 - Player 1 plays by the normal rules, so the game keeps its difficulty for the grown-up.
 - To decide while building: whether player 2's shots do full damage, and whether enemies may still aim at them.
 
