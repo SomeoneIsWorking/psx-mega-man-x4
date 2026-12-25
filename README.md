@@ -84,7 +84,7 @@ buttons come at the first touch, stand clear of the gauges on a wide phone, and 
 
 ## Known problems
 
-In v0.4.1, the current release:
+In v0.4.2, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - The original's button setup screen is gone. If you had swapped buttons there, they are back to normal; set them again under
