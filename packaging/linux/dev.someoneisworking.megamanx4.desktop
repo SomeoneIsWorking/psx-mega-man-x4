@@ -9,3 +9,4 @@ Terminal=false
 Categories=Game;ActionGame;
 Keywords=Mega Man;X4;PlayStation;Run and gun;Port;
 StartupNotify=true
+X-Psxport-Updates=true
