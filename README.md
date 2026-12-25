@@ -19,6 +19,7 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Your controller's buttons.** The game's button pictures match your controller or keyboard.
 - **Quick save and quick load** in play, with F5 and F9.
 - **No waiting for the disc.** The game's own loading waits are cut short.
+- **Updates itself.** The menu says when a newer version is out, and installs it when you ask. On Windows and Linux.
 
 ## What you need
 
@@ -79,7 +80,7 @@ buttons come at the first touch, stand clear of the gauges on a wide phone, and 
 
 ## Known problems
 
-In v0.4.0, the current release:
+In v0.4.1, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - The original's button setup screen is gone. If you had swapped buttons there, they are back to normal; set them again under
