@@ -1,7 +1,7 @@
 ---
 id: 89
 title: X's special weapons do not work out with two players
-status: open
+status: resolved
 symptom: X as player 2 has the X-Buster alone; X as player 1 may spoil Zero's picture when he uses a special weapon
 state_items: [S008]
 tags: [co-op, sprites]
@@ -18,5 +18,11 @@ Read in the code, not seen:
 - Player 2's own body is drawn from the same rows (`0x140,0x20`, 32 rows). With X as player 1, a weapon's pictures land on
   Zero's until Zero's next animation frame, and Zero's on the weapon's.
 
-Way out: player 2's body and the weapon pictures on rows of their own in page 5 (rows 64-175 hold player 2's tile copies, 98 at
-most), and for player 2 the body's header lent and `vram_rect::append` given the frame from the counterpart's body.
+Fix: player 2 is lent his own body's header and draws from rows of his own, X as player 2 keeps his weapons, each object's
+uploads go to the place of the hunter it belongs to, and the tile copies moved to places no stage uses
+(`game/coop/counterpart.*`, `coop.*`, `ui_tiles.*`, `game/render/vram_rect_queue.cpp`).
+
+Seen on 2026-12-25 at 1/0 with two players: all eight weapons fired by X as player 1 (tapped and charged) and as player 2
+(tapped), with both hunters drawn right. As player 2, X charges only the buster: Zero's game holds no arm part. The same run
+showed that Attack fires the chosen weapon and Triangle the X-Buster; the Controls label, `docs/controls.md` and the README
+had it the other way round and are corrected.

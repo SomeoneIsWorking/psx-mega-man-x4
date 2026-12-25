@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 class Core;
@@ -61,13 +62,14 @@ public:
   }
 
   // Exchanges the lent members and the palette rows with the resident ones in guest memory; two calls restore them. A
+  // body lends its header alone, the offsets of the player's and each weapon's graphics. A
   // member larger than the resident one stands at the end of the resident body, which no player 2 pass reads, with its
   // scratch word on it.
   void exchange(Core &core);
 
-  // Animation `index` of the blob the body's header word `table` names.
+  // Animation `index` of the graphics blob at byte `blob` of the counterpart's body, one its header names.
   struct FrameKey {
-    std::uint32_t table;
+    std::uint32_t blob;
     std::uint32_t index;
   };
   // The counterpart's animation word and compressed stream for `key`; nullopt when it is out of the table.
@@ -76,8 +78,6 @@ public:
     std::vector<std::uint8_t> stream;
   };
   std::optional<Frame> frame(FrameKey key) const;
-  // Which header word of the resident body `blobOffset` is, or nullopt.
-  std::optional<std::uint32_t> residentTable(std::uint32_t blobOffset) const;
 
   // Player 2's palette rows as its passes left them.
   const std::vector<std::uint8_t> &palette() const {
@@ -86,6 +86,12 @@ public:
   // Back to the stage's own colours.
   void resetPalette() {
     palette_ = stagePalette_;
+  }
+  // The rows a machine state kept.
+  void setPalette(std::vector<std::uint8_t> palette) {
+    if (palette.size() == palette_.size()) {
+      palette_ = std::move(palette);
+    }
   }
   // The UI texture halfwords at VRAM (x, y), or nullopt outside its rectangle.
   std::optional<UiPixel> uiPixel(std::int32_t x, std::int32_t y) const;
@@ -109,8 +115,8 @@ private:
   };
   std::array<Lent, kLentMembers.size()> lent_;
   bool exchanged_ = false;
-  std::vector<std::uint8_t> residentBody_;
   std::vector<std::uint8_t> body_;
+  std::vector<std::uint8_t> bodyHeader_; // the body's own while lent, the resident one's meanwhile
   std::vector<std::uint8_t> stagePalette_;
   std::vector<std::uint8_t> palette_;
   std::vector<std::uint8_t> ui_;

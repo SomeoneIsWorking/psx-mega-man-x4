@@ -19,13 +19,18 @@ constexpr std::int32_t kTileTexels = 16;
 constexpr std::int32_t kTileWidth = 4; // halfwords of a 4-bit 16-texel row
 constexpr std::uint32_t kTexelsPerHalfword = 4u;
 constexpr std::uint32_t kPageMask = 0x1Fu;
-// The copies: texture page 5 below both players' body rows, 7 down. The outer columns stay empty, because a mirrored
-// piece starts one texel left of its tile.
-constexpr std::uint32_t kCopyPage = 5u;
-constexpr std::uint32_t kCopyTop = 64u;
+// The copies: texture page 5 below both players' rows, and the last 64 rows of page 31, which no stage fills. The outer
+// columns stay empty, because a mirrored piece starts one texel left of its tile.
+struct CopyArea {
+  std::uint32_t page;
+  std::uint32_t top;
+  std::size_t rowsDown;
+};
+constexpr std::array<CopyArea, 2> kCopyAreas{
+    {{.page = 5u, .top = 128u, .rowsDown = 3u}, {.page = 31u, .top = 192u, .rowsDown = 4u}}};
 constexpr std::uint32_t kCopyLeft = 16u;
 constexpr std::size_t kCopiesAcross = 14u;
-constexpr std::size_t kCopyCount = kCopiesAcross * 7u;
+constexpr std::size_t kCopyCount = kCopiesAcross * (kCopyAreas[0].rowsDown + kCopyAreas[1].rowsDown);
 // A built field is walked during the next one, so its tiles stay for two.
 constexpr std::uint64_t kFieldsHeld = 2u;
 
@@ -39,9 +44,13 @@ constexpr std::array<std::size_t, 4> kPolygonUvs{kUvClut, kUvPage, 6u, 8u};
 constexpr std::uint32_t kModeBytes = 8u;
 
 Texel copyPlace(std::size_t index) {
-  return {.page = kCopyPage,
+  const std::size_t row = index / kCopiesAcross;
+  const bool first = row < kCopyAreas[0].rowsDown;
+  const CopyArea &area = kCopyAreas[first ? 0u : 1u];
+  const std::size_t rowInArea = first ? row : row - kCopyAreas[0].rowsDown;
+  return {.page = area.page,
           .u = kCopyLeft + static_cast<std::uint32_t>(index % kCopiesAcross) * kTileTexels,
-          .v = kCopyTop + static_cast<std::uint32_t>(index / kCopiesAcross) * kTileTexels};
+          .v = area.top + static_cast<std::uint32_t>(rowInArea) * kTileTexels};
 }
 
 std::int32_t vramX(Texel texel) {

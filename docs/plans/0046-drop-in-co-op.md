@@ -134,7 +134,6 @@ what the retail pieces wrote. The knob is a settings-menu row.
 - Ride Armor and Ride Chasers; pause menus per player; sub-tanks and pickups ownership; weapon-get.
 - Player 2's sound bank: Zero's voice and saber sounds live in its archive's VAB (members 10-13); player 2 plays
   the resident character's.
-- X's special weapons with two players (issue 0089).
 - Pad 2 in `.pad` recording and replay (port 2 is live-only in phase 1).
 
 ## Progress
@@ -148,3 +147,8 @@ what the retail pieces wrote. The knob is a settings-menu row.
   against the same build with the knob off is byte-identical.
 - 2026-12-25: X joins Zero's game (issue 0087); player 2's palette bank and rows are its own (issue 0085); its effects live in
   pools of its own, exchanged with its archive, and its sprites read their own UI texture tiles (`coop::UiTiles`).
+
+## Weapons and quick saves, 2026-12-25
+
+X has his special weapons on either pad (issue 0089). A quick save keeps player 2; loading an older file brings a player 2 who is
+playing back beside player 1.

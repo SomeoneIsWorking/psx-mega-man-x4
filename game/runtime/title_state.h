@@ -1,5 +1,5 @@
 // Mega Man X4's machine-state section: the host half of the retail task scheduler, the wide view and the margins
-// of the last placement scan, and whether a movie holds the picture.
+// of the last placement scan, whether a movie holds the picture, and player 2.
 #pragma once
 
 #include "machine_state.h"
@@ -10,6 +10,9 @@ namespace bios_threads {
 class Service;
 }
 class WidescreenController;
+namespace coop {
+class Coop;
+}
 namespace activity {
 class ScannedMargins;
 }
@@ -26,16 +29,18 @@ public:
              WidescreenController &widescreen,
              activity::ScannedMargins &scanned,
              movie_cleanup::State &movie,
-             music_stream::State &music)
-      : threads_(threads), widescreen_(widescreen), scanned_(scanned), movie_(movie), music_(music) {}
+             music_stream::State &music,
+             coop::Coop &coop)
+      : threads_(threads), widescreen_(widescreen), scanned_(scanned), movie_(movie), music_(music), coop_(coop) {}
 
   // Renaming the section is a format change.
   [[nodiscard]] const char *sectionName() const override {
     return "x4.tasks";
   }
   // 4: the view carries its room, its bar veils and the world it has shown. 5: a movie holds the picture.
+  // 6: player 2.
   [[nodiscard]] std::uint32_t version() const override {
-    return 5;
+    return 6;
   }
   [[nodiscard]] std::uint32_t oldestVersion() const override {
     return 3;
@@ -51,6 +56,7 @@ private:
   activity::ScannedMargins &scanned_;
   movie_cleanup::State &movie_;
   music_stream::State &music_;
+  coop::Coop &coop_;
   bool movieStreaming_ = false;
 };
 

@@ -8,9 +8,12 @@
 #include "player_two.h"
 #include "player_two_hud.h"
 #include "ui_tiles.h"
+#include "vram_rect_queue.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <vector>
 
 class Core;
 
@@ -25,12 +28,16 @@ inline constexpr std::uint32_t kShotHit = 0x8002DD04u;      // the player's shot
 inline constexpr std::uint32_t kFollowY = 0x80027A5Cu;      // camera follow, reads the player's y pixels
 inline constexpr std::uint32_t kFollowX = 0x80027AACu;      // camera follow, reads the player's x pixels
 
-// Player 2's graphics: the tile rows below player 1's at the same texture page (VRAM 0x140,0x20), and its CLUTs
-// in the eight rows below the character rows 480-487 (VRAM 0,488).
-inline constexpr std::int32_t kTileOriginX = 0x140;
-inline constexpr std::int32_t kTileOriginY = 0x20;
+// A player's graphics in VRAM (0x140,0): the body in rows 0-31, and X's special weapons and the Soul Body's double in
+// 32-95. Player 2's are the same rows further down, clear of those player 1 uses: X's below Zero's body, Zero's below
+// X's weapons. Its CLUTs are the eight rows below the character rows 480-487 (VRAM 0,488).
 inline constexpr std::uint16_t kPlayerTilePage = 0x05u;
-inline constexpr std::uint16_t kTileRowsShift = 0x20u; // two 16-pixel tile rows
+inline constexpr std::int32_t kTileRows = 16;
+inline constexpr std::int32_t kZeroRows = 32;
+inline constexpr std::int32_t kXRows = 96;
+constexpr std::int32_t playerTwoRowsDown(bool isX) {
+  return isX ? kZeroRows : kXRows;
+}
 inline constexpr std::int32_t kCharacterClutRow = 480;
 inline constexpr std::int32_t kClutRows = 8;
 inline constexpr std::int32_t kClutWidth = 256;
@@ -67,9 +74,20 @@ public:
   void follow(Core &core, const FollowAxis &axis);
   // Player 2's gauge, from the HUD pass owner after the retail HUD.
   void drawHud(Core &core);
+  // An object's next graphic while player 2 is projected (0x80015ECC): the body, a weapon or the double.
+  void uploadGraphics(Core &core, std::uint32_t object, const vram_rect::RectOrigin &origin);
 
   // Debug: player 2's life, to reach its death; the reply answers the client.
   std::string setLife(std::uint8_t life);
+
+  // Player 2 in a machine state. `load` stages it before RAM is back and `restored` puts it in the session; a state
+  // without player 2 brings a player who is in now back beside player 1.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in, std::string &error);
+  void loadNone() {
+    staged_.reset();
+  }
+  void restored(Core &core);
 
   Seat seat() const {
     return seat_;
@@ -95,18 +113,25 @@ private:
   void enter(Seat seat);
   void pass(Core &core, std::uint32_t link);
   bool offView(Core &core) const;
-  void uploadGraphics(Core &core);
   void drawRemapped(Core &core, std::uint32_t object, std::uint32_t link);
 
   PlayerTwo two_;
   Counterpart counterpart_;
   UiTiles tiles_;
-  std::uint32_t bodyTable_ = 0; // which of the resident body's blob tables player 2's +0x38 names
   Seat seat_ = Seat::Absent;
   std::uint32_t seatFields_ = 0; // fields since the seat changed, or player 2 last stood in view
   bool fullLifeOnReturn_ = false;
   bool joinRequested_ = false;
   bool projected_ = false;
+
+  struct Staged {
+    PlayerTwo two;
+    std::vector<std::uint8_t> palette;
+    Seat seat = Seat::Absent;
+    std::uint32_t seatFields = 0;
+    bool fullLifeOnReturn = false;
+  };
+  std::optional<Staged> staged_;
 };
 
 void registerOverrides(Core &core);

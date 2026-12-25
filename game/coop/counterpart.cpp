@@ -23,6 +23,7 @@ constexpr std::uint32_t kArcMaxMembers = 255u;
 // Bytes at the start of the resident body left to the one frame lent there: the largest stream of either archive is
 // under a decompression slot.
 constexpr std::size_t kFrameRoom = 0x4000u;
+constexpr std::size_t kMaxHeaderBytes = 0x100u;
 
 std::uint32_t le32(std::span<const std::uint8_t> bytes, std::size_t offset) {
   return static_cast<std::uint32_t>(bytes[offset]) | (static_cast<std::uint32_t>(bytes[offset + 1]) << 8) |
@@ -135,8 +136,13 @@ Counterpart::load(Core &core, std::uint8_t resident, std::uint8_t other, std::ui
     }
     *out = copy((*members)[kUiMember].bytes);
   }
-  residentBody_ = copy((*residentMembers)[kBodyMember].bytes);
   body_ = copy((*otherMembers)[kBodyMember].bytes);
+  // The first graphics blob starts where the header of blob offsets ends.
+  const std::size_t headerBytes = body_.size() < 4u ? 0u : le32(body_, 0);
+  if (headerBytes == 0u || headerBytes % 4u != 0u || headerBytes > kMaxHeaderBytes || headerBytes > body_.size()) {
+    return lucent::format("{} member {} has no table of graphics", otherPath, kBodyMember);
+  }
+  bodyHeader_ = copy(std::span<const std::uint8_t>(body_).first(headerBytes));
   stagePalette_ = copy((*paletteMembers)[kPaletteMember].bytes);
   resetPalette();
   identity_ = Identity{.resident = resident, .stage = stage, .section = section};
@@ -160,6 +166,7 @@ void Counterpart::exchange(Core &core) {
     }
     core.mem_w32(word, exchanged_ ? lent.residentWord : place);
   }
+  exchangeBytes(core, body, bodyHeader_);
   exchangeBytes(core, core.mem_r32(kPaletteScratchWord), palette_);
   exchanged_ = !exchanged_;
 }
@@ -181,34 +188,31 @@ std::optional<UiPixel> Counterpart::uiPixel(std::int32_t x, std::int32_t y) cons
   return UiPixel{.lent = halfword(ui_), .resident = halfword(residentUi_)};
 }
 
-std::optional<std::uint32_t> Counterpart::residentTable(std::uint32_t blobOffset) const {
-  for (std::size_t table = 0; table < 2u; ++table) {
-    if ((table + 1u) * 4u <= residentBody_.size() && le32(residentBody_, table * 4u) == blobOffset) {
-      return static_cast<std::uint32_t>(table);
-    }
-  }
-  return std::nullopt;
-}
-
 std::optional<Counterpart::Frame> Counterpart::frame(FrameKey key) const {
   constexpr std::uint32_t kOffsetMask = 0xFFFFFu;
-  const std::size_t table = key.table;
-  const std::size_t index = key.index;
-  if ((table + 1u) * 4u > body_.size()) {
-    return std::nullopt;
-  }
   const std::span<const std::uint8_t> body(body_);
-  const std::size_t blob = le32(body, table * 4u);
-  if (blob + (index + 1u) * 4u > body.size()) {
+  const std::size_t blob = key.blob;
+  const std::size_t index = key.index;
+  const std::size_t headerEnd = le32(body, 0);
+  // The blob runs to the next one, or to the body's end.
+  bool named = false;
+  std::size_t end = body.size();
+  for (std::size_t word = 0; word < headerEnd; word += 4u) {
+    const std::size_t other = le32(body, word);
+    named = named || other == blob;
+    if (other > blob && other < end) {
+      end = other;
+    }
+  }
+  if (!named || blob + (index + 1u) * 4u > end) {
     return std::nullopt;
   }
   const std::uint32_t word = le32(body, blob + index * 4u);
   const std::size_t start = blob + (word & kOffsetMask);
-  if (start >= body.size()) {
+  if (start >= end) {
     return std::nullopt;
   }
-  // The stream runs to the next stream of the same table, or to the body's end.
-  std::size_t end = body.size();
+  // The stream runs to the blob's next stream, or to the blob's end.
   std::size_t tableEnd = end;
   for (std::size_t entry = blob; entry + 4u <= tableEnd; entry += 4u) {
     const std::size_t other = blob + (le32(body, entry) & kOffsetMask);
@@ -216,6 +220,9 @@ std::optional<Counterpart::Frame> Counterpart::frame(FrameKey key) const {
     if (other > start && other < end) {
       end = other;
     }
+  }
+  if ((index + 1u) * 4u + (end - start) > kFrameRoom) {
+    return std::nullopt;
   }
   return Frame{.word = word, .stream = copy(body.subspan(start, end - start))};
 }

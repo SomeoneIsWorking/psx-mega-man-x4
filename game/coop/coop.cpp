@@ -35,8 +35,6 @@ constexpr std::array<std::uint32_t, 3> kCameraEnables{0x801419F4u, 0x80141A48u, 
 // Bit 0: the palette rows go to VRAM (0x80016000). Player 2's own request uploads its rows, and player 1's stands.
 constexpr std::uint32_t kDirtyByte = 0x80166BB0u;
 constexpr std::uint8_t kPaletteDirty = 1u;
-// Engine byte with a bit per boss beaten, which the player init copies: X's weapons, Zero's techniques.
-constexpr std::uint32_t kEngineBossesBeaten = 0x59u;
 // The player is in control.
 constexpr std::uint8_t kControlState = 1u;
 // Spawn seeding as MegaManX4Recomp's enroll.
@@ -45,6 +43,8 @@ constexpr std::uint8_t kSpawnSubState = 2u;
 constexpr std::uint32_t kPlayerAssets = 0x800350A4u;
 constexpr std::uint32_t kPlayerBox = 0x80035EA4u;
 constexpr std::uint32_t kPlayerTerrain = 0x8002C614u;
+// Where the gameplay tick uploads a player's body, VRAM (0x140, 0).
+constexpr std::int32_t kBodyColumn = 0x140;
 // Player 2's own pass, in the tick's order: pad into the body, vehicle, state, shots, terrain, glows, trails.
 constexpr std::uint32_t kPadIntoBody = 0x80035EF0u;
 constexpr std::uint32_t kVehicleUpdate = 0x80021C14u;
@@ -52,6 +52,7 @@ constexpr std::uint32_t kPlayerState = 0x800311ECu;
 constexpr std::uint32_t kShotsUpdate = 0x80021340u;
 constexpr std::uint32_t kVisualsUpdate = 0x80021558u;
 constexpr std::uint32_t kMiscsUpdate = 0x80021858u;
+constexpr std::uint32_t kQuadsUpdate = 0x80021A20u;
 constexpr std::uint32_t kGlowsUpdate = 0x80021D84u;
 constexpr std::uint32_t kTrailsUpdate = 0x80021CC8u;
 // Draw pass pieces (0x80023DB8): X's armor parts and the pools it walks.
@@ -65,6 +66,8 @@ constexpr std::uint32_t kShotsFirst = 0x801406F8u;
 constexpr std::uint32_t kShotsEnd = 0x801410B8u;
 constexpr std::uint32_t kShotStride = 0x9Cu;
 constexpr std::uint32_t kCharacterOffset = 0x02u; // 0 X
+// A quad's drawing in the pool's walk (0x8002418C): bit 1 of its first byte picks the shaded one.
+constexpr std::uint8_t kShadedQuad = 0x02u;
 // Pixels apart the two players may drift, a screen less a margin; outward steps past it are undone.
 constexpr std::int32_t kLeash = 240;
 // Body bytes the retail scripts set while they steer player 1: a script action (0x80036AE4) and a boss door.
@@ -317,10 +320,6 @@ bool Coop::spawn(Core &core, std::uint32_t link, Placement placement) {
     for (std::uint32_t weapon = 0; placement.first && weapon < kEngineWeaponCount; ++weapon) {
       core.mem_w8(StageWarp::kEngine + kEngineWeaponEnergy + weapon, engine[kEngineWeaponEnergy + weapon]);
     }
-    // X's weapons decompress from his body, which is not resident in Zero's game, so he brings the X-Buster alone.
-    if (other == 0u) {
-      core.mem_w8(StageWarp::kEngine + kEngineBossesBeaten, 0u);
-    }
     call(core, {kPlayerInit}, link);
     core.mem_w32(kPlayer + kXPos, spawnX);
     core.mem_w32(kPlayer + kYPos, y);
@@ -385,6 +384,7 @@ void Coop::pass(Core &core, std::uint32_t link) {
     call(core, {kShotsUpdate}, link);
     call(core, {kVisualsUpdate}, link);
     call(core, {kMiscsUpdate}, link);
+    call(core, {kQuadsUpdate}, link);
     call(core, {kPlayerTerrain, kPlayer}, link);
     call(core, {kGlowsUpdate}, link);
     call(core, {kTrailsUpdate}, link);
@@ -392,7 +392,7 @@ void Coop::pass(Core &core, std::uint32_t link) {
     if (std::abs(after - playerOneX) > kLeash && std::abs(after - playerOneX) > std::abs(before - playerOneX)) {
       core.mem_w32(kPlayer + kXPos, startX);
     }
-    uploadGraphics(core);
+    uploadGraphics(core, kPlayer, {.x = kBodyColumn, .y = 0});
     core.r[31] = link;
   }
   writePad(core, guest::kPadHeldP1, padOne);
@@ -413,25 +413,23 @@ void Coop::pass(Core &core, std::uint32_t link) {
                 two_.body8(kLife));
 }
 
-void Coop::uploadGraphics(Core &core) {
-  const std::uint32_t index = core.mem_r8(kPlayer + vram_rect::kCurrentAnimOffset);
-  if (index == core.mem_r8(kPlayer + vram_rect::kPreviousAnimOffset)) {
+void Coop::uploadGraphics(Core &core, std::uint32_t object, const vram_rect::RectOrigin &origin) {
+  const std::uint32_t index = core.mem_r8(object + vram_rect::kCurrentAnimOffset);
+  if (index == core.mem_r8(object + vram_rect::kPreviousAnimOffset)) {
     return;
   }
   // The resident body stays in place; the frame is lent as a one-entry blob at its start for the decompression.
   const std::uint32_t slot = core.mem_r32(kBodyScratchWord);
-  const std::uint32_t blob = core.mem_r32(kPlayer + vram_rect::kBlobOffset);
-  if (blob != slot) {
-    const std::optional<std::uint32_t> table = counterpart_.residentTable(blob - slot);
-    if (!table) {
-      lucent::error("x4-coop", "player 2's blob 0x{:08X} is no table of the body at 0x{:08X}", blob, slot);
-      std::abort();
-    }
-    bodyTable_ = *table;
-  }
-  const std::optional<Counterpart::Frame> frame = counterpart_.frame({.table = bodyTable_, .index = index});
+  const std::uint32_t blob = core.mem_r32(object + vram_rect::kBlobOffset);
+  const std::optional<Counterpart::Frame> frame = counterpart_.frame({.blob = blob - slot, .index = index});
   if (!frame) {
-    lucent::error("x4-coop", "player 2's animation {} is outside body table {}", index, bodyTable_);
+    lucent::error("x4-coop",
+                  "player 2's object 0x{:08X} (id {}) wants graphic {} at 0x{:08X}, which the body at 0x{:08X} has not",
+                  object,
+                  core.mem_r8(object + guest::PlayerOffsets::kId),
+                  index,
+                  blob,
+                  slot);
     std::abort();
   }
   const std::uint32_t streamOffset = (index + 1u) * 4u;
@@ -442,9 +440,11 @@ void Coop::uploadGraphics(Core &core) {
   std::vector<std::byte> resident(lent.size());
   core.readBytes(slot, resident);
   core.mem_write(slot, lent, psx::cpu::ExecutableWriteSource::Native);
-  core.mem_w32(kPlayer + vram_rect::kBlobOffset, slot);
+  core.mem_w32(object + vram_rect::kBlobOffset, slot);
+  const bool isX = core.mem_r8(kPlayer + kCharacterOffset) == 0u;
   const std::optional<vram_rect::Graphic> graphic =
-      vram_rect::decompress(core, kPlayer, {.x = kTileOriginX, .y = kTileOriginY});
+      vram_rect::decompress(core, object, {.x = origin.x, .y = origin.y + playerTwoRowsDown(isX)});
+  core.mem_w32(object + vram_rect::kBlobOffset, blob);
   core.mem_write(
       slot,
       std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t *>(resident.data()), resident.size()),
@@ -477,8 +477,12 @@ void Coop::playerInit(Core &core) {
 void Coop::drawRemapped(Core &core, std::uint32_t object, std::uint32_t link) {
   const std::uint16_t tile = core.mem_r16(object + kTileWord);
   const std::uint16_t clut = core.mem_r16(object + kClutWord);
-  const bool playerTiles = (tile >> 8) == kPlayerTilePage && (tile & 0xFFu) < kTileRowsShift;
-  core.mem_w16(object + kTileWord, playerTiles ? static_cast<std::uint16_t>(tile + kTileRowsShift) : tile);
+  const bool isX = core.mem_r8(kPlayer + kCharacterOffset) == 0u;
+  const std::int32_t row = (tile & 0xF0) >> 4;
+  if ((tile >> 8) == kPlayerTilePage && row * kTileRows < (isX ? kXRows : kZeroRows)) {
+    const std::int32_t down = playerTwoRowsDown(isX) / kTileRows;
+    core.mem_w16(object + kTileWord, static_cast<std::uint16_t>(tile + (down << 4)));
+  }
   core.mem_w16(object + kClutWord, playerTwoClut(clut));
   call(core, {layer_objects::kSpriteBuilder, object}, link);
   core.mem_w16(object + kTileWord, tile);
@@ -532,8 +536,15 @@ void Coop::drawPlayerTwo(Core &core) {
         drawRemapped(core, misc, link);
       }
     }
+    tiles_.redirectPieces(core, counterpart_, before);
+    // Quads carry no tile, so none is redirected.
+    for (std::uint32_t quad = kQuads.address; quad < kQuads.address + kQuads.size; quad += kQuadStride) {
+      if (core.mem_r8(quad + kOnScreen) != 0u) {
+        const bool shaded = (core.mem_r8(quad) & kShadedQuad) != 0u;
+        call(core, {shaded ? layer_objects::kQuadDrawFlagged : layer_objects::kQuadDraw, quad}, link);
+      }
+    }
   }
-  tiles_.redirectPieces(core, counterpart_, before);
   core.r[31] = link;
 }
 
@@ -563,6 +574,58 @@ void Coop::follow(Core &core, const FollowAxis &axis) {
   core.mem_w16(kPlayer + pixels, static_cast<std::uint16_t>(midpoint));
   psx::cpu::callOriginalResumingToReturn(core, "coop::follow midpoint", entry, link);
   core.mem_w16(kPlayer + pixels, own);
+}
+
+void Coop::save(psx::platform::BlobWriter &out) const {
+  out.u8(static_cast<std::uint8_t>(seat_));
+  if (seat_ == Seat::Absent) {
+    return;
+  }
+  out.u32(seatFields_);
+  out.boolean(fullLifeOnReturn_);
+  two_.save(out);
+  out.blob(counterpart_.palette());
+}
+
+bool Coop::load(psx::platform::BlobReader &in, std::string &error) {
+  staged_.reset();
+  const std::uint8_t seat = in.u8();
+  if (seat == static_cast<std::uint8_t>(Seat::Absent)) {
+    return in.ok();
+  }
+  Staged staged;
+  staged.seat = static_cast<Seat>(seat);
+  staged.seatFields = in.u32();
+  staged.fullLifeOnReturn = in.boolean();
+  if (seat > static_cast<std::uint8_t>(Seat::Withdrawn) || !staged.two.load(in) || !in.blob(staged.palette)) {
+    error = "the state's player 2 does not decode";
+    return false;
+  }
+  staged_ = std::move(staged);
+  return true;
+}
+
+void Coop::restored(Core &core) {
+  // Video memory is the state's: the copies made since are gone.
+  tiles_.forget();
+  if (!staged_) {
+    if (seat_ != Seat::Absent) {
+      withdraw("the loaded state has no player 2", true);
+    }
+    return;
+  }
+  Staged staged = std::move(*staged_);
+  staged_.reset();
+  two_ = std::move(staged.two);
+  fullLifeOnReturn_ = staged.fullLifeOnReturn;
+  seat_ = staged.seat;
+  seatFields_ = staged.seatFields;
+  joinRequested_ = false;
+  if (!loadCounterpart(core)) {
+    leave("the loaded state's hunter is not on the disc");
+    return;
+  }
+  counterpart_.setPalette(std::move(staged.palette));
 }
 
 std::string Coop::setLife(std::uint8_t life) {

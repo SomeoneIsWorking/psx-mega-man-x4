@@ -2,6 +2,7 @@
 // for its own passes (docs/plans/0046-drop-in-co-op.md, docs/re-player-object.md §6).
 #pragma once
 
+#include "blob_codec.h"
 #include "player_object.h"
 #include "stage_warp.h"
 
@@ -39,13 +40,15 @@ inline constexpr std::array<Block, 10> kPlayerBlocks{{
     {0x80172220u, 1u},              // engine +0x60 weapon
 }};
 
-// The pools a player's effects live in, beside the world's (0x80021558, 0x80021858): exchanged only for the passes that
-// spawn, run or draw player 2's, so its effects follow it and read its own archive.
+// The pools a player's effects live in, beside the world's (0x80021558, 0x80021858, 0x80021A20): exchanged only for the
+// passes that spawn, run or draw player 2's, so its effects follow it and read its own archive.
 inline constexpr Block kVisuals{0x8013E510u, 0xE00u};
 inline constexpr std::uint32_t kVisualStride = 0x70u;
 inline constexpr Block kMiscs{0x80173CA0u, 0x1800u};
 inline constexpr std::uint32_t kMiscStride = 0x60u;
-inline constexpr std::array<Block, 2> kEffectPools{kVisuals, kMiscs};
+inline constexpr Block kQuads{0x801435B0u, 0xC00u}; // the Aiming Laser's beams
+inline constexpr std::uint32_t kQuadStride = 0x60u;
+inline constexpr std::array<Block, 3> kEffectPools{kVisuals, kMiscs, kQuads};
 
 // Body fields player 2 reads or seeds.
 inline constexpr std::uint32_t kOnScreen = 0x03u;
@@ -81,6 +84,10 @@ public:
   std::int16_t body16(std::uint32_t offset) const;
   bool alive() const;
   void setLife(std::uint8_t life);
+
+  // For a machine state; false when `in` holds blocks of another size.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in);
 
 private:
   std::vector<std::uint8_t> bytes_;

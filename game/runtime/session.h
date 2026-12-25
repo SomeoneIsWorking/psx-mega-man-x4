@@ -33,7 +33,7 @@ class Session final : public psx::game::TitleSessionState {
 public:
   Session(Core &core, const psx::cd::StockLibcd &stockLibcd)
       : libcd(stockLibcd), biosThreads(core),
-        titleState(biosThreads, widescreen, scannedMargins, movieCleanup, musicStream), movieCleanup(core),
+        titleState(biosThreads, widescreen, scannedMargins, movieCleanup, musicStream, coop), movieCleanup(core),
         musicStream(core), stageWarp(core), textGlyphs(core) {}
 
   // The runtime's libcd; the title's CD wrappers call its bodies.

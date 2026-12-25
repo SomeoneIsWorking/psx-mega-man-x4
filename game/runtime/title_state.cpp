@@ -2,6 +2,7 @@
 
 #include "activity_window.h"
 #include "bios_threads.h"
+#include "coop.h"
 #include "movie_cleanup.h"
 #include "music_stream.h"
 #include "widescreen_controller.h"
@@ -15,6 +16,7 @@ bool TitleState::save(psx::platform::BlobWriter &out, std::string &error) const 
   widescreen_.saveView(out);
   scanned_.save(out);
   out.boolean(movie_.streaming());
+  coop_.save(out);
   return true;
 }
 
@@ -27,14 +29,18 @@ bool TitleState::loadVersion(psx::platform::BlobReader &in, std::uint32_t fileVe
     return false;
   }
   movieStreaming_ = fileVersion >= 5 && in.boolean();
-  return true;
+  if (fileVersion < 6) {
+    coop_.loadNone();
+    return true;
+  }
+  return coop_.load(in, error);
 }
 
 void TitleState::restored(Core &core) {
-  (void)core;
   threads_.adoptStaged();
   movie_.restored(movieStreaming_);
   music_.restored();
+  coop_.restored(core);
 }
 
 } // namespace x4

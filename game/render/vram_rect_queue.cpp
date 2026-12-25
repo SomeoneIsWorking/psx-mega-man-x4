@@ -6,6 +6,7 @@
 #include "core.h"
 #include "native_dispatch.h"
 #include "resumable_guest_call.h"
+#include "runtime/session.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -230,7 +231,12 @@ void append(Core &core, std::uint32_t object, const RectOrigin &origin) {
 
 std::optional<Graphic> decompress(Core &core, std::uint32_t object, const RectOrigin &origin) {
   const std::uint32_t buffer = decompressedBuffer(core, object);
-  std::vector<std::uint16_t> saved(kGfxBufferStride / 2u);
+  // A graphic is a count of 16 x 16 tiles. One of more than 32 runs on into the next slot's buffer.
+  constexpr std::uint32_t kTileWords = 64u;
+  const std::uint32_t word =
+      core.mem_r32(core.mem_r32(object + kBlobOffset) + core.mem_r8(object + kCurrentAnimOffset) * 4u);
+  const std::uint32_t words = static_cast<std::uint32_t>(std::max(bandCount(word), 0)) * kTileWords;
+  std::vector<std::uint16_t> saved(std::max(kGfxBufferStride / 2u, words));
   for (std::uint32_t index = 0; index < saved.size(); ++index) {
     saved[index] = core.mem_r16(buffer + index * 2u);
   }
@@ -262,8 +268,13 @@ void install(Core &core) {
   // Arguments are registers: $4 object, $5/$6 x/y as s16 (`sh` @ 0x80015F7C / 0x80015F80).
   psx::cpu::installNativeOverride(core, kAppendBandsGuest, "vram_rect::append", [](Core *active) {
     const std::uint32_t object = active->r[4];
-    append(
-        *active, object, {.x = static_cast<std::int16_t>(active->r[5]), .y = static_cast<std::int16_t>(active->r[6])});
+    const RectOrigin origin{.x = static_cast<std::int16_t>(active->r[5]), .y = static_cast<std::int16_t>(active->r[6])};
+    coop::Coop &coop = session(*active).coop;
+    if (coop.projected()) {
+      coop.uploadGraphics(*active, object, origin);
+      return;
+    }
+    append(*active, object, origin);
   });
 }
 

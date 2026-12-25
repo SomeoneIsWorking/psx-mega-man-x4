@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstring>
 #include <span>
+#include <utility>
 
 namespace x4::coop {
 namespace {
@@ -62,6 +63,22 @@ std::int16_t PlayerTwo::body16(std::uint32_t offset) const {
 
 void PlayerTwo::setLife(std::uint8_t life) {
   bytes_[kLife] = static_cast<std::uint8_t>((bytes_[kLife] & 0x80u) | (life & 0x7Fu));
+}
+
+void PlayerTwo::save(psx::platform::BlobWriter &out) const {
+  out.blob(bytes_);
+  out.blob(effects_);
+}
+
+bool PlayerTwo::load(psx::platform::BlobReader &in) {
+  std::vector<std::uint8_t> bytes;
+  std::vector<std::uint8_t> effects;
+  if (!in.blob(bytes) || !in.blob(effects) || bytes.size() != bytes_.size() || effects.size() != effects_.size()) {
+    return false;
+  }
+  bytes_ = std::move(bytes);
+  effects_ = std::move(effects);
+  return true;
 }
 
 bool PlayerTwo::alive() const {
