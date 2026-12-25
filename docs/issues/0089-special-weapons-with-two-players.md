@@ -1,5 +1,5 @@
 ---
-id: 88
+id: 89
 title: X's special weapons do not work out with two players
 status: open
 symptom: X as player 2 has the X-Buster alone; X as player 1 may spoil Zero's picture when he uses a special weapon
@@ -9,7 +9,7 @@ created: 2026-12-25
 updated: 2026-12-25
 ---
 
-# 0088: X's special weapons with two players
+# 0089: X's special weapons with two players
 
 Read in the code, not seen:
 

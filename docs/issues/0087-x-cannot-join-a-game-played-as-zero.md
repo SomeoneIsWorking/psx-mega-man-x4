@@ -11,7 +11,7 @@ updated: 2026-12-25
 
 # 0087: X cannot join as player 2 in a game played as Zero
 
-Seen on 2026-12-25 while filming the trailer (plan 0089), in the train (8/1), Web Spider's jungle (1/0) and the lava cave
+Seen on 2026-12-25 while filming the trailer (plan 0091), in the train (8/1), Web Spider's jungle (1/0) and the lava cave
 (4/0): Zero stands in free play, Start on pad 2 is pressed, nobody comes. The log says
 
     player 2 cannot join: ARC/PL00_U.ARC member 9 is 36696 bytes, larger than the resident 28616
@@ -31,4 +31,4 @@ Fixed 2026-12-25, no guest memory added:
   differ into the free rows of page 5, as player 2's gauge already did.
 
 Seen in the jungle: X joins Zero, walks, jumps, dashes, slides on a wall, fires, charges and lets go; shots, glow and gauge
-have their own pictures and colours. X brings the X-Buster alone (0088).
+have their own pictures and colours. X brings the X-Buster alone (0089).

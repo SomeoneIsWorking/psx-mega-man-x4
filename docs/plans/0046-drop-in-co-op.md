@@ -134,7 +134,7 @@ what the retail pieces wrote. The knob is a settings-menu row.
 - Ride Armor and Ride Chasers; pause menus per player; sub-tanks and pickups ownership; weapon-get.
 - Player 2's sound bank: Zero's voice and saber sounds live in its archive's VAB (members 10-13); player 2 plays
   the resident character's.
-- X's special weapons with two players (issue 0088).
+- X's special weapons with two players (issue 0089).
 - Pad 2 in `.pad` recording and replay (port 2 is live-only in phase 1).
 
 ## Progress
