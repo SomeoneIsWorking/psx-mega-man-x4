@@ -1,12 +1,12 @@
 ---
 id: 26
 title: Zero sprite assembly is visibly wrong in gameplay captures
-status: investigating
+status: resolved
 symptom: Player and foreground sprite pieces appear overlapped or misassembled in MMX4 gameplay, and the same defect is present in raw guest VRAM and the GTE-presented image
 tags: rendering,sprite,guest-state,packet,assets
 state_items: S004
 created: 2026-08-27
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 
 ## Current localization
@@ -56,3 +56,8 @@ graphics through a sixteen-bit mask where the guest uses twenty bits (`game/rend
 `kStreamOffsetMask`), so the decompressor read the wrong stream; this issue's captures predate that fix.
 
 Transcripts, 2026-12-05: the session transcripts hold no later work on this issue and no user word on Zero's sprites since 2026-08-27; it stays under investigation.
+
+## Resolved, 2026-12-25
+
+The cause was issue 0036's stream mask, fixed there: the decompressor read the wrong stream. Zero was looked at in every part of
+stages 0 to 12, walking, fighting, riding and beside X, and his pieces are right everywhere.

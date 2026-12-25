@@ -14,7 +14,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `createCatalog` | `game/runtime/catalog.*` | The one-title catalog: `SLUS_005.61` identity, disc key and one `x4::Runtime` |
 | `x4::Runtime` | `game/runtime/runtime.*` | The `GameRuntime`: crt0 and boot prefix, stock VSync/DMA-callback/libcd/pad bindings, every native override, session, frame driver, Record path, card identity, `warp`, run report |
 | `x4::Session`, `session` | `game/runtime/session.*` | Per-Core title state every owner composes; `stockCdSync`/`stockCdControl` |
-| `x4::TitleState` | `game/runtime/title_state.*` | The `x4.tasks` machine-state section (`GameRuntime::nativeState`): the task table `bios_threads::Service::save/load/adoptStaged` owns, and the wide view (`WidescreenController::saveView/loadView`) |
+| `x4::TitleState` | `game/runtime/title_state.*` | The `x4.tasks` machine-state section (`GameRuntime::nativeState`): the task table `bios_threads::Service::save/load/adoptStaged` owns, the wide view (`WidescreenController::saveView/loadView`) and player 2 (`Coop::save/load`) |
 | `x4::frame::FrameDriver`, `bootPrefix` | `game/frame/frame_driver.*` | One retail field: armed warp, field service, draw prefix, `UpdateTasks`, suffix; a blocking movie or mid-frame task skips the prefix |
 | `deliverField`, `serveVSync` | `game/frame/vsync_sync.*` | The one per-field service (IRQ-0, pad, SPU, snapshot, commit) and libetc VSync `0x800E4DB0` |
 | `guest::dispatch`, `guest::call`, `callWithoutKnownReturn` | `game/execution/guest_execution.*` | Guest calls, a retail `jal` site (`CallSite`) and their measured return boundaries |
@@ -37,6 +37,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `gpu_timeout` | `game/render/gpu_timeout.*` | `set_alarm` `0x800ECB38` from the native field counter |
 | `activity` | `game/widescreen/activity_window.*` | Placement strips, whole-view scan and lifetime checks widened by the presented margins (gameplay change); `ScannedMargins`, the margins of the last scan, so a strip reaches back to the last scan's edge |
 | `view_bounds`, `SeenWorld` | `game/widescreen/view_bounds.*`, `seen_world.*`, `view_overrides.*` | The host view camera, stepped after `FUN_800281E8`: it reaches layer 0's clamp window plus, past each bound, the layer-0 tiles a frame already drew (`SeenWorld`, per stage part); it eases toward the split nearest the window's centre at `+0x47` per frame beyond the camera's motion, cutting only when the camera moves more than its follow step `+0x48`; non-looping layers' maps limit the picture, which `psx::present::fitWindows` pillarboxes in place; a bar that opens or closes fades one 5-bit level per frame (`SideVeil`), drawn as a subtractive rectangle after the table's last packet before `DrawOTag` (`WidescreenController::veilBars`); the HUD hugs the unveiled edge and placement scans keep to the bounds (`roomMargins`); outside a stage the view is the whole widening except the boss presentation, a 4:3 card pillarboxed to its window (`screenView`) |
+| `filledColumns`, `isScreenPicture`, `inHallArena` | `game/widescreen/layer_reach.*` | How far a layer's art is drawn beside the 4:3 window |
 | `camera_layers` | `game/widescreen/camera_layers.*` | Layer 1/2 scroll rules from the mode tables `0x800F3140`/`0x800F3164` (`layerShift`), loop blocks `+0x4D..+0x4E` and `FUN_80027344`'s wrap |
 | `VisibilityCull`, `WidenedObjects` | `game/render/visibility_cull.*`, `widened_objects.*`, `cull_overrides.*` | Retail cull box and the margin objects lent `on_screen` for the draw pass only; the widened box (`presentedCull`) takes the drawn columns and each layer's shift |
 | `arena` | `game/render/arena_packets.*` | The draw pass's scratchpad packet arenas: cursors, the packets written since a point, a packet's leftmost x and words, `moveX` and `replace`, which have the walk draw a packet moved or as other words (`HostPackets`) while guest RAM keeps retail's |
@@ -44,6 +45,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `web_flicker` | `game/render/web_flicker.*` | The frame Web Spider's laid webs are drawn with, steady instead of flashing |
 | `menu_backdrop` | `game/render/menu_backdrop.*` | The menu screens' patterned backdrop (`0x80016124`) continued over the margins |
 | `MapContinuation` | `game/render/map_continuation.*` | A layer's map as the margins draw it: walls carried down through empty blocks beside the camera's bounds |
+| `LayerMap` | `game/render/layer_map.*` | A camera layer's block map and cells, bounds-checked |
 | `quick_transitions` | `game/frame/quick_transitions.*` | Menu fades and door passages at a faster pace |
 | `lives` | `game/player/lives.*` | Infinite Lives: the respawn that takes a life always finds one |
 | `VoidOut` | `game/player/void_out.*` | Pits, spikes and crushers cost life and put the player back: the causes, the places they stood, the camera's way back, the chaser held in view |
@@ -53,6 +55,8 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `draw_info` | `game/frame/draw_info.h` | The two retail DRAWINFO buffers: ordering-table slots and the DrawOTag root |
 | `HudAnchor` | `game/render/hud_anchor.*`, `hud_overrides.*` | The HUD pass: the retail HUD, player 2's gauge, then every packet moved to its screen edge |
 | `vram_rect` | `game/render/vram_rect_queue.*` | The eight-entry VRAM rectangle upload queue; `decompress` for an owner that uploads a player graphic itself |
+| `sprite_data_fixes` | `game/render/sprite_data_fixes.*` | Wrong tiles in the disc's own sprite frames, put right when the object starts |
+| `pause_life` | `game/ui/pause_life.*` | The pause menu's life bar without the pending-hit bit |
 | `title_quad` | `game/ui/title_quad.*` | The white quad behind the MEGAMAN logo |
 | `text_fonts` | `game/ui/text_fonts.*` | The three text fonts of the page at (960, 256) as psxport outline fonts, and which packets draw them |
 | `menu_text::Text` | `game/ui/menu_text.*` | Lines of text and buttons the port writes on a menu screen in the game's own fonts |
@@ -66,7 +70,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `save::registerOverrides` | `game/save/stage_autosave.*` | The stage-clear save prompt (engine state 9 sub-state 0 `0x80020B1C`) answered by the retail fill/write and kept as host copies by psxport `CardAutosave` (host-only); retail saves copied through `0x8001C4B4`; the title menu init `0x8001D7D0` setting the cursor to CONTINUE and the decision `0x8001EC90` loading the newest save; `stageclear` is in `game/debug/stage_warp.*` |
 | `StageWarp` | `game/debug/stage_warp.*` | The stage arrival through engine state 4 (checkpoint byte rewritten when state 5 is next, since state 4 clears it), `stand` (X placed at a world point once landed, as the room entry sets him; the camera follows), `bossdoor` (X stood against the nearest closed door ahead by the door and player hitboxes, so the door's own touch test `0x800C1E7C` opens it) and the `stageclear` cause, applied at a frame boundary |
 | `coop::Coop`, `coop::PlayerTwo` | `game/coop/coop.*`, `game/coop/player_two.*` | Drop-in player 2: pad-2 Start join/leave, the projected per-player blocks, player 2's tick pass, draw, VRAM upload, retried hits and the midpoint camera |
-| `coop::UiTiles` | `game/coop/ui_tiles.*` | Copies of the counterpart's UI texture tiles in free VRAM (page 5), for player 2's gauge and effect sprites, and its pieces' packets drawn with them and its palette rows |
+| `coop::UiTiles` | `game/coop/ui_tiles.*` | Copies of the counterpart's UI texture tiles in VRAM no stage uses (pages 5 and 31), for player 2's gauge and effect sprites, and its pieces' packets drawn with them and its palette rows |
 | `coop::placeHud` | `game/coop/player_two_hud.*` | Player 2's gauge: the retail HUD pieces' packets drawn under player 1's (`HostPackets::replace`, guest RAM untouched), their tiles copied from the counterpart's UI texture |
 | `coop::Counterpart` | `game/coop/counterpart.*` | The other hunter's archive and stage palette read from the disc, its members lent into the resident slots while player 2 is projected |
 | `PlayerLens`, `CameraLayerLens`, `PadLens` | `game/title/player_object.h` | Read-only views of the player, camera layer and pad structures |

@@ -1,12 +1,12 @@
 ---
 id: 37
 title: The record-path 16:9 picture is verified only on stage 1
-status: investigating
+status: resolved
 symptom: Stage 1 shows widened background, objects and HUD at 16:9; fades over content, other stages and 21:9 are unmeasured
 tags: widescreen,record,evidence
 state_items: S006
 created: 2026-10-07
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 
 ## What is measured
@@ -72,3 +72,8 @@ margins with the centre at every step; the column luminance profile has no step 
 (`scratch/gaps/fade-before/`). The fade is the task `0x80012A3C`'s subtractive 320x240 tile.
 
 Transcripts, 2026-12-05: the last work in the session transcripts is the 2026-11-17 fade measurement above; stages after the first, 21:9 and the title menu were never measured, and the same agent saw the Hunter H.Q. briefing presented pillarboxed 4:3 at 16:9 without working it.
+
+## Every stage, 2026-12-25
+
+One picture per 300 columns of every part of stages 0 to 12 at 16:9, both hunters, with the boss rooms. The picture is right except
+in the places issue 0093 fixes. A room exactly one 4:3 screen wide (3/1, 7/1, 12/0) keeps black bars: there is nothing beside it.

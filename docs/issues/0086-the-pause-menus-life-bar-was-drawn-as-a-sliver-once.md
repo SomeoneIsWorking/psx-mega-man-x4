@@ -1,7 +1,7 @@
 ---
 id: 86
 title: The pause menu's life bar was drawn as a sliver once
-status: open
+status: resolved
 created: 2026-12-24
 ---
 
@@ -13,4 +13,7 @@ a thin green line ran from the left edge at half height to the top, as if some c
 
 Not seen again the same day in 62 pictures of eight pauses, four of them after a quick load.
 
-Next: the report of a player, or a run that takes every present while the menu opens and checks the bar's quad.
+Cause: player life `+0x5C` has bit 7 set on the frame a hit is pending. The gauge's own drawer masks it, the pause menu's
+(`0x800179BC`) does not, so pausing on that frame made the bar 128 units too long.
+Fix: `game/ui/pause_life.*` gives the menu the life without the bit.
+Seen: paused with a hit pending, the bar is drawn as always.

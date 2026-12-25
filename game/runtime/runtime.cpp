@@ -23,10 +23,12 @@
 #include "native_overrides.h"
 #include "options_menu.h"
 #include "pad_layout.h"
+#include "pause_life.h"
 #include "quick_transitions.h"
 #include "runtime/controls.h"
 #include "runtime/session.h"
 #include "sequence_skip_overrides.h"
+#include "sprite_data_fixes.h"
 #include "stage_autosave.h"
 #include "startup_cd.h"
 #include "stream_interrupt.h"
@@ -104,11 +106,13 @@ void Runtime::registerOverrides(Game &game) {
   hud::registerOverrides(game.core);
   layer_objects::registerOverrides(game.core);
   menu_backdrop::registerOverrides(game.core);
+  sprite_data_fixes::registerOverrides(game.core);
   quick_transitions::registerOverrides(game.core);
   auto_charge::registerOverrides(game.core);
   lives::registerOverrides(game.core);
   void_out::registerOverrides(game.core);
   options_menu::registerOverrides(game.core);
+  pause_life::registerOverrides(game.core);
   saves_page::registerOverrides(game.core);
   title_menu::registerOverrides(game.core);
   sequence_skip::registerOverrides(game.core);

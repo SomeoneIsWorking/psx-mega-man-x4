@@ -27,12 +27,15 @@ int mapHeight(Core &core, int layer);
 
 // Columns layer `layer`'s retail packets move so that, with the 4:3 window `viewOffset` columns right of the guest
 // camera, the layer is drawn as at camera x + viewOffset: viewOffset - (scroll(x + viewOffset) - scroll(x)). A layer
-// that does not loop is held inside its map across the view's widening `beyond`, so near a bound it scrolls with the
-// camera instead of showing columns past its map.
+// that does not loop is held inside its drawn blocks (filledColumns) across the view's widening `beyond`, so near a
+// bound it scrolls with the camera instead of showing columns past its art.
 int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMargins beyond);
 
 // Whether layer `layer` stands on the world as layer 0 does, `offset` columns apart: layer 0, and a layer in mode 2.
 bool followsCamera(Core &core, int layer);
+
+// Whether layer `layer` is enabled and stands where a stage object puts it (mode 5), by no law of the camera.
+bool isPlacedByStage(Core &core, int layer);
 
 // layerShift of every layer, layer 0's always 0, and of what is placed on the screen itself: the 4:3 window stands
 // off the view's middle by the view offset, and so does a caption centred on it.

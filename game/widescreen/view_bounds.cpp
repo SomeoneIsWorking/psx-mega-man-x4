@@ -3,6 +3,7 @@
 #include "camera_layers.h"
 #include "core.h"
 #include "debug/stage_warp.h"
+#include "layer_reach.h"
 #include "title/player_object.h"
 
 #include <algorithm>
@@ -89,26 +90,37 @@ View nextView(Core &core, const View &previous, int margin, const SeenWorld &see
   view.room = {std::max(0, x - minX), std::max(0, maxX - camera_layers::kScreenWidth - x)};
   // Past each bound, the world a frame already showed on the window's middle row.
   const int row = core.mem_r16s(camera + Offsets::kScrollY) + camera_layers::kScreenHeight / 2;
-  const psx::present::HorizontalMargins reach{view.room.left + seen.run(std::min(x, minX), -1, row),
-                                              view.room.right + seen.run(std::max(x + camera_layers::kScreenWidth, maxX), 1, row)};
+  psx::present::HorizontalMargins reach{view.room.left + seen.run(std::min(x, minX), -1, row),
+                                        view.room.right +
+                                            seen.run(std::max(x + camera_layers::kScreenWidth, maxX), 1, row)};
+  // What stands in front of a screen picture is placed on it, so the view ends where the picture does.
+  const bool hall = camera_layers::inHallArena(core);
+  if (hall) {
+    reach = view.room;
+  } else if (camera_layers::isScreenPicture(core, 1) || camera_layers::isScreenPicture(core, 2)) {
+    reach = {0, 0};
+  }
   // A camera that moved further than its follow step (+0x48) in one frame was placed: the view cuts with it.
   const bool follows = previous.inStage && std::abs(x - previous.cameraX) <= core.mem_r8(camera + Offsets::kStepMax);
   // A view past its reach while it moves shows a bar there, which fades in.
-  const int target = split(reach, margin);
+  const int target = hall ? camera_layers::hallViewOffset(x) : split(reach, margin);
   view.offset = follows ? viewOffset(core, previous, x, target) : target;
   view.beyond.view = {margin - view.offset, margin + view.offset};
   psx::present::HorizontalMargins &picture = view.beyond.picture;
   picture = reach;
-  // A layer that does not loop has no tile left of map column 0 or past its last block.
+  // A layer that does not loop has no tile left of map column 0 or past its last block. One a stage object places shows
+  // pictures from all over its map, so where its map ends says nothing about them.
   for (int layer = 0; layer < static_cast<int>(guest::kCameraLayerCount); ++layer) {
     const std::uint32_t base = camera + static_cast<std::uint32_t>(layer) * guest::kCameraLayerStride;
-    if (core.mem_r8(base + Offsets::kEnabled) == 0 || camera_layers::LoopBlocks(core, layer).loops()) {
+    if (core.mem_r8(base + Offsets::kEnabled) == 0 || camera_layers::isPlacedByStage(core, layer) ||
+        camera_layers::LoopBlocks(core, layer).loops()) {
       continue;
     }
     const int shift = camera_layers::layerShift(core, layer, view.offset, view.beyond.view);
     const int scroll = core.mem_r16s(base + Offsets::kScrollX);
     picture.left = std::min(picture.left, scroll - shift);
-    picture.right = std::min(picture.right, camera_layers::mapWidth(core, layer) - camera_layers::kScreenWidth - scroll + shift);
+    picture.right =
+        std::min(picture.right, camera_layers::mapWidth(core, layer) - camera_layers::kScreenWidth - scroll + shift);
   }
   const int left = std::clamp(picture.left, 0, view.beyond.view.left);
   const int right = std::clamp(picture.right, 0, view.beyond.view.right);

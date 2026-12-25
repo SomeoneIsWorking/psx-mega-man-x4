@@ -43,6 +43,8 @@ set(SEAM_SRC
   game/render/layer_objects.cpp
   game/render/web_flicker.cpp
   game/render/menu_backdrop.cpp
+  game/render/sprite_data_fixes.cpp
+  game/render/layer_map.cpp
   game/render/map_continuation.cpp
   game/player/auto_charge.cpp
   game/player/lives.cpp
@@ -60,6 +62,7 @@ set(SEAM_SRC
   game/render/vram_rect_queue.cpp
   game/widescreen/widescreen_controller.cpp
   game/widescreen/camera_layers.cpp
+  game/widescreen/layer_reach.cpp
   game/widescreen/seen_world.cpp
   game/widescreen/view_bounds.cpp
   game/widescreen/view_overrides.cpp
@@ -67,6 +70,7 @@ set(SEAM_SRC
   game/ui/title_quad.cpp
   game/ui/text_fonts.cpp
   game/ui/menu_text.cpp
+  game/ui/pause_life.cpp
   game/ui/options_menu.cpp
   game/ui/game_options.cpp
   game/ui/saves_page.cpp

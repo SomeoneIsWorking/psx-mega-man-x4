@@ -3,6 +3,7 @@
 
 #include "core.h"
 #include "debug/stage_warp.h"
+#include "layer_reach.h"
 #include "title/player_object.h"
 
 #include <algorithm>
@@ -127,6 +128,13 @@ bool followsCamera(Core &core, int layer) {
          static_cast<ScrollMode>(core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMode)) == ScrollMode::Camera;
 }
 
+bool isPlacedByStage(Core &core, int layer) {
+  const std::uint32_t base = layerAddress(layer);
+  return core.mem_r8(base + CameraLayerOffsets::kEnabled) != 0 &&
+         static_cast<ScrollMode>(core.mem_r8(base + CameraLayerOffsets::kMode)) == ScrollMode::Owned &&
+         !ownedTerm(core, layer, 0);
+}
+
 int mapWidth(Core &core, int layer) {
   return (core.mem_r8(layerAddress(layer) + CameraLayerOffsets::kMapRightBlock) + 1) * kMapBlock;
 }
@@ -143,15 +151,27 @@ int layerShift(Core &core, int layer, int viewOffset, psx::present::HorizontalMa
   if (!parallax) {
     return viewOffset;
   }
+  if (inHallArena(core)) {
+    return hallBackdropShift(core.mem_r16s(guest::kCameraLayersAddress + CameraLayerOffsets::kScrollX),
+                             core.mem_r16s(layerAddress(layer) + CameraLayerOffsets::kScrollX));
+  }
   const int shift = *parallax;
   if (LoopBlocks(core, layer).loops()) {
     return shift;
   }
   const std::uint32_t base = layerAddress(layer);
   const int scroll = core.mem_r16s(base + CameraLayerOffsets::kScrollX);
-  const int lo = beyond.right + kScreenWidth + scroll - mapWidth(core, layer);
-  const int hi = scroll - beyond.left;
-  return lo <= hi ? std::clamp(shift, lo, hi) : shift;
+  const auto held = [&](const MapColumns &columns) -> std::optional<int> {
+    const int lo = beyond.right + kScreenWidth + scroll - columns.end;
+    const int hi = scroll - beyond.left - columns.first;
+    return lo <= hi ? std::optional<int>(std::clamp(shift, lo, hi)) : std::nullopt;
+  };
+  const int inMap = held({0, mapWidth(core, layer)}).value_or(shift);
+  if (followsCamera(core, layer)) {
+    return inMap;
+  }
+  const int inArt = held(filledColumns(core, layer)).value_or(inMap);
+  return opensGap(core, layer, {inMap, inArt}) ? inMap : inArt;
 }
 
 LayerShifts layerShifts(Core &core, int viewOffset, psx::present::HorizontalMargins beyond) {

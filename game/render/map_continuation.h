@@ -4,6 +4,8 @@
 // map leaves them empty wherever the camera cannot follow.
 #pragma once
 
+#include "layer_map.h"
+
 #include <cstdint>
 #include <utility>
 #include <vector>
@@ -22,13 +24,11 @@ public:
   [[nodiscard]] std::uint16_t cell(int column, int row);
 
 private:
-  [[nodiscard]] std::uint8_t block(int column, int row) const;
-  [[nodiscard]] std::uint16_t mapCell(int column, int row) const;
   // Whether every texel of `cell`'s tile is drawn.
   [[nodiscard]] bool opaque(std::uint16_t cell);
 
   Core &core_;
-  int layer_;
+  LayerMap map_;
   // The columns inside the camera's bounds, [first, last); all of them on a layer that does not stand on the world.
   int firstInside_;
   int lastInside_;
