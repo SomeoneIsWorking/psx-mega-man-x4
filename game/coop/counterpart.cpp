@@ -11,6 +11,7 @@
 #include <cstring>
 #include <lucent/log.h>
 #include <span>
+#include <tuple>
 
 namespace x4::coop {
 namespace {
@@ -19,6 +20,9 @@ namespace {
 // a sector.
 constexpr std::size_t kArcSector = 0x800u;
 constexpr std::uint32_t kArcMaxMembers = 255u;
+// Bytes at the start of the resident body left to the one frame lent there: the largest stream of either archive is
+// under a decompression slot.
+constexpr std::size_t kFrameRoom = 0x4000u;
 
 std::uint32_t le32(std::span<const std::uint8_t> bytes, std::size_t offset) {
   return static_cast<std::uint32_t>(bytes[offset]) | (static_cast<std::uint32_t>(bytes[offset + 1]) << 8) |
@@ -62,6 +66,13 @@ std::vector<std::uint8_t> copy(std::span<const std::uint8_t> bytes) {
   return {bytes.begin(), bytes.end()};
 }
 
+void exchangeBytes(Core &core, std::uint32_t address, std::vector<std::uint8_t> &bytes) {
+  std::vector<std::byte> guest(bytes.size());
+  core.readBytes(address, guest);
+  core.mem_write(address, bytes, psx::cpu::ExecutableWriteSource::Native);
+  std::memcpy(bytes.data(), guest.data(), bytes.size());
+}
+
 } // namespace
 
 std::optional<std::string>
@@ -92,6 +103,10 @@ Counterpart::load(Core &core, std::uint8_t resident, std::uint8_t other, std::ui
       (*paletteMembers)[kPaletteMember].bytes.size() != kPaletteBytes) {
     return lucent::format("{} member 0 is not a {}-byte palette", palettePath, kPaletteBytes);
   }
+  if (kBodyMember >= residentMembers->size() || kBodyMember >= otherMembers->size()) {
+    return lucent::format("{} or {} has no member {}", residentPath, otherPath, kBodyMember);
+  }
+  std::size_t bodyEnd = (*residentMembers)[kBodyMember].bytes.size();
   for (std::size_t index = 0; index < kLentMembers.size(); ++index) {
     const std::uint32_t member = kLentMembers[index].member;
     if (member >= residentMembers->size() || member >= otherMembers->size()) {
@@ -99,39 +114,58 @@ Counterpart::load(Core &core, std::uint8_t resident, std::uint8_t other, std::ui
     }
     const std::span<const std::uint8_t> own = (*residentMembers)[member].bytes;
     const std::span<const std::uint8_t> lent = (*otherMembers)[member].bytes;
+    lent_[index] = {.bytes = copy(lent), .bodyOffset = std::nullopt};
     if (lent.size() > own.size()) {
-      return lucent::format(
-          "{} member {} is {} bytes, larger than the resident {}", otherPath, member, lent.size(), own.size());
+      if (bodyEnd < lent.size() + kFrameRoom) {
+        return lucent::format("{} member {} ({} bytes) fits neither the resident member of {} nor the resident body",
+                              otherPath,
+                              member,
+                              lent.size(),
+                              own.size());
+      }
+      bodyEnd = (bodyEnd - lent.size()) & ~static_cast<std::size_t>(3u);
+      lent_[index].bodyOffset = static_cast<std::uint32_t>(bodyEnd);
     }
-    lent_[index] = copy(lent);
   }
-  if (kUiMember >= otherMembers->size() || (*otherMembers)[kUiMember].type != kUiType ||
-      (*otherMembers)[kUiMember].bytes.size() != kUiStrips * kArcSector) {
-    return lucent::format("{} member {} is not the {}-strip UI texture", otherPath, kUiMember, kUiStrips);
+  for (const auto &[path, members, out] :
+       {std::tuple{&otherPath, &*otherMembers, &ui_}, std::tuple{&residentPath, &*residentMembers, &residentUi_}}) {
+    if (kUiMember >= members->size() || (*members)[kUiMember].type != kUiType ||
+        (*members)[kUiMember].bytes.size() != kUiStrips * kArcSector) {
+      return lucent::format("{} member {} is not the {}-strip UI texture", *path, kUiMember, kUiStrips);
+    }
+    *out = copy((*members)[kUiMember].bytes);
   }
-  ui_ = copy((*otherMembers)[kUiMember].bytes);
   residentBody_ = copy((*residentMembers)[kBodyMember].bytes);
   body_ = copy((*otherMembers)[kBodyMember].bytes);
-  palette_ = copy((*paletteMembers)[kPaletteMember].bytes);
+  stagePalette_ = copy((*paletteMembers)[kPaletteMember].bytes);
+  resetPalette();
   identity_ = Identity{.resident = resident, .stage = stage, .section = section};
   loaded_ = true;
   return std::nullopt;
 }
 
 void Counterpart::exchange(Core &core) {
-  std::vector<std::byte> guest;
+  const std::uint32_t body = core.mem_r32(kBodyScratchWord);
   for (std::size_t index = 0; index < kLentMembers.size(); ++index) {
-    std::vector<std::uint8_t> &lent = lent_[index];
-    const std::uint32_t address = core.mem_r32(kLentMembers[index].scratchWord);
-    guest.resize(lent.size());
-    core.readBytes(address, guest);
-    core.mem_write(address, lent, psx::cpu::ExecutableWriteSource::Native);
-    std::memcpy(lent.data(), guest.data(), lent.size());
+    Lent &lent = lent_[index];
+    const std::uint32_t word = kLentMembers[index].scratchWord;
+    if (!lent.bodyOffset) {
+      exchangeBytes(core, core.mem_r32(word), lent.bytes);
+      continue;
+    }
+    const std::uint32_t place = body + *lent.bodyOffset;
+    exchangeBytes(core, place, lent.bytes);
+    if (!exchanged_) {
+      lent.residentWord = core.mem_r32(word);
+    }
+    core.mem_w32(word, exchanged_ ? lent.residentWord : place);
   }
+  exchangeBytes(core, core.mem_r32(kPaletteScratchWord), palette_);
+  exchanged_ = !exchanged_;
 }
 
 // The strip order is MegaManX4Recomp's `retain_ui` (layout 2: each column from y 176 to 240).
-std::optional<std::uint16_t> Counterpart::uiPixel(std::int32_t x, std::int32_t y) const {
+std::optional<UiPixel> Counterpart::uiPixel(std::int32_t x, std::int32_t y) const {
   const std::int32_t column = (x - kUiLeft) / kUiStripWidth;
   const std::int32_t strip = column * kUiStripsPerColumn + (y - kUiTop) / kUiStripRows;
   if (x < kUiLeft || y < kUiTop || strip >= static_cast<std::int32_t>(kUiStrips) ||
@@ -141,7 +175,10 @@ std::optional<std::uint16_t> Counterpart::uiPixel(std::int32_t x, std::int32_t y
   const std::size_t offset =
       static_cast<std::size_t>(strip) * kArcSector +
       static_cast<std::size_t>(((y - kUiTop) % kUiStripRows) * kUiStripWidth + (x - kUiLeft) % kUiStripWidth) * 2u;
-  return static_cast<std::uint16_t>(ui_[offset] | (ui_[offset + 1u] << 8));
+  const auto halfword = [offset](const std::vector<std::uint8_t> &bytes) {
+    return static_cast<std::uint16_t>(bytes[offset] | (bytes[offset + 1u] << 8));
+  };
+  return UiPixel{.lent = halfword(ui_), .resident = halfword(residentUi_)};
 }
 
 std::optional<std::uint32_t> Counterpart::residentTable(std::uint32_t blobOffset) const {

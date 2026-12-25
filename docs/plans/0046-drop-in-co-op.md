@@ -3,7 +3,7 @@ id: 46
 title: Drop-in/drop-out X + Zero co-op
 status: in-progress
 created: 2026-11-11
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 
 # 0046 — Drop-in/drop-out X + Zero co-op
@@ -42,7 +42,7 @@ What this port does differently, and why:
   host-side texture banks. psxport has the retail 2 MB and the guest's own GPU picture is the product
   (`AGENTS.md`), so: the counterpart's colors, effects, assembly and portrait members (0, 6, 7, 9, 15) are lent
   into the resident character's member slots only while player 2 is projected for its update, spawn and draw
-  (each is no larger than the resident one); its body (member 2, larger than the resident's) is never resident:
+  (one larger than the resident one, as X's 9 and 15 beside Zero, stands at the end of the resident body meanwhile); its body (member 2, larger than the resident's) is never resident:
   each animation change lends the one frame's compressed stream as a one-entry blob at the start of the resident
   body, the guest's own decompressor `0x80016FF4` runs on it, and the resident bytes go back. The decompressed
   tiles go to the two tile rows below player 1's (VRAM `0x140,0x20`), the stage's counterpart palette
@@ -134,7 +134,7 @@ what the retail pieces wrote. The knob is a settings-menu row.
 - Ride Armor and Ride Chasers; pause menus per player; sub-tanks and pickups ownership; weapon-get.
 - Player 2's sound bank: Zero's voice and saber sounds live in its archive's VAB (members 10-13); player 2 plays
   the resident character's.
-- Player 2 in a Zero campaign (X as player 2) is designed the same way; the first landing is proven in X's.
+- X's special weapons with two players (issue 0088).
 - Pad 2 in `.pad` recording and replay (port 2 is live-only in phase 1).
 
 ## Progress
@@ -146,3 +146,5 @@ what the retail pieces wrote. The knob is a settings-menu row.
 - 2026-11-11: phase 1b: seats, free-play withdraw and return, player 2's death sequence and return, player 1's
   respawn, stage and section loads (Web Spider parts 0 and 1), player 2's gauge, the settings-menu row; parity
   against the same build with the knob off is byte-identical.
+- 2026-12-25: X joins Zero's game (issue 0087); player 2's palette bank and rows are its own (issue 0085); its effects live in
+  pools of its own, exchanged with its archive, and its sprites read their own UI texture tiles (`coop::UiTiles`).

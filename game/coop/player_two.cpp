@@ -4,8 +4,6 @@
 
 #include "executable_write_source.h"
 
-#include <algorithm>
-#include <array>
 #include <cstddef>
 #include <cstring>
 #include <span>
@@ -13,42 +11,45 @@
 namespace x4::coop {
 namespace {
 
-constexpr std::size_t contextSize() {
+constexpr std::size_t totalSize(std::span<const Block> blocks) {
   std::size_t total = 0;
-  for (const Block &block : kPlayerBlocks) {
+  for (const Block &block : blocks) {
     total += block.size;
   }
   return total;
 }
 
-constexpr std::uint32_t largestBlock() {
-  std::uint32_t largest = 0;
-  for (const Block &block : kPlayerBlocks) {
-    largest = std::max(largest, block.size);
+void exchangeBlocks(Core &core, std::span<const Block> blocks, std::span<std::uint8_t> bytes) {
+  std::vector<std::byte> guest;
+  for (const Block &block : blocks) {
+    guest.resize(block.size);
+    core.readBytes(block.address, guest);
+    const std::span<std::uint8_t> own = bytes.first(block.size);
+    core.mem_write(block.address, own, psx::cpu::ExecutableWriteSource::Native);
+    std::memcpy(own.data(), guest.data(), block.size);
+    bytes = bytes.subspan(block.size);
   }
-  return largest;
 }
-constexpr std::uint32_t kLargestBlock = largestBlock();
 
 } // namespace
 
-PlayerTwo::PlayerTwo() : bytes_(contextSize(), 0u) {}
+PlayerTwo::PlayerTwo() : bytes_(totalSize(kPlayerBlocks), 0u), effects_(totalSize(kEffectPools), 0u) {}
 
 void PlayerTwo::exchange(Core &core) {
-  std::size_t cursor = 0;
-  std::array<std::byte, kLargestBlock> guest{};
-  for (const Block &block : kPlayerBlocks) {
-    const std::span<std::byte> held(guest.data(), block.size);
-    core.readBytes(block.address, held);
-    const std::span<std::uint8_t> own(bytes_.data() + cursor, block.size);
-    core.mem_write(block.address, own, psx::cpu::ExecutableWriteSource::Native);
-    std::memcpy(own.data(), held.data(), block.size);
-    cursor += block.size;
-  }
+  exchangeBlocks(core, kPlayerBlocks, bytes_);
+}
+
+void PlayerTwo::exchangeEffects(Core &core) {
+  exchangeBlocks(core, kEffectPools, effects_);
 }
 
 void PlayerTwo::clear() {
   bytes_.assign(bytes_.size(), 0u);
+  clearEffects();
+}
+
+void PlayerTwo::clearEffects() {
+  effects_.assign(effects_.size(), 0u);
 }
 
 std::uint8_t PlayerTwo::body8(std::uint32_t offset) const {

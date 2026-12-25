@@ -87,7 +87,7 @@ In v0.4.0, the current release:
 - The life bar in the pause menu was once drawn as a thin green line. It was not seen again.
 - Zero's sprite can look wrongly put together.
 - Two-player play has not been tried in boss fights, the second player has no sounds of their own, and
-  Zero as the second player swings a saber in the wrong colours.
+  X as the second player has the X-Buster but none of the special weapons.
 - The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 

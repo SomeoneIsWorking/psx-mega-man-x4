@@ -2,15 +2,14 @@
 // from the counterpart's UI texture copied into free VRAM tiles.
 #pragma once
 
-#include <array>
 #include <cstdint>
-#include <vector>
 
 class Core;
 
 namespace x4::coop {
 
 class Counterpart;
+class UiTiles;
 
 // The HUD pass 0x80024E70's pieces for the player gauge.
 inline constexpr std::uint32_t kLifeBar = 0x800253F0u;      // (body, 0 player / 1 boss): the flat life bar
@@ -35,26 +34,8 @@ struct HudArenas {
 };
 HudArenas hudArenas(Core &core);
 
-class PlayerTwoHud final {
-public:
-  // The walk draws the packets written since `before` under player 1's gauge with their tiles on player 2's copies
-  // (arena::replace); guest RAM keeps what the retail pieces wrote.
-  void place(Core &core, const Counterpart &counterpart, const HudArenas &before);
-  // A stage load may reuse the tile area; the next draw uploads every tile again.
-  void forget() {
-    tiles_.clear();
-  }
-
-private:
-  // A source tile: VRAM x of its 4-bit texels and y.
-  struct Tile {
-    std::int32_t x;
-    std::int32_t y;
-    bool operator==(const Tile &) const = default;
-  };
-  std::size_t slot(Core &core, const Counterpart &counterpart, Tile tile);
-
-  std::vector<Tile> tiles_;
-};
+// The walk draws the packets written since `before` under player 1's gauge with their tiles on player 2's copies
+// (arena::replace); guest RAM keeps what the retail pieces wrote.
+void placeHud(Core &core, const Counterpart &counterpart, UiTiles &tiles, const HudArenas &before);
 
 } // namespace x4::coop

@@ -1,5 +1,6 @@
 #include "coop.h"
 
+#include "arena_packets.h"
 #include "enhancement_gate.h"
 #include "enhancements.h"
 #include "layer_objects.h"
@@ -31,8 +32,11 @@ constexpr std::uint32_t kEngineBytes = 0x64u;
 constexpr std::uint32_t kEngineMarker = StageWarp::kCheckpointMarkerOffset;
 // The player init 0x80035240 clears the camera layers' enable bytes (0x8003558C).
 constexpr std::array<std::uint32_t, 3> kCameraEnables{0x801419F4u, 0x80141A48u, 0x80141A9Cu};
-// A byte player 2's pass leaves as player 1 had it.
+// Bit 0: the palette rows go to VRAM (0x80016000). Player 2's own request uploads its rows, and player 1's stands.
 constexpr std::uint32_t kDirtyByte = 0x80166BB0u;
+constexpr std::uint8_t kPaletteDirty = 1u;
+// Engine byte with a bit per boss beaten, which the player init copies: X's weapons, Zero's techniques.
+constexpr std::uint32_t kEngineBossesBeaten = 0x59u;
 // The player is in control.
 constexpr std::uint8_t kControlState = 1u;
 // Spawn seeding as MegaManX4Recomp's enroll.
@@ -46,6 +50,8 @@ constexpr std::uint32_t kPadIntoBody = 0x80035EF0u;
 constexpr std::uint32_t kVehicleUpdate = 0x80021C14u;
 constexpr std::uint32_t kPlayerState = 0x800311ECu;
 constexpr std::uint32_t kShotsUpdate = 0x80021340u;
+constexpr std::uint32_t kVisualsUpdate = 0x80021558u;
+constexpr std::uint32_t kMiscsUpdate = 0x80021858u;
 constexpr std::uint32_t kGlowsUpdate = 0x80021D84u;
 constexpr std::uint32_t kTrailsUpdate = 0x80021CC8u;
 // Draw pass pieces (0x80023DB8): X's armor parts and the pools it walks.
@@ -151,10 +157,12 @@ void writePad(Core &core, std::uint32_t held, const PadWords &pad) {
 
 class Coop::Projection final {
 public:
-  // `lend` also lends the counterpart's archive members, for passes that read them (update, spawn, draw).
+  // `lend` also lends the counterpart's archive members and player 2's effects, for passes that use them (update,
+  // spawn, draw).
   Projection(Coop &coop, Core &core, bool lend) : coop_(coop), core_(core), lend_(lend) {
     coop_.two_.exchange(core_);
     if (lend_) {
+      coop_.two_.exchangeEffects(core_);
       coop_.counterpart_.exchange(core_);
     }
     coop_.projected_ = true;
@@ -162,6 +170,7 @@ public:
   ~Projection() {
     if (lend_) {
       coop_.counterpart_.exchange(core_);
+      coop_.two_.exchangeEffects(core_);
     }
     coop_.two_.exchange(core_);
     coop_.projected_ = false;
@@ -194,6 +203,7 @@ void Coop::tick(Core &core) {
   }
   psx::cpu::callOriginalResumingToReturn(core, "coop::tick original", kGameplayTick, link);
   ++seatFields_;
+  tiles_.beginField();
   switch (seat_) {
   case Seat::Absent:
     break;
@@ -253,14 +263,18 @@ bool Coop::loadCounterpart(Core &core) {
     }
   }
   // A stage load may have reused player 2's CLUT rows and HUD tiles.
+  counterpart_.resetPalette();
+  tiles_.forget();
+  return true;
+}
+
+void Coop::uploadPalette(Core &core) {
   const std::vector<std::uint8_t> &palette = counterpart_.palette();
   std::vector<std::uint16_t> clut(palette.size() / 2u);
   std::memcpy(clut.data(), palette.data(), palette.size());
   core.gpuDevice().loadImage({.x = 0, .y = kCharacterClutRow + kClutRows, .width = kClutWidth, .height = kClutRows},
                              clut,
                              core.owners.port(psx::present::WriterKind::LoadImage));
-  hud_.forget();
-  return true;
 }
 
 void Coop::join(Core &core, std::uint32_t link) {
@@ -289,6 +303,8 @@ bool Coop::spawn(Core &core, std::uint32_t link, Placement placement) {
   for (std::size_t index = 0; index < kCameraEnables.size(); ++index) {
     cameraEnabled[index] = core.mem_r8(kCameraEnables[index]);
   }
+  const std::uint8_t dirty = core.mem_r8(kDirtyByte);
+  two_.clearEffects();
   const std::uint32_t spawnX = x + (static_cast<std::uint32_t>(placement.offsetX) << 16);
   {
     const Projection projection(*this, core, true);
@@ -300,6 +316,10 @@ bool Coop::spawn(Core &core, std::uint32_t link, Placement placement) {
     // A first join starts with the weapons player 1's campaign holds.
     for (std::uint32_t weapon = 0; placement.first && weapon < kEngineWeaponCount; ++weapon) {
       core.mem_w8(StageWarp::kEngine + kEngineWeaponEnergy + weapon, engine[kEngineWeaponEnergy + weapon]);
+    }
+    // X's weapons decompress from his body, which is not resident in Zero's game, so he brings the X-Buster alone.
+    if (other == 0u) {
+      core.mem_w8(StageWarp::kEngine + kEngineBossesBeaten, 0u);
     }
     call(core, {kPlayerInit}, link);
     core.mem_w32(kPlayer + kXPos, spawnX);
@@ -318,6 +338,8 @@ bool Coop::spawn(Core &core, std::uint32_t link, Placement placement) {
     core.mem_w8(kPlayer + vram_rect::kPreviousAnimOffset,
                 static_cast<std::uint8_t>(~core.mem_r8(kPlayer + vram_rect::kCurrentAnimOffset)));
   }
+  uploadPalette(core);
+  core.mem_w8(kDirtyByte, dirty);
   restoreEngine(core, engine);
   for (std::size_t index = 0; index < kCameraEnables.size(); ++index) {
     core.mem_w8(kCameraEnables[index], cameraEnabled[index]);
@@ -353,6 +375,7 @@ void Coop::pass(Core &core, std::uint32_t link) {
   const std::int16_t playerOneX = static_cast<std::int16_t>(core.mem_r16(kPlayer + kXPixels));
   const std::int32_t before = two_.body16(kXPixels);
   writePad(core, guest::kPadHeldP1, readPad(core, guest::kPadHeldP2));
+  core.mem_w8(kDirtyByte, 0u);
   {
     const Projection projection(*this, core, true);
     const std::uint32_t startX = core.mem_r32(kPlayer + kXPos);
@@ -360,6 +383,8 @@ void Coop::pass(Core &core, std::uint32_t link) {
     call(core, {kVehicleUpdate}, link);
     call(core, {kPlayerState}, link);
     call(core, {kShotsUpdate}, link);
+    call(core, {kVisualsUpdate}, link);
+    call(core, {kMiscsUpdate}, link);
     call(core, {kPlayerTerrain, kPlayer}, link);
     call(core, {kGlowsUpdate}, link);
     call(core, {kTrailsUpdate}, link);
@@ -373,6 +398,9 @@ void Coop::pass(Core &core, std::uint32_t link) {
   writePad(core, guest::kPadHeldP1, padOne);
   // The engine is player 1's: player 2's own bytes were swapped out above, the rest it may not change.
   restoreEngine(core, engine);
+  if ((core.mem_r8(kDirtyByte) & kPaletteDirty) != 0u) {
+    uploadPalette(core);
+  }
   core.mem_w8(kDirtyByte, dirty);
   lucent::debug("x4-coop",
                 "player 2 x={} y={} state={}/{} on-screen={} animation={} life={}",
@@ -463,6 +491,7 @@ void Coop::drawPlayerTwo(Core &core) {
   if (seat_ != Seat::Playing && seat_ != Seat::Dying) {
     return;
   }
+  const arena::Positions before = arena::positions(core);
   {
     const Projection projection(*this, core, true);
     // The order of 0x80023DB8; X's armor parts and glows are X's only.
@@ -493,7 +522,18 @@ void Coop::drawPlayerTwo(Core &core) {
         drawRemapped(core, shot, link);
       }
     }
+    for (std::uint32_t visual = kVisuals.address; visual < kVisuals.address + kVisuals.size; visual += kVisualStride) {
+      if (core.mem_r8(visual + kOnScreen) != 0u) {
+        drawRemapped(core, visual, link);
+      }
+    }
+    for (std::uint32_t misc = kMiscs.address; misc < kMiscs.address + kMiscs.size; misc += kMiscStride) {
+      if (core.mem_r8(misc + kOnScreen) != 0u) {
+        drawRemapped(core, misc, link);
+      }
+    }
   }
+  tiles_.redirectPieces(core, counterpart_, before);
   core.r[31] = link;
 }
 
@@ -549,7 +589,7 @@ void Coop::drawHud(Core &core) {
     call(core, {kHudSprite, kGaugeGroup, frame}, link);
     call(core, {core.mem_r8(kPlayer + kCharacterOffset) == 0u ? kXWeaponGauge : kZeroGauge, kPlayer}, link);
   }
-  hud_.place(core, counterpart_, before);
+  placeHud(core, counterpart_, tiles_, before);
   core.r[31] = link;
 }
 

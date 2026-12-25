@@ -39,6 +39,14 @@ inline constexpr std::array<Block, 10> kPlayerBlocks{{
     {0x80172220u, 1u},              // engine +0x60 weapon
 }};
 
+// The pools a player's effects live in, beside the world's (0x80021558, 0x80021858): exchanged only for the passes that
+// spawn, run or draw player 2's, so its effects follow it and read its own archive.
+inline constexpr Block kVisuals{0x8013E510u, 0xE00u};
+inline constexpr std::uint32_t kVisualStride = 0x70u;
+inline constexpr Block kMiscs{0x80173CA0u, 0x1800u};
+inline constexpr std::uint32_t kMiscStride = 0x60u;
+inline constexpr std::array<Block, 2> kEffectPools{kVisuals, kMiscs};
+
 // Body fields player 2 reads or seeds.
 inline constexpr std::uint32_t kOnScreen = 0x03u;
 inline constexpr std::uint32_t kState = 0x04u;
@@ -64,7 +72,10 @@ public:
 
   // Exchanges the copy with the guest's singletons; two calls restore both.
   void exchange(Core &core);
+  // The same for the effect pools.
+  void exchangeEffects(Core &core);
   void clear();
+  void clearEffects();
 
   std::uint8_t body8(std::uint32_t offset) const;
   std::int16_t body16(std::uint32_t offset) const;
@@ -73,6 +84,7 @@ public:
 
 private:
   std::vector<std::uint8_t> bytes_;
+  std::vector<std::uint8_t> effects_;
 };
 
 } // namespace x4::coop

@@ -7,6 +7,7 @@
 #include "counterpart.h"
 #include "player_two.h"
 #include "player_two_hud.h"
+#include "ui_tiles.h"
 
 #include <cstdint>
 #include <string>
@@ -88,6 +89,7 @@ private:
   };
   bool spawn(Core &core, std::uint32_t link, Placement placement);
   bool loadCounterpart(Core &core);
+  void uploadPalette(Core &core);
   void leave(const char *why);
   void withdraw(const char *why, bool fullLife);
   void enter(Seat seat);
@@ -98,7 +100,7 @@ private:
 
   PlayerTwo two_;
   Counterpart counterpart_;
-  PlayerTwoHud hud_;
+  UiTiles tiles_;
   std::uint32_t bodyTable_ = 0; // which of the resident body's blob tables player 2's +0x38 names
   Seat seat_ = Seat::Absent;
   std::uint32_t seatFields_ = 0; // fields since the seat changed, or player 2 last stood in view

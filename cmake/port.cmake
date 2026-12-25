@@ -81,6 +81,7 @@ set(SEAM_SRC
   game/coop/player_two.cpp
   game/coop/coop.cpp
   game/coop/player_two_hud.cpp
+  game/coop/ui_tiles.cpp
 )
 psxport_add_product(
   megamanx4_port
