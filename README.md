@@ -64,7 +64,7 @@ full screen. Every key and button can be changed in that menu, under Controls.
 | X-Buster beside a chosen weapon; learned move (Zero) | I or V | Y |
 | Giga Attack | U or F | Left bumper |
 | Previous, Next Weapon | Q, E | Triggers |
-| Pause, Skip | Enter or P | Menu |
+| Pause | Esc, Enter or P | Menu |
 | Speed the game up | Tab, or the key left of 1, held | None until you set one |
 | Quick save, quick load | F5, F9 | None until you set one |
 | Back | Backspace | Y |
