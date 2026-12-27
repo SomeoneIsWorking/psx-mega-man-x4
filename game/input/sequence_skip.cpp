@@ -25,6 +25,10 @@ bool SequenceSkip::inDialogue(Core &core) {
   return core.mem_r8(kDialogueActive) != 0 && !paused;
 }
 
+bool SequenceSkip::skippable(Core &core) {
+  return inDialogue(core) || screenOn(core) != nullptr;
+}
+
 const Screen *SequenceSkip::screenOn(Core &core) {
   const std::uint8_t state = engineByte(core, StageWarp::kStateOffset);
   const std::uint8_t subState = engineByte(core, StageWarp::kSubStateOffset);
@@ -46,8 +50,8 @@ void SequenceSkip::skipScreen(Core &core, bool startPressed) {
     pending_ = screen;
   }
   const std::uint8_t step = engineByte(core, StageWarp::kStepOffset);
-  if (pending_ != screen || step >= 16 || (screen->steps & (1u << step)) == 0 ||
-      core.mem_r8(kDialogueActive) != 0 || core.mem_r8(kFadeBusy) != 0) {
+  if (pending_ != screen || step >= 16 || (screen->steps & (1u << step)) == 0 || core.mem_r8(kDialogueActive) != 0 ||
+      core.mem_r8(kFadeBusy) != 0) {
     return;
   }
   pending_ = nullptr;
@@ -55,7 +59,8 @@ void SequenceSkip::skipScreen(Core &core, bool startPressed) {
     core.mem_w16(StageWarp::kEngine + 4u, static_cast<std::uint16_t>(screen->closingTimer));
   }
   core.mem_w8(StageWarp::kEngine + StageWarp::kStepOffset, screen->closing);
-  lucent::info("x4-skip", "{} skipped at field {} from step {}", screen->name, core.mem_r32(vram_rect::kFieldCounter), step);
+  lucent::info(
+      "x4-skip", "{} skipped at field {} from step {}", screen->name, core.mem_r32(vram_rect::kFieldCounter), step);
 }
 
 void SequenceSkip::skipBossIntro(Core &core, bool startPressed) {
@@ -67,8 +72,10 @@ void SequenceSkip::skipBossIntro(Core &core, bool startPressed) {
   if (startPressed && cue > 1 && core.mem_r8(kDialogueActive) == 0) {
     core.mem_w8(kBossMusicCue, 1);
     bossFill_ = true;
-    lucent::info("x4-skip", "boss entrance skipped at field {} with {} fields of music count left",
-                 core.mem_r32(vram_rect::kFieldCounter), cue);
+    lucent::info("x4-skip",
+                 "boss entrance skipped at field {} with {} fields of music count left",
+                 core.mem_r32(vram_rect::kFieldCounter),
+                 cue);
   }
   if (!bossFill_ || core.mem_r8(kBossMusicCue) != 0 || core.mem_r8(kGaugeShown) == 0) {
     return;

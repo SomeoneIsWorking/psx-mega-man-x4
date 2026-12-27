@@ -115,4 +115,14 @@ std::uint32_t touchButtonsShown(Core &core) {
   return shown;
 }
 
+EscapeStep escapeStep(Core &core) {
+  const std::uint32_t engine = StageWarp::kEngine;
+  if (core.mem_r8(engine + StageWarp::kStateOffset) != StageWarp::kInStage) {
+    return {};
+  }
+  // Start closes the pause menu from every row.
+  return core.mem_r8(engine + StageWarp::kSubStateOffset) == StageWarp::kPauseMenu ? EscapeStep::back(kButtonStart)
+                                                                                   : EscapeStep::pause(kButtonStart);
+}
+
 } // namespace x4

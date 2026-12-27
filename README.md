@@ -52,7 +52,7 @@ different one.
    It needs a graphics card with Vulkan support.
 
 Play with a controller, the keyboard or a touch screen. OPTION, on the title and in the pause menu, opens the port's
-own menu, and so does Esc at any time. It holds the options above, the picture settings and the saves. F11 switches
+own menu. Esc pauses. The menu holds the options above, the picture settings and the saves. F11 switches
 full screen. Every key and button can be changed in that menu, under Controls.
 
 | Action | Keyboard | Controller |

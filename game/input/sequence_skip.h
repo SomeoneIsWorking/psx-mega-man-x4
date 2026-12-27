@@ -67,6 +67,8 @@ class SequenceSkip {
 public:
   // A dialogue is up and its update runs this field.
   static bool inDialogue(Core &core);
+  // Start ends what is on screen now: a dialogue, or one of kScreens.
+  static bool skippable(Core &core);
 
   // Runs after the retail pad route of every field and rewrites its Cross held/edge words while skipping.
   void afterPadRoute(Core &core);

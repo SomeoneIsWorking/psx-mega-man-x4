@@ -24,6 +24,8 @@ public:
   psx::input::KeyLayout keyLayout() const override;
   psx::input::TouchLayout touchLayout() const override;
   std::uint32_t touchButtonsShown(Core &core) const override;
+  psx::input::EscapeStep escapeStep(Core &core) const override;
+  bool skippable(Core &core) const override;
   // Two with co-op on: pad 2 joins and drives player 2.
   std::uint32_t padPorts() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;

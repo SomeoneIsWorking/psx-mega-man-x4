@@ -1,7 +1,7 @@
 # Mega Man X4's controls
 
 What the player does, and why each action sits where it does on keyboard, controller and touch screen. The keys are
-`game/runtime/controls.cpp`; every one can be changed in the port's menu (Esc, Controls). Sources: the published button list
+`game/runtime/controls.cpp`; every one can be changed in the port's menu (Options, Controls). Sources: the published button list
 ([psxdatacenter, SLUS-00561](https://psxdatacenter.com/games/U/M/SLUS-00561.html)) and the decomp (`player_common.c`).
 
 ## From moment to moment
@@ -38,7 +38,8 @@ The camera follows by itself. Menus use the directions, Cross or Start to choose
 | X-Buster, Learned Move | I, V | above Jump and Attack |
 | Giga Attack | U, F | near, but not where a slip sets it off |
 | Previous, Next Weapon | Q, E | either side of W |
-| Pause, Skip | Enter, P | |
+| Pause | Esc, Enter, P | Esc also closes the pause menu |
+| Skip a movie or a talk | Esc, Enter, Space | a talk ends while the key is held; A, B or Start on a controller too; the corner names Enter while one begins |
 | Back | Backspace | |
 | Speed Up | Tab, the key left of 1 | held, or on and off if the options say so |
 | Quick Save, Quick Load | F5, F9 | apart from the game's own saves; also on the menu's Saves page |

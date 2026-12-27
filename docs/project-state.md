@@ -23,6 +23,7 @@ Factual capability coverage for the Mega Man X4 enhancement port. Epic intent li
 | S015 | OPTION, on the title and in the pause menu, opens one menu with the PC options and the game's settings | partial | `game/ui/options_menu.cpp`, `game/ui/game_options.cpp`, `assets/menu/` (plan 0086): seen on 2026-12-24 from both places; the speakers change in the game's memory, come back after a restart and are kept over a loaded save, and closing returns to OPTION. Open: not seen on a phone, by mouse, or after a state loaded with the menu open |
 | S016 | Controls of its own on keyboard, controller and touch screen, each changeable | partial | `game/runtime/controls.cpp`, `docs/controls.md` (plan 0087): seen on 2026-12-24 in the intro stage, jump, attack and dash by key, controller and touch button; the port's Controls page replaces the game's button setup. Dash is on the right bumper and touch has a Dash Jump, seen on the ground and off a wall. Open: a phone, Zero, the giga attack and special weapon in use, the second player |
 | S017 | The player can save and load at any moment (F5, F9, the Saves page) | verified | `Runtime::quickSaves`, `quickSaveReady` (plan 0088): seen on 2026-12-24 on the title, in a stage, from another stage and from a fresh start |
+| S018 | One way into the menus: Esc pauses and closes the pause menu; movies and talks are skipped with Esc, Enter or Space; the port's menu opens from OPTIONS, with Game speed under Gameplay | verified | seen from boot to the first stage (psxport plan 0310, 2026-12-26) |
 
 ## Current focus
 
