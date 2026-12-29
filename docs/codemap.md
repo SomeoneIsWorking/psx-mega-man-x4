@@ -77,8 +77,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `PlayerLens`, `CameraLayerLens`, `PadLens` | `game/title/player_object.h` | Read-only views of the player, camera layer and pad structures |
 | `widescreenCvar`, `coopCvar`, `fastWaitCvar`, `skipCvar` | `game/title/enhancements.*` | The `pc_enh` knobs (`docs/config.md`) |
 | launcher | `tools/run.py`, `tools/resolve_disc.py`, `tools/extract_exe.py` | Disc resolution, extraction and authentication for the zero-argument launch |
-| live driver | `tools/live_play.py`, `tools/title_prompts.py` | Headless control-channel input, front-end census, captures |
-| checks | `tools/behavior.py`, `check_license_containment.py`, `run_end.py` | Behaviour-map, AGPL containment scan, run-end report parsing |
+| checks | `tools/behavior.py`, `check_license_containment.py` | Behaviour-map, AGPL containment scan |
 | disc files | `tools/discdump.py` | Lists or extracts disc files through psxport's `discdump` |
 
 ## Where new work goes
