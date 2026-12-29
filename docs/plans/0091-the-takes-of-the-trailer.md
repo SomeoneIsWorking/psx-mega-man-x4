@@ -23,3 +23,6 @@ psxport plan 0294, for Mega Man X4: what the port adds, filmed from the running 
 - **Touch, 4:3 and the menu** get a run each: they are read when the game starts, or cannot be put away.
 - **Sound.** The game has no music volume. `SetCdVolume` (`0x80018FD0`) called with 0 before a state is saved leaves the effects alone.
 - **A stage that opens with a talk** (0/1/0) never counts as landed; take another part of it.
+
+`tools/trailer.py` steered the player by scripted button presses and was removed on 2026-12-30: nothing simulates a press (psxport issue
+0326). The next takes come from the title's own demos and from commands. What follows is how the first ones were made.
