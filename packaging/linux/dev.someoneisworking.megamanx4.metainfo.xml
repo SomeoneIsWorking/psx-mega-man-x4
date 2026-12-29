@@ -5,6 +5,11 @@
   <summary>PC-native port of Mega Man X4</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>AGPL-3.0-or-later</project_license>
+  <developer id="io.github.someoneisworking">
+    <name>SomeoneIsWorking</name>
+  </developer>
+  <url type="homepage">https://github.com/SomeoneIsWorking/psx-mega-man-x4</url>
+  <url type="bugtracker">https://github.com/SomeoneIsWorking/psx-mega-man-x4/issues</url>
   <description>
     <p>PC-native port of Mega Man X4. The original game is not included: the first launch asks for the
       player's own disc image.</p>
