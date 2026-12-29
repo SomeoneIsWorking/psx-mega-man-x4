@@ -2,6 +2,7 @@
 Type=Application
 Name=Mega Man X4 Revamped
 X-OpenSU-BoxArt=psx/Mega Man X4 (USA)
+X-OpenSU-Label=Revamped
 GenericName=Action game
 Comment=PC-native port of Mega Man X4
 Icon=dev.someoneisworking.megamanx4
