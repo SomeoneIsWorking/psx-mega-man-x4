@@ -1,13 +1,18 @@
 ---
 id: 0096
 title: Remastered sprites and stages, drawn at several times the original resolution
-status: planned
+status: dropped
 created: 2026-12-30
 ---
 
 # 0096: Remastered sprites and stages
 
 The user, 2026-12-30: asked whether X4 can be remastered, for example with sprites at twice the resolution.
+
+## Dropped, 2026-12-30
+
+The user saw the stills below and does not like the look. Art enlarged by a filter or a model is not wanted. A remaster would need sprites
+drawn anew by hand, which nobody has offered. The original pixels stay; what can make them prettier is 0094 (lights and outlines).
 
 ## Trial, 2026-12-30
 
@@ -30,7 +35,7 @@ Stills only: whether small details swim from one frame of an animation to the ne
 - Drawn through psxport's `TextureReplacements` and `PackArt` (psxport 0319): made off the frame, kept on disk, the original shown until it is
   there. Making a stage's pictures at its load keeps play free of it.
 - Motion, hit boxes and the in-betweens stay as they are. HUD and text have sharp drawing of their own. Movies are left alone.
-- One row, off by default; part of Reimagined (psxport 0311). It goes together with 0094's lights and outlines.
+- One row, off by default; part of Reimagined (psxport 0311). 
 
 ## Order
 
