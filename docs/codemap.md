@@ -73,6 +73,7 @@ Frame loop: owned. `x4::frame::FrameDriver` runs one iteration of gameMain `0x80
 | `coop::UiTiles` | `game/coop/ui_tiles.*` | Copies of the counterpart's UI texture tiles in VRAM no stage uses (pages 5 and 31), for player 2's gauge and effect sprites, and its pieces' packets drawn with them and its palette rows |
 | `coop::placeHud` | `game/coop/player_two_hud.*` | Player 2's gauge: the retail HUD pieces' packets drawn under player 1's (`HostPackets::replace`, guest RAM untouched), their tiles copied from the counterpart's UI texture |
 | `coop::Counterpart` | `game/coop/counterpart.*` | The other hunter's archive and stage palette read from the disc, its members lent into the resident slots while player 2 is projected |
+| `coop::CounterpartSounds` | `game/coop/counterpart_sounds.*` | The other hunter's two sample banks in the host's second sound RAM, and its bank tables lent to the game's sound calls made for player 2 |
 | `PlayerLens`, `CameraLayerLens`, `PadLens` | `game/title/player_object.h` | Read-only views of the player, camera layer and pad structures |
 | `widescreenCvar`, `coopCvar`, `fastWaitCvar`, `skipCvar` | `game/title/enhancements.*` | The `pc_enh` knobs (`docs/config.md`) |
 | launcher | `tools/run.py`, `tools/resolve_disc.py`, `tools/extract_exe.py` | Disc resolution, extraction and authentication for the zero-argument launch |

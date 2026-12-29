@@ -143,6 +143,16 @@ Counterpart::load(Core &core, std::uint8_t resident, std::uint8_t other, std::ui
     return lucent::format("{} member {} has no table of graphics", otherPath, kBodyMember);
   }
   bodyHeader_ = copy(std::span<const std::uint8_t>(body_).first(headerBytes));
+  for (const SoundMembers &sound : kSoundMembers) {
+    if (sound.samples >= otherMembers->size()) {
+      return lucent::format("{} has no member {}", otherPath, sound.samples);
+    }
+    if (const std::optional<std::string> refusal =
+            sounds_.load(sound.bank, (*otherMembers)[sound.head].bytes, (*otherMembers)[sound.samples].bytes)) {
+      return lucent::format("{}: {}", otherPath, *refusal);
+    }
+  }
+  sounds_.uploadSamples();
   stagePalette_ = copy((*paletteMembers)[kPaletteMember].bytes);
   resetPalette();
   identity_ = Identity{.resident = resident, .stage = stage, .section = section};

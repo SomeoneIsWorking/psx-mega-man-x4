@@ -82,6 +82,7 @@ set(SEAM_SRC
   game/debug/stage_warp.cpp
   game/title/enhancements.cpp
   game/coop/counterpart.cpp
+  game/coop/counterpart_sounds.cpp
   game/coop/player_two.cpp
   game/coop/coop.cpp
   game/coop/player_two_hud.cpp

@@ -132,8 +132,6 @@ what the retail pieces wrote. The knob is a settings-menu row.
   boss-specific collision that only player 1 tests (MegaManX4Recomp hooks `0x80052218`, `0x80072240`, `0x80085F8C`,
   `0x80088D30`).
 - Ride Armor and Ride Chasers; pause menus per player; sub-tanks and pickups ownership; weapon-get.
-- Player 2's sound bank: Zero's voice and saber sounds live in its archive's VAB (members 10-13); player 2 plays
-  the resident character's.
 - Pad 2 in `.pad` recording and replay (port 2 is live-only in phase 1).
 
 ## Progress
@@ -152,3 +150,4 @@ what the retail pieces wrote. The knob is a settings-menu row.
 
 X has his special weapons on either pad (issue 0089). A quick save keeps player 2; loading an older file brings a player 2 who is
 playing back beside player 1.
+- 2026-12-29: player 2 has its own sounds and voice (`coop::CounterpartSounds`, issue 0095).

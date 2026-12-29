@@ -2,6 +2,8 @@
 // it, read from the player's disc, lent to the resident character's member slots only while player 2 is projected.
 #pragma once
 
+#include "counterpart_sounds.h"
+
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -96,6 +98,11 @@ public:
   // The UI texture halfwords at VRAM (x, y), or nullopt outside its rectangle.
   std::optional<UiPixel> uiPixel(std::int32_t x, std::int32_t y) const;
 
+  // His sounds and voice.
+  const CounterpartSounds &sounds() const {
+    return sounds_;
+  }
+
   // What was loaded, so a stage or section change loads again.
   struct Identity {
     std::uint8_t resident;
@@ -121,6 +128,7 @@ private:
   std::vector<std::uint8_t> palette_;
   std::vector<std::uint8_t> ui_;
   std::vector<std::uint8_t> residentUi_;
+  CounterpartSounds sounds_;
   std::optional<Identity> identity_;
   bool loaded_ = false;
 };

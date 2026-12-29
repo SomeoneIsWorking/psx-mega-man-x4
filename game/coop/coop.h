@@ -77,6 +77,9 @@ public:
   // An object's next graphic while player 2 is projected (0x80015ECC): the body, a weapon or the double.
   void uploadGraphics(Core &core, std::uint32_t object, const vram_rect::RectOrigin &origin);
 
+  // The game's sound calls: player 2's sounds are his own character's.
+  void sound(Core &core, std::uint32_t entry);
+
   // Debug: player 2's life, to reach its death; the reply answers the client.
   std::string setLife(std::uint8_t life);
 

@@ -576,6 +576,14 @@ void Coop::follow(Core &core, const FollowAxis &axis) {
   core.mem_w16(kPlayer + pixels, own);
 }
 
+void Coop::sound(Core &core, std::uint32_t entry) {
+  if (seat_ == Seat::Absent && !projected_) {
+    psx::cpu::callOriginalResumingToReturn(core, "coop::sound original", entry, core.r[31]);
+    return;
+  }
+  counterpart_.sounds().call(core, entry, projected_);
+}
+
 void Coop::save(psx::platform::BlobWriter &out) const {
   out.u8(static_cast<std::uint8_t>(seat_));
   if (seat_ == Seat::Absent) {
@@ -677,6 +685,12 @@ void registerOverrides(Core &core) {
   });
   psx::cpu::installNativeOverride(core, kFollowY, "coop::followY", [](Core *active) {
     session(*active).coop.follow(*active, {.entry = kFollowY, .pixels = kYPixels});
+  });
+  psx::cpu::installNativeOverride(core, kPlaySound, "coop::playSound", [](Core *active) {
+    session(*active).coop.sound(*active, kPlaySound);
+  });
+  psx::cpu::installNativeOverride(core, kStopSound, "coop::stopSound", [](Core *active) {
+    session(*active).coop.sound(*active, kStopSound);
   });
 }
 
