@@ -95,6 +95,7 @@ psxport_add_product(
   SOURCES game/runtime/catalog.cpp ${SEAM_SRC}
 )
 psxport_add_menu_skin(megamanx4_port NAME megamanx4 DIR assets/menu)
+psxport_add_first_run_page(megamanx4_port DIR assets/first_run)
 
 # libpsxport's render sources include the generated shader header.
 add_dependencies(megamanx4_port gen_gpu_shaders)
