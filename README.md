@@ -84,12 +84,12 @@ buttons come at the first touch, stand clear of the gauges on a wide phone, and 
 
 ## Known problems
 
-In v0.4.3, the current release:
+In v0.4.4, the current release:
 
 - Nobody has confirmed a full playthrough of this version yet, so something later in the game may still break.
 - The original's button setup screen is gone. If you had swapped buttons there, they are back to normal; set them again under
   Controls.
-- Two-player play has not been tried in boss fights, the second player has no sounds of their own, and
+- Two-player play has not been tried in boss fights, and
   X as the second player cannot charge his special weapons, since Zero's game has no armor parts.
 - The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
