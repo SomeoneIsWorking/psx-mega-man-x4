@@ -1,7 +1,7 @@
 ---
 id: 0081
 title: Instant deaths void out
-status: built
+status: done
 created: 2026-12-23
 ---
 
