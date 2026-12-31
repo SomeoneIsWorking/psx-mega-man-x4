@@ -24,6 +24,9 @@ Play *Mega Man X4* on your PC, from your own PlayStation disc. It runs at 60 fps
 - **Quick save and quick load** in play, with F5 and F9.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **Updates itself.** The menu says when a newer version is out, and installs it when you ask. On Windows and Linux.
+- **Dash on the shoulder button,** so it can be held while jumping and shooting. Touch has a Dash Jump button.
+- **Speed up.** The game runs two, three or four times as fast while a key is held.
+- **Touch controls** with buttons made for the game, shown at the first touch.
 
 ## What you need
 
